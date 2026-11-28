@@ -2,6 +2,7 @@ import { pageLoadWait, timeouts } from '@config/timeouts';
 import type { CountryCode } from '@domain/animals/constants/country-codes';
 import type { JourneyContext } from '@flows/shared/journey-context';
 import type { AnimalsPages, SharedPages } from '@page-objects';
+import { SET_BASES } from '@page-objects/shared/sets';
 
 export class AnimalsNotificationActions {
   constructor(
@@ -73,6 +74,20 @@ export class AnimalsNotificationActions {
     await this.animalsPages.notificationView.viewHeader.btnCopy.click();
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
     this.context.recordReferenceNumber(this.animalsPages.overview.referenceNumberFromUrl());
+  }
+
+  /** Presses Copy as new on the already-open notification view and waits for the stale-copy redirect. */
+  async copyRefusedFromNotificationView(): Promise<void> {
+    await this.animalsPages.notificationView.viewHeader.btnCopy.click();
+    await this.pages.page.waitForURL(/\/notification-view\?staleAction=1$/, { timeout: timeouts.medium });
+  }
+
+  /** Presses Copy as new on the already-open list's card and waits for the stale-copy redirect. */
+  async copyRefusedFromDashboardCard(referenceNumber: string): Promise<void> {
+    await this.animalsPages.dashboard.copyAsNew(referenceNumber).click();
+    await this.pages.page.waitForURL(new RegExp(`${SET_BASES.liveAnimals}\\?staleAction=1$`), {
+      timeout: timeouts.medium,
+    });
   }
 
   async cancelAmend(referenceNumber: string): Promise<void> {

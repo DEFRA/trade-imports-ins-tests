@@ -1,5 +1,8 @@
 import { test, expect } from '@fixtures';
 import { ALL_ANSWERS_WITHOUT_DOCUMENT } from '@domain/animals/constants/journey-options';
+import { notificationBannerTitled } from '@page-objects/shared/govuk-banners';
+
+const EDITED_REFERENCE = 'EditedDuringCopy1';
 
 test.describe('Notification copy', () => {
   test('carries the trade answers and clears the shipment answers from the submitted version', async ({
@@ -58,5 +61,42 @@ test.describe('Notification copy', () => {
 
     await animalsPages.originOfImport.open(copiedReferenceNumber);
     await expect(animalsPages.originOfImport.internalReference).toHaveValue(ALL_ANSWERS_WITHOUT_DOCUMENT.internalReference);
+  });
+
+  test('refuses a copy pressed on the notification view after the notification changed in another tab, returning to that view with the updated-notification banner', async ({
+    animalsSeededJourney,
+    animalsNotificationActions,
+    pages,
+    animalsPages,
+  }) => {
+    const referenceNumber = await animalsSeededJourney.createDraftAtReviewInUi(animalsPages);
+
+    await animalsSeededJourney.changeOriginAnswers(referenceNumber, EDITED_REFERENCE);
+
+    await animalsNotificationActions.copyRefusedFromNotificationView();
+
+    await expect(pages.page).toHaveURL(/\/notification-view\?staleAction=1$/);
+    await expect(notificationBannerTitled(pages.page, 'The notification has been updated')).toBeVisible();
+    await expect(pages.page.getByText(EDITED_REFERENCE)).toBeVisible();
+  });
+
+  test('refuses a copy pressed on a notification list card after the notification changed in another tab, returning to the list with the updated-notification banner and exactly one card for it', async ({
+    animalsSeededJourney,
+    animalsNotificationActions,
+    pages,
+    animalsPages,
+  }) => {
+    const referenceNumber = await animalsSeededJourney.createDraftNotification();
+    await animalsPages.dashboard.open();
+    await animalsPages.dashboard.searchForReference(referenceNumber);
+
+    await animalsSeededJourney.changeOriginAnswers(referenceNumber, EDITED_REFERENCE);
+
+    await animalsNotificationActions.copyRefusedFromDashboardCard(referenceNumber);
+
+    await expect(notificationBannerTitled(pages.page, 'The notification has been updated')).toBeVisible();
+    await animalsPages.dashboard.searchForReference(referenceNumber);
+    await expect(animalsPages.dashboard.notificationCards).toHaveCount(1);
+    await expect(animalsPages.dashboard.cardStatusTag(referenceNumber)).toHaveText('Draft');
   });
 });

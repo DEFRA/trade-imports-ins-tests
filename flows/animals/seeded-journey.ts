@@ -132,6 +132,16 @@ export class AnimalsSeededJourney {
     await this.forms.postForm(`${CREATE_PATH}/${referenceNumber}/delete`, {}, { redirectsTo: /\?deleted=1$/ });
   }
 
+  /** Posts a change to a notification's origin answers, under the given internal reference. */
+  async changeOriginAnswers(referenceNumber: string, internalReference: string): Promise<void> {
+    await this.forms.postForm(`${CREATE_PATH}/${referenceNumber}/origin`, {
+      countryOfOrigin: 'FR',
+      regionOfOriginCodeRequirement: 'yes',
+      regionOfOriginCodeSuffix: '75',
+      internalReferenceNumber: internalReference,
+    });
+  }
+
   async resumeInUi<T extends { open(referenceNumber: string): Promise<void>; heading: Locator }>(
     referenceNumber: string,
     targetPage: T,
