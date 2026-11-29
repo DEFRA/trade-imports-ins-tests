@@ -1,6 +1,13 @@
 import { type Locator } from '@playwright/test';
 import { PlantsNotificationPage } from '@page-objects/plants/notification-page';
-import { deleteNotificationConfirm, deleteNotificationHeading } from '@page-objects/shared/delete-notification';
+import {
+  deleteNotificationCancelLink,
+  deleteNotificationConfirm,
+  deleteNotificationHeading,
+  deleteNotificationSentence,
+  deleteNotificationSummaryRow,
+  deleteNotificationWarning,
+} from '@page-objects/shared/delete-notification';
 
 export class PlantsDeleteNotificationPage extends PlantsNotificationPage {
   constructor(page: ConstructorParameters<typeof PlantsNotificationPage>[0]) {
@@ -11,15 +18,23 @@ export class PlantsDeleteNotificationPage extends PlantsNotificationPage {
     return deleteNotificationHeading(this.page);
   }
 
-  get body(): Locator {
-    return this.page.getByText('This cannot be undone.');
+  get sentence(): Locator {
+    return deleteNotificationSentence(this.page);
+  }
+
+  get warning(): Locator {
+    return deleteNotificationWarning(this.page);
   }
 
   get confirmDelete(): Locator {
     return deleteNotificationConfirm(this.page);
   }
 
-  get btnNo(): Locator {
-    return this.page.getByRole('button', { name: 'No, return to dashboard', exact: true });
+  get cancelLink(): Locator {
+    return deleteNotificationCancelLink(this.page);
+  }
+
+  summaryRow(key: string): Locator {
+    return deleteNotificationSummaryRow(this.page, key);
   }
 }
