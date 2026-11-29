@@ -10,7 +10,7 @@ import { pageLoadWait } from '@config/timeouts';
 import { commodityCardTitle, speciesBlockHeading, type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { NotificationPage, type OpenViewOptions } from '@page-objects/shared/base-page';
 import { NOTIFICATION_REFERENCE_PATTERN, ViewHeader } from '@page-objects/shared/view-header';
-import { valueOfTerm } from '@page-objects/shared/summary-list';
+import { rowByKey, valueOfTerm } from '@page-objects/shared/summary-list';
 
 const SPECIES_BLOCK_SELECTOR = '[id^="species-block-"]';
 
@@ -27,10 +27,6 @@ export class AnimalsNotificationViewPage extends NotificationPage {
   get heading(): Locator {
     const reviewHeadings = [NOTIFICATION_REFERENCE_PATTERN, reviewHeadingText, resubmitHeadingText].join('|');
     return this.page.getByRole('main').getByRole('heading', { level: 1, name: new RegExp(`^(${reviewHeadings})$`) });
-  }
-
-  get btnDelete(): Locator {
-    return this.page.getByRole('button', { name: 'Delete', exact: true });
   }
 
   get continueButton(): Locator {
@@ -121,9 +117,7 @@ export class AnimalsNotificationViewPage extends NotificationPage {
   }
 
   partyRow(card: string, role: string): Locator {
-    return this.summaryCard(card)
-      .locator('.govuk-summary-list__row')
-      .filter({ has: this.page.getByRole('term').and(this.page.getByText(role, { exact: true })) });
+    return rowByKey(this.summaryCard(card), role);
   }
 
   editPartyDetails(card: string, role: string): Locator {

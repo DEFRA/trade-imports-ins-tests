@@ -26,7 +26,7 @@ test.describe('Dashboard actions in a later browser session', () => {
     await freshPages.dashboard.amend(reference).click();
 
     await expect(freshPages.dashboard.heading).toBeVisible();
-    await expect(freshPages.dashboard.importantBanner).toHaveCount(0);
+    await expect(freshPages.dashboard.notificationBanners).toHaveCount(0);
     await freshPages.dashboard.searchForReference(reference);
     await expect(freshPages.dashboard.notificationCard(reference)).toHaveCount(0);
   });

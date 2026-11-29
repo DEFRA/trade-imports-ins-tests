@@ -12,7 +12,7 @@ const REFERENCE_NUMBER_PATTERN = /GBN-AG-\d{2}-[0-9A-Z]{6}/;
 const EXACT_REFERENCE_NUMBER_PATTERN = /^GBN-AG-\d{2}-[0-9A-Z]{6}$/;
 
 const expectDeleteOpensConfirmation = async (animalsPages: AnimalsPages): Promise<void> => {
-  await animalsPages.notificationView.btnDelete.click();
+  await animalsPages.notificationView.viewHeader.btnDelete.click();
   await expect(animalsPages.deleteNotification.heading).toBeVisible();
 };
 
@@ -63,10 +63,10 @@ test.describe('Notification view states', { tag: '@duplicated-in-frontend' }, ()
     });
 
     test('offers a primary Copy as new then a warning Delete in its header, with no Amend this notification', async ({ animalsPages }) => {
-      const { viewHeader, btnDelete } = animalsPages.notificationView;
+      const { viewHeader } = animalsPages.notificationView;
       await expect(viewHeader.actions).toHaveText(['Copy as new', 'Delete']);
       await expect(viewHeader.btnCopy).not.toHaveClass(/govuk-button--secondary/);
-      await expect(btnDelete).toHaveClass(/govuk-button--warning/);
+      await expect(viewHeader.btnDelete).toHaveClass(/govuk-button--warning/);
       await expect(viewHeader.btnAmend).toHaveCount(0);
     });
 
@@ -168,10 +168,10 @@ test.describe('Notification view states', { tag: '@duplicated-in-frontend' }, ()
     });
 
     test('styles Amend this notification as primary, Copy as new as secondary and Delete as warning', async ({ animalsPages }) => {
-      const { viewHeader, btnDelete, btnCancelAmend } = animalsPages.notificationView;
+      const { viewHeader, btnCancelAmend } = animalsPages.notificationView;
       await expect(viewHeader.btnAmend).not.toHaveClass(/govuk-button--secondary/);
       await expect(viewHeader.btnCopy).toHaveClass(/govuk-button--secondary/);
-      await expect(btnDelete).toHaveClass(/govuk-button--warning/);
+      await expect(viewHeader.btnDelete).toHaveClass(/govuk-button--warning/);
       await expect(btnCancelAmend).toHaveCount(0);
     });
 

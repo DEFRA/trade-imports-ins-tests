@@ -1,6 +1,5 @@
 import { test, expect } from '@fixtures';
 import { ALL_ANSWERS_WITHOUT_DOCUMENT } from '@domain/animals/constants/journey-options';
-import { notificationBannerTitled } from '@page-objects/shared/govuk-banners';
 
 const EDITED_REFERENCE = 'EditedDuringCopy1';
 
@@ -31,7 +30,11 @@ test.describe('Notification copy', () => {
     for (const task of SHIPMENT_ROWS) {
       await expect(animalsPages.overview.taskStatus(task)).toHaveText('To do');
     }
-    await expect(animalsPages.overview.animalsTotalRegion).toContainText('0');
+    await expect(animalsPages.overview.animalsTotalRegion.locator('> *')).toHaveText([
+      '0',
+      'Animals',
+      'Total number of animals in this consignment',
+    ]);
     await expect(animalsPages.overview.packagesTotalRegion.locator('> *')).toHaveText([
       'Packages/boxes',
       'Total number of packages in this consignment',
@@ -71,30 +74,34 @@ test.describe('Notification copy', () => {
   }) => {
     const referenceNumber = await animalsSeededJourney.createDraftAtReviewInUi(animalsPages);
 
-    await animalsSeededJourney.changeOriginAnswers(referenceNumber, EDITED_REFERENCE);
+    await animalsSeededJourney.changeOriginToFranceWithInternalReference(referenceNumber, EDITED_REFERENCE);
 
-    await animalsNotificationActions.copyRefusedFromNotificationView();
+    await animalsNotificationActions.copyRefusedFromOpenNotificationView();
 
     await expect(pages.page).toHaveURL(/\/notification-view\?staleAction=1$/);
-    await expect(notificationBannerTitled(pages.page, 'The notification has been updated')).toBeVisible();
+    await expect(animalsPages.notificationView.staleActionBanner).toBeVisible();
     await expect(pages.page.getByText(EDITED_REFERENCE)).toBeVisible();
+    await animalsPages.dashboard.open();
+    await animalsPages.dashboard.searchForReference(referenceNumber);
+    await expect(animalsPages.dashboard.notificationCards).toHaveCount(1);
   });
 
   test('refuses a copy pressed on a notification list card after the notification changed in another tab, returning to the list with the updated-notification banner and exactly one card for it', async ({
     animalsSeededJourney,
     animalsNotificationActions,
-    pages,
     animalsPages,
   }) => {
     const referenceNumber = await animalsSeededJourney.createDraftNotification();
     await animalsPages.dashboard.open();
+    const totalBefore = (await animalsPages.dashboard.getResultsRange())?.total;
     await animalsPages.dashboard.searchForReference(referenceNumber);
 
-    await animalsSeededJourney.changeOriginAnswers(referenceNumber, EDITED_REFERENCE);
+    await animalsSeededJourney.changeOriginToFranceWithInternalReference(referenceNumber, EDITED_REFERENCE);
 
-    await animalsNotificationActions.copyRefusedFromDashboardCard(referenceNumber);
+    await animalsNotificationActions.copyRefusedFromListedCard(referenceNumber);
 
-    await expect(notificationBannerTitled(pages.page, 'The notification has been updated')).toBeVisible();
+    await expect(animalsPages.dashboard.staleActionBanner).toBeVisible();
+    expect((await animalsPages.dashboard.getResultsRange())?.total).toBe(totalBefore);
     await animalsPages.dashboard.searchForReference(referenceNumber);
     await expect(animalsPages.dashboard.notificationCards).toHaveCount(1);
     await expect(animalsPages.dashboard.cardStatusTag(referenceNumber)).toHaveText('Draft');

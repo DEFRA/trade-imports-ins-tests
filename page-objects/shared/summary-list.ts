@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 
 export function valueOfTerm(scope: Locator, key: string): Locator {
   return scope
@@ -7,12 +7,8 @@ export function valueOfTerm(scope: Locator, key: string): Locator {
     .locator('xpath=following-sibling::dd[1]');
 }
 
-const pageOf = (scope: Page | Locator): Page =>
-  typeof (scope as Locator).page === 'function' ? (scope as Locator).page() : (scope as Page);
-
-export function rowByKey(scope: Page | Locator, key: string): Locator {
-  const page = pageOf(scope);
+export function rowByKey(scope: Locator, key: string): Locator {
   return scope
     .locator('.govuk-summary-list__row')
-    .filter({ has: page.locator('.govuk-summary-list__key').getByText(key, { exact: true }) });
+    .filter({ has: scope.page().locator('.govuk-summary-list__key').getByText(key, { exact: true }) });
 }

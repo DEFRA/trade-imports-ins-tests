@@ -1,5 +1,6 @@
 import { test, expect } from '@fixtures';
 import { SET_BASES } from '@page-objects/shared/sets';
+import { expectNothingAboveReference } from '@page-objects/shared/view-header';
 
 test.describe('Cancel amendment through the UI', () => {
   test.describe('from an amending notification', () => {
@@ -117,7 +118,7 @@ test.describe('Cancel amendment through the UI', () => {
 
       await expect(pages.page).toHaveURL(/\/notification-view\?cancelled=1$/);
       await expect(animalsPages.notificationView.viewHeader.reference).toBeVisible();
-      await expect(animalsPages.notificationView.viewHeader.reference.locator('xpath=preceding-sibling::*')).toHaveCount(0);
+      await expectNothingAboveReference(animalsPages.notificationView.viewHeader);
       await expect(animalsPages.notificationView.viewHeader.statusTag).toHaveText('Submitted');
       await expect(animalsPages.notificationView.btnCancelAmend).toHaveCount(0);
       await expect(pages.page.getByRole('link', { name: /^Change/ })).toHaveCount(0);

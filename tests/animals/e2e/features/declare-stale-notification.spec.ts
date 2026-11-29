@@ -11,11 +11,11 @@ test.describe('A notification that changed after the trader last saw it', () => 
     const referenceNumber = await animalsSeededJourney.createDraftAtReviewInUi(animalsPages);
 
     // Another tab, or another user, edits the notification after check your answers rendered.
-    await animalsSeededJourney.changeOriginAnswers(referenceNumber, EDITED_REFERENCE);
+    await animalsSeededJourney.changeOriginToFranceWithInternalReference(referenceNumber, EDITED_REFERENCE);
     await animalsPages.notificationView.continueButton.click();
 
     await expect(pages.page).toHaveURL(/\/notification-view\?staleAction=1$/);
-    await expect(pages.page.getByText('The notification has been updated')).toBeVisible();
+    await expect(animalsPages.notificationView.staleActionBanner).toBeVisible();
     await expect(pages.page.getByText(EDITED_REFERENCE)).toBeVisible();
   });
 
@@ -29,12 +29,12 @@ test.describe('A notification that changed after the trader last saw it', () => 
     await expect(animalsPages.declaration.heading).toBeVisible();
 
     // Another tab, or another user, edits the notification after the declaration rendered.
-    await animalsSeededJourney.changeOriginAnswers(referenceNumber, EDITED_REFERENCE);
+    await animalsSeededJourney.changeOriginToFranceWithInternalReference(referenceNumber, EDITED_REFERENCE);
     await animalsPages.declaration.confirmation.check();
     await animalsPages.declaration.continueButton.click();
 
     await expect(pages.page).toHaveURL(/\/notification-view\?staleAction=1$/);
-    await expect(pages.page.getByText('The notification has been updated')).toBeVisible();
+    await expect(animalsPages.notificationView.staleActionBanner).toBeVisible();
     await expect(pages.page.getByText(EDITED_REFERENCE)).toBeVisible();
   });
 });

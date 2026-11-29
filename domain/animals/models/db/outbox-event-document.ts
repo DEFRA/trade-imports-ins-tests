@@ -152,9 +152,13 @@ export type GbnAgSpecifiedConsignment = {
   includedConsignmentItem?: GbnAgConsignmentItem[];
 };
 
-export const NOTIFICATION_SUBMITTED = 'uk.gov.defra.imports.notification.NotificationSubmitted';
-export const NOTIFICATION_CREATED = 'uk.gov.defra.imports.notification.NotificationCreated';
-export const NOTIFICATION_EDITED = 'uk.gov.defra.imports.notification.NotificationEdited';
-export const NOTIFICATION_DELETED = 'uk.gov.defra.imports.notification.NotificationDeleted';
+export const EVENT_PREFIX = 'uk.gov.defra.imports.notification.';
+export const NOTIFICATION_SUBMITTED = `${EVENT_PREFIX}NotificationSubmitted`;
+export const NOTIFICATION_CREATED = `${EVENT_PREFIX}NotificationCreated`;
+export const NOTIFICATION_EDITED = `${EVENT_PREFIX}NotificationEdited`;
+export const NOTIFICATION_DELETED = `${EVENT_PREFIX}NotificationDeleted`;
+export const NOTIFICATION_SUBMISSION_DELETED = `${EVENT_PREFIX}NotificationSubmissionDeleted`;
+export const NOTIFICATION_AMENDMENT_REQUESTED = `${EVENT_PREFIX}NotificationAmendmentRequested`;
+export const NOTIFICATION_AMENDMENT_CANCELLED = `${EVENT_PREFIX}NotificationAmendmentCancelled`;
 
 export const aggregateIdFor = (referenceNumber: string): string => `Imports.Notification.GBN-AG.${referenceNumber}`;

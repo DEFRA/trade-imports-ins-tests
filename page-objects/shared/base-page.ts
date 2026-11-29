@@ -82,6 +82,14 @@ export class BasePage {
     return notificationBannerTitled(this.page, 'Important');
   }
 
+  get staleActionBanner(): Locator {
+    return notificationBannerTitled(this.page, 'The notification has been updated');
+  }
+
+  get notificationBanners(): Locator {
+    return this.page.locator('.govuk-notification-banner');
+  }
+
   get errorSummary(): Locator {
     return errorSummaryOn(this.page);
   }

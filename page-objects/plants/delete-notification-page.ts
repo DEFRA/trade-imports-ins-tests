@@ -5,9 +5,9 @@ import {
   deleteNotificationConfirm,
   deleteNotificationHeading,
   deleteNotificationSentence,
-  deleteNotificationSummaryRow,
   deleteNotificationWarning,
 } from '@page-objects/shared/delete-notification';
+import { rowByKey } from '@page-objects/shared/summary-list';
 
 export class PlantsDeleteNotificationPage extends PlantsNotificationPage {
   constructor(page: ConstructorParameters<typeof PlantsNotificationPage>[0]) {
@@ -35,6 +35,6 @@ export class PlantsDeleteNotificationPage extends PlantsNotificationPage {
   }
 
   summaryRow(key: string): Locator {
-    return deleteNotificationSummaryRow(this.page, key);
+    return rowByKey(this.page.getByRole('main'), key);
   }
 }

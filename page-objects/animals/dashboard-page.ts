@@ -174,38 +174,30 @@ export class AnimalsDashboardPage extends BasePage {
     await this.btnUpdateSort.click();
   }
 
-  copyAsNew(reference: string): Locator {
-    return this.notificationCard(reference).getByRole('button', {
-      name: `Copy as new notification ${reference}`,
+  private cardAction(reference: string, text: string, role: 'button' | 'link'): Locator {
+    return this.notificationCard(reference).getByRole(role, {
+      name: `${text} notification ${reference}`,
     });
+  }
+
+  copyAsNew(reference: string): Locator {
+    return this.cardAction(reference, 'Copy as new', 'button');
   }
 
   amend(reference: string): Locator {
-    return this.notificationCard(reference).getByRole('link', {
-      name: `Amend notification ${reference}`,
-    });
+    return this.cardAction(reference, 'Amend', 'link');
   }
 
   view(reference: string): Locator {
-    return this.notificationCard(reference).getByRole('link', {
-      name: `View notification ${reference}`,
-    });
-  }
-
-  viewLink(reference: string): Locator {
-    return this.view(reference);
+    return this.cardAction(reference, 'View', 'link');
   }
 
   resume(reference: string): Locator {
-    return this.notificationCard(reference).getByRole('link', {
-      name: `Resume notification ${reference}`,
-    });
+    return this.cardAction(reference, 'Resume', 'link');
   }
 
   delete(reference: string): Locator {
-    return this.notificationCard(reference).getByRole('link', {
-      name: `Delete notification ${reference}`,
-    });
+    return this.cardAction(reference, 'Delete', 'link');
   }
 
   async open({ attemptSignIn = true, ...identity }: OpenOptions = {}): Promise<void> {

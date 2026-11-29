@@ -1,11 +1,8 @@
 import { relative, sep } from 'node:path';
 
 /**
- * Each domain owns every spec under tests/<domain>/. One per deployable app,
- * plus one where some of an app's specs reach a service the rest do not, so
- * the workspace stack can start without it: animals-dlq is the admin app's
- * DLQ specs, which call the dynamics gateway. Two domains may therefore share
- * an app, and so a base URL.
+ * Each domain owns every spec under tests/<domain>/. One per deployable app;
+ * two domains may share an app, and so a base URL.
  */
 export const DOMAINS = ['animals', 'animals-admin', 'animals-dlq', 'ins', 'plants'] as const;
 

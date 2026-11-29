@@ -14,7 +14,14 @@ import {
   type SeedOptions,
   type SeedStep,
 } from '@flows/animals/seed-form-steps';
-import { ITAHC_DOCUMENT, MANDATORY_ANSWERS, type NotificationAnswers, type PartyAnswers } from '@domain/animals/constants/journey-options';
+import {
+  ALL_ANSWERS,
+  ITAHC_DOCUMENT,
+  MANDATORY_ANSWERS,
+  type NotificationAnswers,
+  type PartyAnswers,
+} from '@domain/animals/constants/journey-options';
+import { countryCodes } from '@domain/animals/constants/country-codes';
 import type { JourneyContext } from '@flows/shared/journey-context';
 import { SET_BASES } from '@page-objects/shared/sets';
 import { OPTIONAL_RETURN_AND_TRAIL_PATTERN } from '@page-objects/shared/base-page';
@@ -132,12 +139,11 @@ export class AnimalsSeededJourney {
     await this.forms.postForm(`${CREATE_PATH}/${referenceNumber}/delete`, {}, { redirectsTo: /\?deleted=1$/ });
   }
 
-  /** Posts a change to a notification's origin answers, under the given internal reference. */
-  async changeOriginAnswers(referenceNumber: string, internalReference: string): Promise<void> {
+  async changeOriginToFranceWithInternalReference(referenceNumber: string, internalReference: string): Promise<void> {
     await this.forms.postForm(`${CREATE_PATH}/${referenceNumber}/origin`, {
-      countryOfOrigin: 'FR',
+      countryOfOrigin: countryCodes.eu.france.value,
       regionOfOriginCodeRequirement: 'yes',
-      regionOfOriginCodeSuffix: '75',
+      regionOfOriginCodeSuffix: ALL_ANSWERS.regionCode,
       internalReferenceNumber: internalReference,
     });
   }

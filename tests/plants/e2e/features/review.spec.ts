@@ -13,7 +13,7 @@ import type { PlantsPages, SharedPages } from '@page-objects';
 import { checkYourAnswersHeadingText } from '@page-objects/plants/notification-view-page';
 import { TRAIL_START } from '@page-objects/shared/base-page';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
-import { expectImportReferencesAsText } from '@page-objects/shared/view-header';
+import { expectImportReferencesAsText, expectNothingAboveReference } from '@page-objects/shared/view-header';
 import { expectOpenFromReview, expectSaveAndContinueWalk, expectSaveControlsLayout } from '@page-objects/shared/journey-checks';
 import { todayOrTomorrowServiceDisplayDatePattern, todayOrYesterdayServiceDisplayDatePattern } from '@utils/date-utils';
 
@@ -185,13 +185,13 @@ test.describe('High-risk plants check and submit section', () => {
     test('offers Copy as new then a warning Delete notification in its header, with no Amend this notification', async ({
       plantsPages,
     }) => {
-      const { viewHeader, btnDelete } = plantsPages.notificationView;
+      const { viewHeader } = plantsPages.notificationView;
       await expect(viewHeader.actions).toHaveText(['Copy as new', 'Delete notification']);
-      await expect(btnDelete).toHaveClass(/govuk-button--warning/);
+      await expect(viewHeader.btnDelete).toHaveClass(/govuk-button--warning/);
     });
 
     test('Delete notification in the header opens the delete page', async ({ plantsPages }) => {
-      await plantsPages.notificationView.btnDelete.click();
+      await plantsPages.notificationView.viewHeader.btnDelete.click();
 
       await expect(plantsPages.deleteNotification.heading).toBeVisible();
     });
@@ -230,10 +230,10 @@ test.describe('High-risk plants check and submit section', () => {
     test('offers Amend this notification, Copy as new and a warning Delete notification in its header, and no Delete notification at the foot', async ({
       plantsPages,
     }) => {
-      const { viewHeader, btnDelete } = plantsPages.notificationView;
+      const { viewHeader } = plantsPages.notificationView;
       await expect(viewHeader.actions).toHaveText(['Amend this notification', 'Copy as new', 'Delete notification']);
-      await expect(btnDelete).toHaveCount(1);
-      await expect(btnDelete).toHaveClass(/govuk-button--warning/);
+      await expect(viewHeader.btnDelete).toHaveCount(1);
+      await expect(viewHeader.btnDelete).toHaveClass(/govuk-button--warning/);
     });
 
     test('Amend this notification opens the amend confirmation page with the notification still Submitted, and confirming there shows it being amended', async ({
@@ -459,11 +459,11 @@ test.describe('High-risk plants check and submit section', () => {
         await expect(plantsPages.identificationNumbers.statusTag).toHaveText('Amend');
         await plantsPages.identificationNumbers.stripCancelAmend.click();
       }
-      await expect(pages.page.getByRole('heading', { name: 'Are you sure you want to cancel this amendment?', level: 1 })).toBeVisible();
-      await pages.page.getByRole('button', { name: 'Yes, cancel amendment', exact: true }).click();
+      await expect(plantsPages.notificationCancelAmend.heading).toBeVisible();
+      await plantsPages.notificationCancelAmend.confirm.click();
       await expect(pages.page).toHaveURL(/\/notification-view\?cancelled=1$/);
       await assertReadOnly(plantsPages, reference);
-      await expect(plantsPages.notificationView.viewHeader.reference.locator('xpath=preceding-sibling::*')).toHaveCount(0);
+      await expectNothingAboveReference(plantsPages.notificationView.viewHeader);
       await expect(plantsPages.notificationView.card('Identification numbers')).toContainText('P123');
       await expect(plantsPages.notificationView.card('Identification numbers')).not.toContainText('DiscardMe99');
       await pages.page.reload();
@@ -484,7 +484,7 @@ test.describe('High-risk plants check and submit section', () => {
     await plantsPages.notificationView.open(reference);
 
     await expect(plantsPages.notificationView.endControls).toHaveText(['Continue', 'Cancel amend', 'Save and return to overview']);
-    await expect(plantsPages.notificationView.btnDelete).toHaveCount(0);
+    await expect(plantsPages.notificationView.viewHeader.btnDelete).toHaveCount(0);
     await plantsPages.notificationView.btnCancelAmend.click();
 
     await expect(plantsPages.notificationCancelAmend.heading).toBeVisible();

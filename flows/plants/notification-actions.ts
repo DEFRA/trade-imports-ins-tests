@@ -51,7 +51,7 @@ export class PlantsNotificationActions {
 
   async deleteNotification(referenceNumber: string): Promise<void> {
     await this.toNotificationView(referenceNumber);
-    await this.plantsPages.notificationView.btnDelete.click();
+    await this.plantsPages.notificationView.viewHeader.btnDelete.click();
     await this.plantsPages.deleteNotification.heading.waitFor(pageLoadWait);
     await this.plantsPages.deleteNotification.confirmDelete.click();
     await this.plantsPages.dashboard.deletedBanner.waitFor(pageLoadWait);

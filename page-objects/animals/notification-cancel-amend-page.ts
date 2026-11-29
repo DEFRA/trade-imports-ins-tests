@@ -18,6 +18,6 @@ export class AnimalsNotificationCancelAmendPage extends NotificationPage {
   }
 
   get goBack(): Locator {
-    return this.page.getByRole('link', { name: 'Go back' });
+    return this.page.getByRole('link', { name: 'Go back', exact: true });
   }
 }
