@@ -86,24 +86,24 @@ test.describe('Notification copy', () => {
     await expect(animalsPages.dashboard.notificationCards).toHaveCount(1);
   });
 
-  test('refuses a copy pressed on a notification list card after the notification changed in another tab, returning to the list with the updated-notification banner and exactly one card for it', async ({
-    animalsSeededJourney,
-    animalsNotificationActions,
-    animalsPages,
-  }) => {
-    const referenceNumber = await animalsSeededJourney.createDraftNotification();
-    await animalsPages.dashboard.open();
-    const totalBefore = (await animalsPages.dashboard.getResultsRange())?.total;
-    await animalsPages.dashboard.searchForReference(referenceNumber);
+  test(
+    'refuses a copy pressed on a notification list card after the notification changed in another tab, returning to the list with the updated-notification banner and exactly one card for it',
+    { lock: '-exclusive-' },
+    async ({ animalsSeededJourney, animalsNotificationActions, animalsPages }) => {
+      const referenceNumber = await animalsSeededJourney.createDraftNotification();
+      await animalsPages.dashboard.open();
+      const totalBefore = (await animalsPages.dashboard.getResultsRange())?.total;
+      await animalsPages.dashboard.searchForReference(referenceNumber);
 
-    await animalsSeededJourney.changeOriginToFranceWithInternalReference(referenceNumber, EDITED_REFERENCE);
+      await animalsSeededJourney.changeOriginToFranceWithInternalReference(referenceNumber, EDITED_REFERENCE);
 
-    await animalsNotificationActions.copyRefusedFromListedCard(referenceNumber);
+      await animalsNotificationActions.copyRefusedFromListedCard(referenceNumber);
 
-    await expect(animalsPages.dashboard.staleActionBanner).toBeVisible();
-    expect((await animalsPages.dashboard.getResultsRange())?.total).toBe(totalBefore);
-    await animalsPages.dashboard.searchForReference(referenceNumber);
-    await expect(animalsPages.dashboard.notificationCards).toHaveCount(1);
-    await expect(animalsPages.dashboard.cardStatusTag(referenceNumber)).toHaveText('Draft');
-  });
+      await expect(animalsPages.dashboard.staleActionBanner).toBeVisible();
+      expect((await animalsPages.dashboard.getResultsRange())?.total).toBe(totalBefore);
+      await animalsPages.dashboard.searchForReference(referenceNumber);
+      await expect(animalsPages.dashboard.notificationCards).toHaveCount(1);
+      await expect(animalsPages.dashboard.cardStatusTag(referenceNumber)).toHaveText('Draft');
+    },
+  );
 });
