@@ -27,13 +27,13 @@ test.describe('Country of origin list', () => {
   }
 
   test.describe('with JavaScript on', () => {
-    test('typing Fra lists France and the French territories, each ending (France)', async ({ animalsJourney, animalsPages }) => {
+    test('typing Port lists Portugal and the Portuguese territories, each ending (Portugal)', async ({ animalsJourney, animalsPages }) => {
       await animalsJourney.toOriginFromOverview();
       const { country } = animalsPages.originOfImport;
 
-      await country.search('Fra');
+      await country.search('Port');
 
-      await expect(country.suggestions).toHaveText(countryAndItsSubdivisionNames('France'));
+      await expect(country.suggestions).toHaveText(countryAndItsSubdivisionNames('Portugal'));
     });
   });
 });
