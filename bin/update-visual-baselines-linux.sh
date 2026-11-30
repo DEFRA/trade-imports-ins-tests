@@ -60,6 +60,7 @@ docker run --rm \
   -e TRADE_IMPORTS_ADDRESS_BOOK_URL="$TRADE_IMPORTS_ADDRESS_BOOK_URL" \
   -e AWS_SQS_ENDPOINT="$AWS_SQS_ENDPOINT" \
   -e NOTIFICATION_SQS_DLQ_URL="$NOTIFICATION_SQS_DLQ_URL" \
+  -e AUTH_PASSWORD= \
   --entrypoint npm \
   "$PLAYWRIGHT_IMAGE" \
   run _test_docker_compose -- --grep @visual --update-snapshots --workers=1 "$@"

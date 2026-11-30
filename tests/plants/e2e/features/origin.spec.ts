@@ -15,6 +15,7 @@ const CONIFER_WOOD_WITHOUT_BARK = 'Conifer wood without bark (from Italy, France
 
 const ORIGIN_TASK_ROW = 'Where is this consignment coming from?';
 
+const BELGIUM = 'Belgium';
 const FRANCE = 'France';
 const GERMANY = 'Germany';
 const ITALY = 'Italy';
@@ -94,18 +95,15 @@ test.describe('High-risk plants origin section', () => {
     await expect(plantsPages.origin.country.boldLettersOf(FRANCE)).toHaveText(['Fra']);
   });
 
-  test('typing an accented country name offers the country listed without the accent, with its letters in bold', async ({
+  test('typing accented letters offers the country spelled without the accent, with those letters in bold', async ({
     plantsPages,
     plantsJourney,
   }) => {
     await plantsJourney.toOriginOfNewNotification(POTATOES);
 
-    const typedCountry = 'Réunion';
-    const listedCountry = 'Reunion';
+    await plantsPages.origin.country.search('Bélg');
 
-    await plantsPages.origin.country.search(typedCountry);
-
-    await expect(plantsPages.origin.country.boldLettersOf(listedCountry)).toHaveText([listedCountry]);
+    await expect(plantsPages.origin.country.boldLettersOf(BELGIUM)).toHaveText(['Belg']);
   });
 
   test('a seed-potato consignment may name any country in the origin block', async ({ pages, plantsPages, plantsJourney }) => {
