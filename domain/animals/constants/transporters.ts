@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import type { TransporterRequest } from '@adapters/http/address-book-api-client';
+import { COMMERCIAL_TRANSPORTER_COUNTRY_CODE, transporterTypes } from '@domain/ins/constants/transporter-types';
 
 export const transporters = {
   garciaLivestockTransport: {
@@ -41,3 +43,15 @@ export const uniquelyNamedCommercialTransporter = () => ({
 });
 
 export const uniquelyNamedPrivateTransporter = () => handTypedPrivateTransporter(`Jean Dupont ${randomUUID().slice(0, 8)}`);
+
+/** A transporter the address book can store, waiting for the name each test gives it. */
+export const addressBookCommercialTransporter: Omit<TransporterRequest, 'name'> = {
+  addressLine1: '7 Dockside Way',
+  townOrCity: 'Belfast',
+  postcode: 'BT1 1AA',
+  countryCode: COMMERCIAL_TRANSPORTER_COUNTRY_CODE,
+  phone: '+44 28 9000 1122',
+  email: 'ops@crossservice.example',
+  type: transporterTypes.commercial,
+  approvalNumber: 'NI/TA/CROSS/0001',
+};
