@@ -14,7 +14,14 @@ import {
   type SeedOptions,
   type SeedStep,
 } from '@flows/animals/seed-form-steps';
-import { ITAHC_DOCUMENT, MANDATORY_ANSWERS, type NotificationAnswers, type PartyAnswers } from '@domain/animals/constants/journey-options';
+import {
+  ALL_ANSWERS,
+  ITAHC_DOCUMENT,
+  MANDATORY_ANSWERS,
+  type NotificationAnswers,
+  type PartyAnswers,
+} from '@domain/animals/constants/journey-options';
+import { countryCodes } from '@domain/animals/constants/country-codes';
 import type { JourneyContext } from '@flows/shared/journey-context';
 import { SET_BASES } from '@page-objects/shared/sets';
 import { OPTIONAL_RETURN_AND_TRAIL_PATTERN } from '@page-objects/shared/base-page';
@@ -130,6 +137,15 @@ export class AnimalsSeededJourney {
 
   async softDelete(referenceNumber: string): Promise<void> {
     await this.forms.postForm(`${CREATE_PATH}/${referenceNumber}/delete`, {}, { redirectsTo: /\?deleted=1$/ });
+  }
+
+  async changeOriginToFranceWithInternalReference(referenceNumber: string, internalReference: string): Promise<void> {
+    await this.forms.postForm(`${CREATE_PATH}/${referenceNumber}/origin`, {
+      countryOfOrigin: countryCodes.eu.france.value,
+      regionOfOriginCodeRequirement: 'yes',
+      regionOfOriginCodeSuffix: ALL_ANSWERS.regionCode,
+      internalReferenceNumber: internalReference,
+    });
   }
 
   async resumeInUi<T extends { open(referenceNumber: string): Promise<void>; heading: Locator }>(

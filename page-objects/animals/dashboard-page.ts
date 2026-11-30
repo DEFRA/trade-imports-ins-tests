@@ -1,7 +1,6 @@
 import { type Locator } from '@playwright/test';
 import type { SortByValue } from '@domain/animals/constants/sort-by-values';
 import { BasePage, type OpenOptions } from '@page-objects/shared/base-page';
-import { AMEND_REFUSED_MESSAGE } from '@page-objects/shared/dashboard-copy';
 import { SET_BASES } from '@page-objects/shared/sets';
 
 export type ResultsRange = {
@@ -52,8 +51,6 @@ export class AnimalsDashboardPage extends BasePage {
   get deletedBanner(): Locator {
     return this.page.getByText('The notification has been deleted.');
   }
-
-  readonly amendRefusedMessage = AMEND_REFUSED_MESSAGE;
 
   get notificationCards(): Locator {
     return this.page.locator('.govuk-summary-card');
@@ -177,46 +174,30 @@ export class AnimalsDashboardPage extends BasePage {
     await this.btnUpdateSort.click();
   }
 
-  copyAsNew(reference: string): Locator {
-    return this.notificationCard(reference).getByRole('button', {
-      name: `Copy as new notification ${reference}`,
+  private cardAction(reference: string, text: string, role: 'button' | 'link'): Locator {
+    return this.notificationCard(reference).getByRole(role, {
+      name: `${text} notification ${reference}`,
     });
   }
 
-  btnCopyAsNew(reference: string): Locator {
-    return this.copyAsNew(reference);
+  copyAsNew(reference: string): Locator {
+    return this.cardAction(reference, 'Copy as new', 'button');
   }
 
   amend(reference: string): Locator {
-    return this.notificationCard(reference).getByRole('button', {
-      name: `Amend notification ${reference}`,
-    });
-  }
-
-  btnAmend(reference: string): Locator {
-    return this.amend(reference);
+    return this.cardAction(reference, 'Amend', 'link');
   }
 
   view(reference: string): Locator {
-    return this.notificationCard(reference).getByRole('link', {
-      name: `View notification ${reference}`,
-    });
-  }
-
-  viewLink(reference: string): Locator {
-    return this.view(reference);
+    return this.cardAction(reference, 'View', 'link');
   }
 
   resume(reference: string): Locator {
-    return this.notificationCard(reference).getByRole('link', {
-      name: `Resume notification ${reference}`,
-    });
+    return this.cardAction(reference, 'Resume', 'link');
   }
 
   delete(reference: string): Locator {
-    return this.notificationCard(reference).getByRole('link', {
-      name: `Delete notification ${reference}`,
-    });
+    return this.cardAction(reference, 'Delete', 'link');
   }
 
   async open({ attemptSignIn = true, ...identity }: OpenOptions = {}): Promise<void> {

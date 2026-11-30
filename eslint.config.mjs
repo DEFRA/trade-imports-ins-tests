@@ -36,7 +36,7 @@ export default tseslint.config(
               message: 'Shared code must not depend on a domain; import from a shared folder only.',
             },
             {
-              regex: '^\\.\\./(animals|animals-admin|ins|plants)(/|$)',
+              regex: '^\\.\\./(animals|animals-admin|animals-dlq|ins|plants)(/|$)',
               message: 'Shared code must not depend on a domain; import from a shared folder only.',
             },
           ],

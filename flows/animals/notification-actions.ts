@@ -2,6 +2,7 @@ import { pageLoadWait, timeouts } from '@config/timeouts';
 import type { CountryCode } from '@domain/animals/constants/country-codes';
 import type { JourneyContext } from '@flows/shared/journey-context';
 import type { AnimalsPages, SharedPages } from '@page-objects';
+import { SET_BASES } from '@page-objects/shared/sets';
 
 export class AnimalsNotificationActions {
   constructor(
@@ -42,6 +43,8 @@ export class AnimalsNotificationActions {
     await this.animalsPages.dashboard.open();
     await this.animalsPages.dashboard.searchForReference(referenceNumber);
     await this.animalsPages.dashboard.amend(referenceNumber).click();
+    await this.animalsPages.notificationAmend.heading.waitFor(pageLoadWait);
+    await this.animalsPages.notificationAmend.confirmAmend.click();
     await this.animalsPages.notificationView.heading.waitFor(pageLoadWait);
   }
 
@@ -56,13 +59,36 @@ export class AnimalsNotificationActions {
     await this.animalsPages.confirmation.heading.waitFor(pageLoadWait);
   }
 
+  private async recordCopiedOverview(): Promise<void> {
+    await this.animalsPages.overview.heading.waitFor(pageLoadWait);
+    this.context.recordReferenceNumber(this.animalsPages.overview.referenceNumberFromUrl());
+  }
+
   /** Copies a notification from its dashboard card, landing on the copy's overview. */
   async copyNotification(referenceNumber: string): Promise<void> {
     await this.animalsPages.dashboard.open();
     await this.animalsPages.dashboard.searchForReference(referenceNumber);
     await this.animalsPages.dashboard.copyAsNew(referenceNumber).click();
-    await this.animalsPages.overview.heading.waitFor(pageLoadWait);
-    this.context.recordReferenceNumber(this.animalsPages.overview.referenceNumberFromUrl());
+    await this.recordCopiedOverview();
+  }
+
+  /** Copies a notification from its own view header, landing on the copy's overview. */
+  async copyFromNotificationView(referenceNumber: string): Promise<void> {
+    await this.toNotificationView(referenceNumber);
+    await this.animalsPages.notificationView.viewHeader.btnCopy.click();
+    await this.recordCopiedOverview();
+  }
+
+  async copyRefusedFromOpenNotificationView(): Promise<void> {
+    await this.animalsPages.notificationView.viewHeader.btnCopy.click();
+    await this.pages.page.waitForURL(/\/notification-view\?staleAction=1$/, { timeout: timeouts.medium });
+  }
+
+  async copyRefusedFromListedCard(referenceNumber: string): Promise<void> {
+    await this.animalsPages.dashboard.copyAsNew(referenceNumber).click();
+    await this.pages.page.waitForURL(new RegExp(`${SET_BASES.liveAnimals}\\?staleAction=1$`), {
+      timeout: timeouts.medium,
+    });
   }
 
   async cancelAmend(referenceNumber: string): Promise<void> {

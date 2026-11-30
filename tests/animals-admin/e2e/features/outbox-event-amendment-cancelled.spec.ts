@@ -1,9 +1,8 @@
 import { notificationStatuses } from '@domain/animals/models/api/notification-status';
+import { NOTIFICATION_AMENDMENT_CANCELLED } from '@domain/animals/models/db/outbox-event-document';
 import { test, expect } from '@fixtures';
 import { withOutbox } from '@flows/animals/outbox';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
-
-const NOTIFICATION_AMENDMENT_CANCELLED = 'uk.gov.defra.imports.notification.NotificationAmendmentCancelled';
 
 test.describe('Notification amendment cancelled outbox event', { tag: '@mongodb' }, () => {
   test.beforeEach(() => {

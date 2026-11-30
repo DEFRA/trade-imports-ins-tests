@@ -1,9 +1,8 @@
 import { notificationStatuses } from '@domain/animals/models/api/notification-status';
+import { NOTIFICATION_AMENDMENT_REQUESTED } from '@domain/animals/models/db/outbox-event-document';
 import { test, expect } from '@fixtures';
 import { actorWithNullableFields, EXPECTED_ACTOR, withOutbox } from '@flows/animals/outbox';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
-
-const NOTIFICATION_AMENDMENT_REQUESTED = 'uk.gov.defra.imports.notification.NotificationAmendmentRequested';
 
 test.describe('Notification amendment outbox event', { tag: '@mongodb' }, () => {
   test.beforeEach(() => {
