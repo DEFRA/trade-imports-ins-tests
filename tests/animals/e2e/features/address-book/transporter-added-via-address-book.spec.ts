@@ -1,17 +1,5 @@
 import { test, expect } from '@fixtures';
-import type { TransporterRequest } from '@adapters/http/address-book-api-client';
-import { COMMERCIAL_TRANSPORTER_COUNTRY_CODE, transporterTypes } from '@domain/ins/constants/transporter-types';
-
-const commercialTransporter: Omit<TransporterRequest, 'name'> = {
-  addressLine1: '7 Dockside Way',
-  townOrCity: 'Belfast',
-  postcode: 'BT1 1AA',
-  countryCode: COMMERCIAL_TRANSPORTER_COUNTRY_CODE,
-  phone: '+44 28 9000 1122',
-  email: 'ops@crossservice.example',
-  type: transporterTypes.commercial,
-  approvalNumber: 'NI/TA/CROSS/0001',
-};
+import { addressBookCommercialTransporter } from '@domain/animals/constants/transporters';
 
 test.describe('A transporter added through the INS address book', { tag: ['@address-book', '@ins-frontend'] }, () => {
   test("is on the transporter list of the organisation's next notification, tagged New, with its approval number, and can be picked and saved", async ({
@@ -20,7 +8,7 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     addressBookApi,
   }) => {
     const name = `Cross Service Haulage Ltd ${Date.now()}`;
-    const created = await addressBookApi.createTransporter({ ...commercialTransporter, name });
+    const created = await addressBookApi.createTransporter({ ...addressBookCommercialTransporter, name });
 
     await animalsJourney.startNotification();
     await animalsJourney.answerCommodity();
@@ -47,7 +35,7 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     addressBookApi,
   }) => {
     const name = `Returning Haulage Ltd ${Date.now()}`;
-    await addressBookApi.createTransporter({ ...commercialTransporter, name });
+    await addressBookApi.createTransporter({ ...addressBookCommercialTransporter, name });
 
     await animalsJourney.startNotification();
     await animalsJourney.answerCommodity();

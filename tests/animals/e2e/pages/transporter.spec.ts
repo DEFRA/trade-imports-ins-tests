@@ -1,6 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import { test, expect } from '@fixtures';
-import { SELECT_TRANSPORTER_ERROR } from '@domain/animals/constants/transporters';
+import type { AddressBookApiClient } from '@adapters/http/address-book-api-client';
+import { addressBookCommercialTransporter, SELECT_TRANSPORTER_ERROR } from '@domain/animals/constants/transporters';
 import { notApplicableApprovalNumber } from '@domain/ins/constants/transporter-types';
+import { TRANSPORTERS_A_PAGE } from '@page-objects/animals/transporter-page';
 
 const COMMERCIAL_TRANSPORTER = 'García Livestock Transport SL';
 const PRIVATE_TRANSPORTER = 'Aberdeen Livestock Ltd';
@@ -102,5 +105,105 @@ test.describe('Transporter list search without JavaScript', { tag: '@duplicated-
     await expect(animalsPages.transporter.listedTransporters).toHaveCount(1);
     await expect(animalsPages.transporter.transporter(PRIVATE_TRANSPORTER)).toBeVisible();
     await expect(animalsPages.transporter.searchBox).toHaveValue('aberdeen');
+  });
+});
+
+const LAST_SHIPPED_TRANSPORTER = 'Finnish Livestock Oy';
+const TRANSPORTERS_ADDED_TO_PASS_A_PAGE = 3;
+
+async function addTransportersToPassOnePage(addressBookApi: AddressBookApiClient): Promise<string> {
+  const addedNamePrefix = `Paged Haulage ${randomUUID().slice(0, 8)}`;
+  for (let position = 1; position <= TRANSPORTERS_ADDED_TO_PASS_A_PAGE; position += 1) {
+    await addressBookApi.createTransporter({ ...addressBookCommercialTransporter, name: `${addedNamePrefix} ${position}` });
+  }
+  return addedNamePrefix;
+}
+
+test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () => {
+  let addedNamePrefix: string;
+
+  test.beforeEach(async ({ addressBookApi, animalsJourney }) => {
+    addedNamePrefix = await addTransportersToPassOnePage(addressBookApi);
+    await animalsJourney.toTransporter();
+  });
+
+  test('shows eight transporters a page under the paging links, and the transporters left over on the next page', async ({
+    pages,
+    animalsPages,
+  }) => {
+    const { transporter } = animalsPages;
+    await pages.page.evaluate(() => {
+      (window as MarkedWindow).__noReloadMarker = true;
+    });
+    await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
+    await expect(transporter.pagination).toBeVisible();
+    await expect(transporter.previousPageLink).toHaveCount(0);
+
+    await transporter.nextPageLink.click();
+
+    await expect(transporter.previousPageLink).toBeVisible();
+    await expect(transporter.transporter(LAST_SHIPPED_TRANSPORTER)).toBeVisible();
+    expect(await transporter.listedTransporters.count()).toBeLessThanOrEqual(TRANSPORTERS_A_PAGE);
+    expect(await pages.page.evaluate(() => (window as MarkedWindow).__noReloadMarker)).toBe(true);
+  });
+
+  test('searches the transporters on every page and shows no paging links when eight or fewer match', async ({ animalsPages }) => {
+    await animalsPages.transporter.searchBox.fill('finnish');
+
+    await expect(animalsPages.transporter.listedTransporters).toHaveCount(1);
+    await expect(animalsPages.transporter.transporter(LAST_SHIPPED_TRANSPORTER)).toBeVisible();
+    await expect(animalsPages.transporter.pagination).toHaveCount(0);
+  });
+
+  test('starts a search at the first page after the trader has paged on', async ({ animalsPages }) => {
+    await animalsPages.transporter.nextPageLink.click();
+    await expect(animalsPages.transporter.previousPageLink).toBeVisible();
+
+    await animalsPages.transporter.searchBox.fill(addedNamePrefix);
+
+    await expect(animalsPages.transporter.listedTransporters).toHaveCount(TRANSPORTERS_ADDED_TO_PASS_A_PAGE);
+    await expect(animalsPages.transporter.previousPageLink).toHaveCount(0);
+  });
+
+  test('saves a transporter ticked on the first page after the trader has moved to the next page', async ({
+    animalsJourney,
+    animalsPages,
+  }) => {
+    await animalsPages.transporter.transporter(COMMERCIAL_TRANSPORTER).check();
+
+    await animalsPages.transporter.nextPageLink.click();
+    await expect(animalsPages.transporter.previousPageLink).toBeVisible();
+    await animalsPages.transporter.saveAndReturnToOverview.click();
+    await expect(animalsPages.overview.heading).toBeVisible();
+
+    await animalsJourney.openTransporterFromOverview();
+    await expect(animalsPages.transporter.transporter(COMMERCIAL_TRANSPORTER)).toBeChecked();
+  });
+
+  test('opens on the page holding the transporter already saved, with its radio checked', async ({ animalsJourney, animalsPages }) => {
+    await animalsPages.transporter.searchBox.fill('finnish');
+    await animalsPages.transporter.transporter(LAST_SHIPPED_TRANSPORTER).check();
+    await animalsPages.transporter.saveAndReturnToOverview.click();
+    await expect(animalsPages.overview.heading).toBeVisible();
+
+    await animalsJourney.openTransporterFromOverview();
+
+    await expect(animalsPages.transporter.previousPageLink).toBeVisible();
+    await expect(animalsPages.transporter.transporter(LAST_SHIPPED_TRANSPORTER)).toBeChecked();
+  });
+});
+
+test.describe('Transporter list paging without JavaScript', { tag: '@duplicated-in-frontend' }, () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('moves to the next page on the server', async ({ addressBookApi, animalsJourney, animalsPages, pages }) => {
+    await addTransportersToPassOnePage(addressBookApi);
+    await animalsJourney.toTransporter();
+
+    await animalsPages.transporter.nextPageLink.click();
+
+    await expect(pages.page).toHaveURL(/page=2/);
+    await expect(animalsPages.transporter.previousPageLink).toBeVisible();
+    await expect(animalsPages.transporter.transporter(LAST_SHIPPED_TRANSPORTER)).toBeVisible();
   });
 });

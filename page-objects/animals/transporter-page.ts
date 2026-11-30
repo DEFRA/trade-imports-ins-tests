@@ -2,6 +2,8 @@ import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage, originOf } from '@page-objects/shared/base-page';
 import { pickerSearchBox, pickerSearchButton } from '@page-objects/shared/address-picker-results';
 
+export const TRANSPORTERS_A_PAGE = 8;
+
 export class AnimalsTransporterPage extends NotificationPage {
   constructor(page: Page) {
     super(page, 'transporters');
