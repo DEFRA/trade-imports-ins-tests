@@ -43,6 +43,10 @@ type StoredSpecies = {
   noOfPackages: number;
   quantity?: number;
   totalGrossWeight?: string;
+  donorNameOrId?: string;
+  collectionDate?: string;
+  productionDate?: string;
+  identificationMark?: string;
   earTag?: string;
   passport?: string;
   microchip?: string;

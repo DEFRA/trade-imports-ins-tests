@@ -82,3 +82,25 @@ export const germinalCommodityAnswers = {
   weight: '24.50',
   temperature: 'Chilled',
 } as const;
+
+export const GERMINAL_IDENTIFICATION = {
+  heading: 'Identification details',
+  browserTitle: 'Identification details - Import notification service - GOV.UK',
+  caption: 'Description of the goods',
+  changeQuantityLink: 'Change number of animals',
+  quantityColumnHeading: 'Quantity (unit/pieces)',
+  donorLabel: 'Donor name/ID',
+  collectionDateLabel: 'Collection date',
+  productionDateLabel: 'Production date',
+  identificationMarkLabel: 'Identification number/mark',
+  formHeading: (speciesLabel: string) => `Enter details for ${speciesLabel}`,
+} as const;
+
+export const germinalIdentificationAnswers = {
+  donor: 'Donor-7731',
+  collectionDate: '27/3/2026',
+  collectionDateIso: '2026-03-27',
+  productionDate: '2/4/2026',
+  productionDateIso: '2026-04-02',
+  identificationMark: 'MARK-5521',
+} as const;

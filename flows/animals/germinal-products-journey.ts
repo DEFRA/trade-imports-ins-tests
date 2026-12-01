@@ -150,13 +150,25 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
-  /** Enters the quantity on each line and saves. */
   async answerQuantities(lines: CommodityLine[] = [germinalCattleLine]): Promise<void> {
     const details = this.germinalProductsPages.consignmentDetails;
     for (const line of lines) {
       await details.fillQuantityFor(line, germinalCommodityAnswers.quantity);
     }
     await details.saveAndContinue.click();
+    await this.germinalProductsPages.identification.heading.waitFor(pageLoadWait);
+  }
+
+  /** Starts from the list and answers every earlier page, then waits for Identification details. */
+  async toIdentification(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
+    const referenceNumber = await this.toConsignmentDetails(lines);
+    await this.answerQuantities(lines);
+    return referenceNumber;
+  }
+
+  /** Saves Identification details as it stands and waits for the consignment addresses page. */
+  async passIdentification(): Promise<void> {
+    await this.germinalProductsPages.identification.saveAndContinue.click();
     await this.germinalProductsPages.addresses.heading.waitFor(pageLoadWait);
   }
 

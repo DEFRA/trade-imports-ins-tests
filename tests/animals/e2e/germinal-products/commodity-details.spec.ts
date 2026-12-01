@@ -1,13 +1,11 @@
 import { test, expect } from '@fixtures';
-import { MongoDbClient } from '@adapters/db/mongodb-client';
-import { timeouts } from '@config/timeouts';
 import {
   GERMINAL_COMMODITY_DETAILS,
   germinalBuffaloLine,
   germinalCattleLine,
   germinalCommodityAnswers,
 } from '@domain/animals/constants/germinal-products-pages';
-import { type NotificationDocument } from '@domain/animals/models/db/notification-document';
+import { storedNotification } from '@flows/animals/stored-notification';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 
 const BOTH_SPECIES = [germinalCattleLine, germinalBuffaloLine];
@@ -60,14 +58,14 @@ test.describe('Germinal products Commodity details', () => {
     ]);
   });
 
-  test('saves with no temperature, blank packages and weight and a valid quantity for every species, and opens the consignment addresses page with no error summary', async ({
+  test('saves with no temperature, blank packages and weight and a valid quantity for every species, and opens the Identification details page with no error summary', async ({
     germinalProductsJourney,
     germinalProductsPages,
   }) => {
     await germinalProductsJourney.answerQuantities(BOTH_SPECIES);
 
-    await expect(germinalProductsPages.addresses.heading).toBeVisible();
-    await expect(germinalProductsPages.addresses.errorSummary).toHaveCount(0);
+    await expect(germinalProductsPages.identification.heading).toBeVisible();
+    await expect(germinalProductsPages.identification.errorSummary).toHaveCount(0);
   });
 
   test('saves the quantity, packages, weight and temperature, shows them again and holds them on the stored record', async ({
@@ -84,7 +82,7 @@ test.describe('Germinal products Commodity details', () => {
     await details.temperature(germinalCommodityAnswers.temperature).check();
 
     await details.saveAndContinue.click();
-    await expect(germinalProductsPages.addresses.heading).toBeVisible();
+    await expect(germinalProductsPages.identification.heading).toBeVisible();
     const referenceNumber = journeyContext.referenceNumber ?? '';
     await details.open(referenceNumber);
 
@@ -93,31 +91,24 @@ test.describe('Germinal products Commodity details', () => {
     await expect(await details.weightFor(germinalCattleLine)).toHaveValue(germinalCommodityAnswers.weight);
     await expect(details.temperature(germinalCommodityAnswers.temperature)).toBeChecked();
 
-    const client = new MongoDbClient();
-    try {
-      await client.connect();
-      const collection = client.collection<NotificationDocument>('trade-imports-animals-backend', 'notification');
-      await expect.poll(() => collection.countDocuments({ referenceNumber }), { timeout: timeouts.short }).toBe(1);
-      const [document] = await collection.find({ referenceNumber }).toArray();
-      const [commodity] = document.notification.commodities;
-      expect(commodity.temperature).toBe(germinalCommodityAnswers.temperature.toLowerCase());
-      expect(commodity.species).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            text: germinalCattleLine.latinName,
-            quantity: Number(germinalCommodityAnswers.quantity),
-            noOfPackages: Number(germinalCommodityAnswers.packages),
-            totalGrossWeight: germinalCommodityAnswers.weight,
-          }),
-          expect.objectContaining({
-            text: germinalBuffaloLine.latinName,
-            quantity: Number(germinalCommodityAnswers.secondQuantity),
-          }),
-        ]),
-      );
-    } finally {
-      await client.close();
-    }
+    const document = await storedNotification(referenceNumber);
+
+    const [commodity] = document.notification.commodities;
+    expect(commodity.temperature).toBe(germinalCommodityAnswers.temperature.toLowerCase());
+    expect(commodity.species).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          text: germinalCattleLine.latinName,
+          quantity: Number(germinalCommodityAnswers.quantity),
+          noOfPackages: Number(germinalCommodityAnswers.packages),
+          totalGrossWeight: germinalCommodityAnswers.weight,
+        }),
+        expect.objectContaining({
+          text: germinalBuffaloLine.latinName,
+          quantity: Number(germinalCommodityAnswers.secondQuantity),
+        }),
+      ]),
+    );
   });
 
   test('saves a quantity of 1,000 and refuses 1,001 in the error summary and against that species', async ({ germinalProductsPages }) => {
@@ -133,7 +124,7 @@ test.describe('Germinal products Commodity details', () => {
     await details.fillQuantityFor(germinalCattleLine, '1000');
     await details.saveAndContinue.click();
 
-    await expect(germinalProductsPages.addresses.heading).toBeVisible();
+    await expect(germinalProductsPages.identification.heading).toBeVisible();
   });
 
   test('saves a total gross weight of 1,000 and refuses 1.555 for having three decimal places', async ({ germinalProductsPages }) => {
@@ -149,7 +140,7 @@ test.describe('Germinal products Commodity details', () => {
     await details.fillWeightFor(germinalCattleLine, '1000');
     await details.saveAndContinue.click();
 
-    await expect(germinalProductsPages.addresses.heading).toBeVisible();
+    await expect(germinalProductsPages.identification.heading).toBeVisible();
   });
 
   test('links each error to that species field, shows it against the field and keeps what was entered', async ({
