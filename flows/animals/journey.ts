@@ -29,7 +29,9 @@ import {
 import { certificationPurposes } from '@domain/animals/constants/certification-purposes';
 import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
+import { COMMODITY_TASK, ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
+import { chooseTypeOnInsQuestionAndWaitForOrigin } from '@flows/animals/ins-type-question-steps';
 import { answerOriginOfImportPage, fillOriginOfImportPage, saveOriginOfImportPage } from '@flows/animals/origin-answers';
 import {
   addPartiesThroughPickers,
@@ -68,8 +70,8 @@ export type SpeciesAnimalCount = {
 };
 
 export const AIR_OR_SEA_OVERVIEW_TASKS = [
-  'Where is this consignment coming from?',
-  'What are you importing?',
+  ORIGIN_TASK,
+  COMMODITY_TASK,
   IMPORT_REASON_TASK,
   'Commodity details',
   'Identification details',
@@ -81,8 +83,8 @@ export const AIR_OR_SEA_OVERVIEW_TASKS = [
 ] as const;
 
 export const OVERLAND_OVERVIEW_TASKS = [
-  'Where is this consignment coming from?',
-  'What are you importing?',
+  ORIGIN_TASK,
+  COMMODITY_TASK,
   IMPORT_REASON_TASK,
   'Commodity details',
   'Identification details',
@@ -172,9 +174,7 @@ export class AnimalsJourney {
   }
 
   async startNotificationFromInsTypeQuestion(notificationTypePage: InsNotificationTypePage, type: NotificationTypeOption): Promise<string> {
-    await notificationTypePage.open();
-    await notificationTypePage.chooseNotificationType(type);
-    await this.animalsPages.originOfImport.heading.waitFor(pageLoadWait);
+    await chooseTypeOnInsQuestionAndWaitForOrigin(this.animalsPages.originOfImport, notificationTypePage, type);
     return this.recordReferenceNumberFromUrl();
   }
 
@@ -189,9 +189,16 @@ export class AnimalsJourney {
     return reference;
   }
 
-  async backToInsTypeQuestionAndChoose(notificationTypePage: InsNotificationTypePage, type: NotificationTypeOption): Promise<void> {
+  /** Starts a live animals draft from the INS question, answers origin and species, reopens origin, follows Back to the question and returns the draft's reference. */
+  async toInsTypeQuestionFromAnsweredLiveAnimalsNotification(
+    notificationTypePage: InsNotificationTypePage,
+    selectedSpecies: CommodityLine[],
+  ): Promise<string> {
+    const reference = await this.startNotificationFromInsTypeQuestion(notificationTypePage, LIVE_ANIMALS);
+    await this.answerOriginAndSelectSpecies(selectedSpecies);
+    await this.animalsPages.originOfImport.openOnTrail(reference, ['ins']);
     await this.backToInsTypeQuestion();
-    await notificationTypePage.chooseNotificationType(type);
+    return reference;
   }
 
   async answerOriginAndSelectSpecies(speciesList: CommodityLine[], options: OriginOptions = {}): Promise<void> {
@@ -222,7 +229,7 @@ export class AnimalsJourney {
   }
 
   async openOriginFromOverview(): Promise<void> {
-    await this.animalsPages.overview.task('Where is this consignment coming from?').click();
+    await this.animalsPages.overview.task(ORIGIN_TASK).click();
     await this.animalsPages.originOfImport.heading.waitFor(pageLoadWait);
   }
 
@@ -304,7 +311,7 @@ export class AnimalsJourney {
 
   async answerCommodity(answers: NotificationAnswers = MANDATORY_ANSWERS): Promise<void> {
     const { commodityLines: lines } = answers;
-    await this.animalsPages.overview.task('What are you importing?').click();
+    await this.animalsPages.overview.task(COMMODITY_TASK).click();
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
     await this.chooseSpeciesAndOpenDetails(lines.map((line) => line.species));
     for (const line of lines) {
@@ -486,7 +493,7 @@ export class AnimalsJourney {
 
   async toCommoditySelection(): Promise<void> {
     await this.startNotification();
-    await this.animalsPages.overview.task('What are you importing?').click();
+    await this.animalsPages.overview.task(COMMODITY_TASK).click();
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
   }
 
@@ -509,7 +516,7 @@ export class AnimalsJourney {
 
   async addCommodityToCurrentNotificationAndFillEveryAnimalCountToOne(line: CommodityLine): Promise<void> {
     await this.openCurrentOverview();
-    await this.animalsPages.overview.task('What are you importing?').click();
+    await this.animalsPages.overview.task(COMMODITY_TASK).click();
     await this.chooseSpeciesAndOpenDetails([line]);
     await this.animalsPages.consignmentDetails.fillEveryAnimalCount('1');
     await this.saveCountsAndReturnToOverview();

@@ -1,6 +1,7 @@
 import { CONSIGNMENT_ADDRESSES, ADDRESSES_SECTION } from '@domain/animals/constants/consignment-addresses-page';
 import { test, expect } from '@fixtures';
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
+import { COMMODITY_TASK, ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import { commodityCardTitle, commodityLines, speciesBlockHeading } from '@domain/animals/constants/commodity-lines';
 import {
   ALL_ANSWERS_WITHOUT_DOCUMENT,
@@ -35,8 +36,8 @@ test.describe('Hub groups and check-your-answers rows', { tag: '@duplicated-in-f
     }
     const [aboutTheConsignment, descriptionOfTheGoods, transportAndArrival, documents, addresses] = HUB_SECTION_CAPTIONS;
     await expect(animalsPages.overview.taskTitlesInSectionHeaded(aboutTheConsignment)).toHaveText([
-      'Where is this consignment coming from?',
-      'What are you importing?',
+      ORIGIN_TASK,
+      COMMODITY_TASK,
       IMPORT_REASON_TASK,
     ]);
     await expect(animalsPages.overview.taskTitlesInSectionHeaded(descriptionOfTheGoods)).toHaveText([

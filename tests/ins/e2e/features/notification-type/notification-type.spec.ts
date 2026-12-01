@@ -1,9 +1,12 @@
 import { MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
+import { ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import { WHOLE_REFERENCE_NUMBER_PATTERN as ANIMALS_REFERENCE } from '@domain/animals/constants/reference-number-patterns';
+import { expectLiveAnimalsNotificationUnchanged } from '@flows/animals/live-animals-notification-checks';
 import { WHOLE_REFERENCE_NUMBER_PATTERN as PLANTS_REFERENCE } from '@domain/plants/constants/reference-number-patterns';
 import type { InsNotificationTypePage } from '@page-objects/ins/notification-type-page';
 import { originOf, requireBaseUrl } from '@page-objects/shared/base-page';
 import {
+  GERMINAL_PRODUCTS,
   LIVE_ANIMALS,
   NOTIFICATION_TYPE_OPTIONS,
   NOTIFICATION_TYPE_REQUIRED_ERROR,
@@ -55,7 +58,7 @@ test.describe('INS notification type question', { tag: ['@animals-frontend', '@p
   });
 
   test(
-    'the question offers four unselected options under the caption, one Continue button and the alpha banner',
+    'the question offers five unselected options under the caption, one Continue button and the alpha banner',
     { tag: '@cross-browser' },
     async ({ pages, insPages }) => {
       const notificationTypePage = insPages.notificationType;
@@ -118,6 +121,31 @@ test.describe('INS notification type question', { tag: ['@animals-frontend', '@p
       await expect(pages.page).toHaveURL(animalsPages.commoditySelection.expectedUrlPattern(reference));
     },
   );
+
+  test('choosing Germinal products signs the user in to the animals service and opens a new germinal products draft at Origin of the import', async ({
+    insPages,
+    germinalProductsPages,
+    germinalProductsJourney,
+    pages,
+  }) => {
+    test.slow();
+    const { animalsNavigations, plantsNavigations } = recordHandOverNavigations(pages.page);
+
+    const reference = await germinalProductsJourney.startGerminalProductsNotificationFromInsTypeQuestion(insPages.notificationType);
+
+    await expect(germinalProductsPages.originOfImport.heading).toBeVisible();
+    expect(reference).toMatch(ANIMALS_REFERENCE);
+    await expect(germinalProductsPages.originOfImport.statusTag).toHaveText('Draft');
+    await expect(germinalProductsPages.originOfImport.notificationReference).toContainText(reference);
+    expect(animalsNavigations).toEqual([
+      `${SET_BASES.germinalProducts}/start`,
+      SIGN_IN_PATH,
+      SIGN_IN_CALLBACK_PATH,
+      `${SET_BASES.germinalProducts}/start`,
+      `${SET_BASES.germinalProducts}/notifications/${reference}/origin`,
+    ]);
+    expect(plantsNavigations).toEqual([]);
+  });
 
   for (const plantsOption of PLANTS_OPTIONS) {
     test(`choosing ${plantsOption.label} signs the user in to the plants service and opens a new plants draft at its first page`, async ({
@@ -205,28 +233,39 @@ test.describe('Live animals notification started from the INS question', { tag: 
     animalsJourney,
   }) => {
     test.slow();
-    const ORIGIN_TASK = 'Where is this consignment coming from?';
-    const COMMODITY_TASK = 'What are you importing?';
     const SELECTED_SPECIES = MANDATORY_ANSWERS.commodityLines.map((line) => line.species);
-    const reference = await animalsJourney.startNotificationFromInsTypeQuestion(insPages.notificationType, LIVE_ANIMALS);
-    await animalsJourney.answerOriginAndSelectSpecies(SELECTED_SPECIES);
-    await animalsPages.originOfImport.openOnTrail(reference, ['ins']);
-    await animalsJourney.backToInsTypeQuestionAndChoose(insPages.notificationType, PLANTS_FOR_PLANTING);
+    const reference = await animalsJourney.toInsTypeQuestionFromAnsweredLiveAnimalsNotification(
+      insPages.notificationType,
+      SELECTED_SPECIES,
+    );
+
+    await insPages.notificationType.chooseNotificationType(PLANTS_FOR_PLANTING);
 
     await expect(plantsPages.commodityType.heading).toBeVisible();
-    await animalsPages.dashboard.open();
-    await animalsPages.dashboard.searchForReference(reference);
-    await expect(animalsPages.dashboard.notificationCard(reference)).toBeVisible();
-    await expect(animalsPages.dashboard.cardStatusTag(reference)).toHaveText('Draft');
-    await animalsPages.overview.open(reference);
-    await expect(animalsPages.overview.taskStatus(ORIGIN_TASK)).toHaveText('Complete');
-    await expect(animalsPages.overview.taskStatus(COMMODITY_TASK)).toHaveText('Complete');
-    await animalsPages.originOfImport.open(reference);
-    await expect(animalsPages.originOfImport.country.field).toHaveValue(MANDATORY_ANSWERS.countryCode.display);
-    await animalsPages.commoditySelection.open(reference);
-    for (const species of SELECTED_SPECIES) {
-      await expect(animalsPages.commoditySelection.selectedSummary).toContainText(species.latinName);
-    }
+    await expectLiveAnimalsNotificationUnchanged(animalsPages, reference, SELECTED_SPECIES);
+  });
+
+  test(`choosing ${GERMINAL_PRODUCTS.label} instead opens a new germinal products draft and leaves the live animals notification with its reference, Draft status and answers`, async ({
+    insPages,
+    animalsPages,
+    germinalProductsPages,
+    animalsJourney,
+    germinalProductsJourney,
+  }) => {
+    test.slow();
+    const SELECTED_SPECIES = MANDATORY_ANSWERS.commodityLines.map((line) => line.species);
+    const liveReference = await animalsJourney.toInsTypeQuestionFromAnsweredLiveAnimalsNotification(
+      insPages.notificationType,
+      SELECTED_SPECIES,
+    );
+
+    await insPages.notificationType.chooseNotificationType(GERMINAL_PRODUCTS);
+
+    await expect(germinalProductsPages.originOfImport.heading).toBeVisible();
+    const germinalReference = await germinalProductsJourney.recordReferenceOfOriginPage();
+    expect(germinalReference).toMatch(ANIMALS_REFERENCE);
+    expect(germinalReference).not.toBe(liveReference);
+    await expectLiveAnimalsNotificationUnchanged(animalsPages, liveReference, SELECTED_SPECIES);
   });
 
   test('Create new on the INS home after the round trip shows every option unselected', async ({ insPages, animalsJourney }) => {
@@ -284,5 +323,81 @@ test.describe('Live animals notification started from the INS question', { tag: 
       SIGN_IN_CALLBACK_PATH,
       animalsPages.originOfImport.expectedUrl(reference),
     ]);
+  });
+});
+
+test.describe('Germinal products notification started from the INS question', { tag: '@animals-frontend' }, () => {
+  test('Back from origin opens the INS question with Germinal products chosen alone', async ({
+    insPages,
+    germinalProductsJourney,
+    pages,
+  }) => {
+    test.slow();
+    await germinalProductsJourney.toInsTypeQuestionFromNewGerminalProductsOrigin(insPages.notificationType);
+
+    await expect(pages.page).toHaveURL(
+      (url) => url.origin === originOf('TRADE_IMPORTS_INS_FRONTEND_BASE_URL') && url.pathname === insPages.notificationType.expectedUrl,
+    );
+    await expect(insPages.notificationType.heading).toBeVisible();
+    await expect(insPages.notificationType.checkedOptions).toHaveCount(1);
+    await expect(insPages.notificationType.option(GERMINAL_PRODUCTS.label)).toBeChecked();
+  });
+
+  test('keeping Germinal products returns to the same notification with its answers and adds no second draft', async ({
+    insPages,
+    germinalProductsPages,
+    germinalProductsJourney,
+    pages,
+  }) => {
+    test.slow();
+    const reference = await germinalProductsJourney.toInsTypeQuestionFromAnsweredGerminalProductsNotification(insPages.notificationType);
+    await germinalProductsJourney.toNotificationList();
+    const draftsBefore = (await germinalProductsPages.dashboard.getResultsRange())?.total;
+    await germinalProductsJourney.reopenInsTypeQuestionFromOrigin(reference);
+    const animalsNavigations = recordMainFrameNavigationPaths(pages.page, originOf('TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL'));
+
+    await insPages.notificationType.continueToService();
+
+    await expect(pages.page).toHaveURL(
+      (url) =>
+        url.origin === originOf('TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL') &&
+        url.pathname === germinalProductsPages.originOfImport.expectedUrl(reference),
+    );
+    await expect(germinalProductsPages.originOfImport.heading).toBeVisible();
+    await expect(germinalProductsPages.originOfImport.statusTag).toHaveText('Draft');
+    await expect(germinalProductsPages.originOfImport.notificationReference).toContainText(reference);
+    await expect(germinalProductsPages.originOfImport.country.field).toHaveValue(MANDATORY_ANSWERS.countryCode.display);
+    expect(animalsNavigations).toEqual([germinalProductsPages.originOfImport.expectedUrl(reference)]);
+    await germinalProductsJourney.toNotificationList();
+    expect((await germinalProductsPages.dashboard.getResultsRange())?.total).toBe(draftsBefore);
+  });
+
+  test(`choosing ${PLANTS_FOR_PLANTING.label} instead opens a new plants draft and leaves the germinal products notification with its reference, Draft status and answers`, async ({
+    insPages,
+    germinalProductsPages,
+    germinalProductsJourney,
+    plantsPages,
+    plantsJourney,
+  }) => {
+    test.slow();
+    const germinalReference = await germinalProductsJourney.toInsTypeQuestionFromAnsweredGerminalProductsNotification(
+      insPages.notificationType,
+    );
+    await expect(insPages.notificationType.option(GERMINAL_PRODUCTS.label)).toBeChecked();
+
+    await insPages.notificationType.chooseNotificationType(PLANTS_FOR_PLANTING);
+
+    await expect(plantsPages.commodityType.heading).toBeVisible();
+    const plantsReference = await plantsJourney.recordReferenceOfCommodityTypePage();
+    expect(plantsReference).toMatch(PLANTS_REFERENCE);
+    expect(plantsReference).not.toBe(germinalReference);
+    await germinalProductsPages.dashboard.open();
+    await germinalProductsPages.dashboard.searchForReference(germinalReference);
+    await expect(germinalProductsPages.dashboard.notificationCard(germinalReference)).toBeVisible();
+    await expect(germinalProductsPages.dashboard.cardStatusTag(germinalReference)).toHaveText('Draft');
+    await germinalProductsPages.overview.open(germinalReference);
+    await expect(germinalProductsPages.overview.taskStatus(ORIGIN_TASK)).toHaveText('Complete');
+    await germinalProductsPages.originOfImport.open(germinalReference);
+    await expect(germinalProductsPages.originOfImport.country.field).toHaveValue(MANDATORY_ANSWERS.countryCode.display);
   });
 });

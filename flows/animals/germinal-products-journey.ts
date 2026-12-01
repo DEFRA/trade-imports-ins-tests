@@ -1,6 +1,9 @@
 import { pageLoadWait } from '@config/timeouts';
 import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
+import { ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import { MANDATORY_ANSWERS, type OriginOptions, type PartyAnswers } from '@domain/animals/constants/journey-options';
+import { GERMINAL_PRODUCTS } from '@domain/ins/constants/notification-types';
+import { chooseTypeOnInsQuestionAndWaitForOrigin } from '@flows/animals/ins-type-question-steps';
 import { answerOriginOfImportPage, fillOriginOfImportPage, saveOriginOfImportPage } from '@flows/animals/origin-answers';
 import {
   addPartiesThroughPickers,
@@ -13,6 +16,7 @@ import type { JourneyContext } from '@flows/shared/journey-context';
 import type { GerminalProductsPages } from '@page-objects';
 import type { PartyRole } from '@page-objects/animals/addresses-page';
 import type { InsAddressBookAddPage } from '@page-objects/ins/address-book/add-page';
+import type { InsNotificationTypePage } from '@page-objects/ins/notification-type-page';
 
 export class GerminalProductsJourney {
   constructor(
@@ -29,15 +33,47 @@ export class GerminalProductsJourney {
   async toOriginFromList(): Promise<string> {
     await this.toNotificationList();
     await this.germinalProductsPages.dashboard.btnCreateNewNotification.click();
-    return this.recordReferenceOfOpenOrigin();
+    return this.recordReferenceOfOriginPage();
   }
 
   async toOriginFromStart(): Promise<string> {
     await this.germinalProductsPages.originOfImport.openFromStart();
-    return this.recordReferenceOfOpenOrigin();
+    return this.recordReferenceOfOriginPage();
   }
 
-  private async recordReferenceOfOpenOrigin(): Promise<string> {
+  /** Chooses Germinal products on the INS question, lands on the germinal products origin page it hands over to and returns the new notification's reference. */
+  async startGerminalProductsNotificationFromInsTypeQuestion(notificationTypePage: InsNotificationTypePage): Promise<string> {
+    await chooseTypeOnInsQuestionAndWaitForOrigin(this.germinalProductsPages.originOfImport, notificationTypePage, GERMINAL_PRODUCTS);
+    return this.recordReferenceOfOriginPage();
+  }
+
+  async backToInsTypeQuestion(): Promise<void> {
+    await this.germinalProductsPages.originOfImport.followBackToInsTypeQuestion();
+  }
+
+  /** Starts a germinal products draft from the INS question, follows origin's Back link to the question and returns the draft's reference. */
+  async toInsTypeQuestionFromNewGerminalProductsOrigin(notificationTypePage: InsNotificationTypePage): Promise<string> {
+    const reference = await this.startGerminalProductsNotificationFromInsTypeQuestion(notificationTypePage);
+    await this.backToInsTypeQuestion();
+    return reference;
+  }
+
+  /** Starts a germinal products draft from the INS question, answers origin, reopens it, follows Back to the question and returns the draft's reference. */
+  async toInsTypeQuestionFromAnsweredGerminalProductsNotification(notificationTypePage: InsNotificationTypePage): Promise<string> {
+    const reference = await this.startGerminalProductsNotificationFromInsTypeQuestion(notificationTypePage);
+    await this.answerOriginAndWaitForNextPage();
+    await this.reopenInsTypeQuestionFromOrigin(reference);
+    return reference;
+  }
+
+  /** Opens the notification's origin page as reached from INS and follows Back to the INS question. */
+  async reopenInsTypeQuestionFromOrigin(reference: string): Promise<void> {
+    await this.germinalProductsPages.originOfImport.openOnTrail(reference, ['ins']);
+    await this.backToInsTypeQuestion();
+  }
+
+  /** Waits for the origin page and returns the reference number of the notification it belongs to. */
+  async recordReferenceOfOriginPage(): Promise<string> {
     await this.germinalProductsPages.originOfImport.heading.waitFor(pageLoadWait);
     const referenceNumber = this.germinalProductsPages.originOfImport.referenceNumberFromUrl();
     this.context.recordReferenceNumber(referenceNumber);
@@ -57,18 +93,23 @@ export class GerminalProductsJourney {
     await answerOriginOfImportPage(this.germinalProductsPages.originOfImport, options);
   }
 
+  /** Answers and saves origin, then waits for the browser to leave the origin page. */
+  async answerOriginAndWaitForNextPage(options: OriginOptions = {}): Promise<void> {
+    await this.answerOrigin(options);
+    await this.germinalProductsPages.originOfImport.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
+  }
+
   /** Starts from the list, answers origin and opens the overview. */
   async toOverview(options: OriginOptions = {}): Promise<string> {
     const referenceNumber = await this.toOriginFromList();
-    await this.answerOrigin(options);
-    await this.germinalProductsPages.originOfImport.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
+    await this.answerOriginAndWaitForNextPage(options);
     await this.germinalProductsPages.overview.open(referenceNumber);
     await this.germinalProductsPages.overview.heading.waitFor(pageLoadWait);
     return referenceNumber;
   }
 
   async openOriginFromOverview(): Promise<void> {
-    await this.germinalProductsPages.overview.task('Where is this consignment coming from?').click();
+    await this.germinalProductsPages.overview.task(ORIGIN_TASK).click();
     await this.germinalProductsPages.originOfImport.heading.waitFor(pageLoadWait);
   }
 
