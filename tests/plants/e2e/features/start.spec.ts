@@ -131,7 +131,11 @@ test.describe('High-risk plants start section', () => {
     await expect(plantsPages.overview.heading).toBeVisible();
   });
 
-  test('No, return to dashboard leaves the notification untouched', async ({ pages, plantsPages, plantsJourney }) => {
+  test('No, cancel returns to the notification view and leaves the notification untouched', async ({
+    pages,
+    plantsPages,
+    plantsJourney,
+  }) => {
     const reference = await plantsJourney.startNotification();
     await plantsJourney.toOverviewWithCommodityTypeSaved(POTATOES);
     await plantsJourney.returnToDashboard();
@@ -139,12 +143,14 @@ test.describe('High-risk plants start section', () => {
 
     await expect(pages.page).toHaveURL(plantsPages.deleteNotification.expectedUrlPattern(reference));
     await expect(plantsPages.deleteNotification.heading).toBeVisible();
-    await expect(plantsPages.deleteNotification.body).toBeVisible();
-    await expect(plantsPages.deleteNotification.btnNo).toHaveAttribute('href', plantsPages.dashboard.expectedUrl);
+    await expect(plantsPages.deleteNotification.sentence).toBeVisible();
+    await expect(plantsPages.deleteNotification.warning).toBeVisible();
+    await expect(plantsPages.deleteNotification.cancelLink).toHaveAttribute('href', plantsPages.notificationView.expectedUrl(reference));
 
-    await plantsPages.deleteNotification.btnNo.click();
+    await plantsPages.deleteNotification.cancelLink.click();
 
-    await expect(plantsPages.dashboard.heading).toBeVisible();
+    await expect(pages.page).toHaveURL(plantsPages.notificationView.expectedUrlPattern(reference));
+    await plantsPages.dashboard.open();
     await expect(plantsPages.dashboard.deletedBanner).toHaveCount(0);
 
     await plantsPages.dashboard.searchForReference(reference);
@@ -152,7 +158,7 @@ test.describe('High-risk plants start section', () => {
     await expect(plantsPages.dashboard.cardStatusTag(reference)).toHaveText('Draft');
   });
 
-  test('Yes, delete notification shows the deleted banner and the reference no longer matches a dashboard search', async ({
+  test('Yes, delete shows the deleted banner and the reference no longer matches a dashboard search', async ({
     pages,
     plantsPages,
     plantsJourney,

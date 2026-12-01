@@ -2,8 +2,8 @@ import { test, expect } from '@fixtures';
 import { withOutbox } from '@flows/animals/outbox';
 import { timeouts } from '@config/timeouts';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
+import { NOTIFICATION_SUBMISSION_DELETED } from '@domain/animals/models/db/outbox-event-document';
 
-const NOTIFICATION_SUBMISSION_DELETED = 'uk.gov.defra.imports.notification.NotificationSubmissionDeleted';
 const shortType = (eventType: string): string => eventType.split('.').pop() ?? eventType;
 
 test.describe('Seeded notification transitions', { tag: '@mongodb' }, () => {

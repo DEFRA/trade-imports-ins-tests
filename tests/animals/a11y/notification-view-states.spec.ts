@@ -29,7 +29,7 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
 
     await test.step('Submitted view (read-only)', async () => {
       await animalsPages.notificationView.open(submittedReference);
-      await animalsPages.notificationView.btnDelete.waitFor();
+      await animalsPages.notificationView.viewHeader.btnDelete.waitFor();
       await runA11yScan();
     });
 

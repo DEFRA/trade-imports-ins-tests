@@ -33,6 +33,7 @@ The GitHub Action runs at 01:00 UTC on weekdays, and on manual dispatch. Its rep
 2. Bring up ZAP too — additive, and waits for healthchecks so it returns only once ZAP is accepting requests: `tim docker up --profile security`
 3. Run a profile: `npm run test:docker-compose:security` or `npm run test:docker-compose:security:active`
    - Per domain (passive or active): `test:docker-compose:animals:security[:active]`, `…:animals-admin:…`, `…:ins:…`. Plants has no security specs yet.
+     `animals-dlq` has only `test:docker-compose:animals-dlq:security:active`, no passive profile.
    - Full `security:active` is the authoritative clean bill of health. Per-domain active sets `ZAP_SCOPE` so the no-traffic gate only covers that domain's contexts; the report is labelled as scoped.
 4. Leave ZAP running between runs, or `docker stop trade-imports-zap-1`
 

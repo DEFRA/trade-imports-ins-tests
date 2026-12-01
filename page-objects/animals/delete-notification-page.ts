@@ -1,6 +1,13 @@
 import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage } from '@page-objects/shared/base-page';
-import { deleteNotificationConfirm, deleteNotificationHeading } from '@page-objects/shared/delete-notification';
+import {
+  deleteNotificationCancelLink,
+  deleteNotificationConfirm,
+  deleteNotificationHeading,
+  deleteNotificationSentence,
+  deleteNotificationWarning,
+} from '@page-objects/shared/delete-notification';
+import { rowByKey } from '@page-objects/shared/summary-list';
 
 export class AnimalsDeleteNotificationPage extends NotificationPage {
   constructor(page: Page) {
@@ -11,7 +18,23 @@ export class AnimalsDeleteNotificationPage extends NotificationPage {
     return deleteNotificationHeading(this.page);
   }
 
+  get sentence(): Locator {
+    return deleteNotificationSentence(this.page);
+  }
+
+  get warning(): Locator {
+    return deleteNotificationWarning(this.page);
+  }
+
   get confirmDelete(): Locator {
     return deleteNotificationConfirm(this.page);
+  }
+
+  get cancelLink(): Locator {
+    return deleteNotificationCancelLink(this.page);
+  }
+
+  summaryRow(key: string): Locator {
+    return rowByKey(this.page.getByRole('main'), key);
   }
 }

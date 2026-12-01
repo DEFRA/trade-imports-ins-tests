@@ -105,6 +105,7 @@ the same suite as the all-domain script, limited to that domain's `tests/<domain
 | --------------- | ----------------------------------- | ---------------------------------------- | ------------------------------------ | -------------------------------------------- | --------------------------------------------------- |
 | `animals`       | `test:docker-compose:animals`       | `test:docker-compose:animals:a11y`       | `test:docker-compose:animals:visual` | `test:docker-compose:animals:security`       | `test:docker-compose:animals:security:active`       |
 | `animals-admin` | `test:docker-compose:animals-admin` | `test:docker-compose:animals-admin:a11y` | —                                    | `test:docker-compose:animals-admin:security` | `test:docker-compose:animals-admin:security:active` |
+| `animals-dlq`   | `test:docker-compose:animals-dlq`   | —                                        | —                                    | —                                            | `test:docker-compose:animals-dlq:security:active`   |
 | `ins`           | `test:docker-compose:ins`           | —                                        | —                                    | `test:docker-compose:ins:security`           | `test:docker-compose:ins:security:active`           |
 | `plants`        | `test:docker-compose:plants`        | —                                        | `test:docker-compose:plants:visual`  | —                                            | —                                                   |
 
@@ -276,9 +277,9 @@ Stored commodity names for the codes the specs drive live in
 commodity label uses the first GBN-AG trade line description (for example
 `Live bovine animals`).
 
-### DLQ specs in animals-admin
+### DLQ specs in animals-dlq
 
-`tests/animals-admin/e2e/features/dlq-events.spec.ts` runs its tests in serial
+`tests/animals-dlq/e2e/features/dlq-events.spec.ts` runs its tests in serial
 mode. Replay-all and delete-all each act on the whole dead-letter queue, and
 the stack has one queue, so two at once would act on each other's messages.
 The admin portal shows the "Replay-all started" or "Delete-all started" banner
@@ -328,16 +329,25 @@ reusable workflow.
 
 ### Domains, test suites and projects
 
-Tests are split into four domains, each a functional area of the product. One
+Tests are split into five domains, each a functional area of the product. One
 or more services serve a domain: `animals` covers the animals frontend and
-backend, and `ins` covers the ins frontend, ins backend and address book. A domain's specs
-live under its own `tests/<domain>/` directory, and its base URL is resolved
-from the spec's directory:
+backend, and `ins` covers the ins frontend, ins backend and address book.
+`animals-dlq` is the exception: some of the admin app's specs reach a service
+(the dynamics gateway) the rest of its specs do not, so it gets its own
+domain, sharing the admin app's front end and base URL with `animals-admin`,
+so the workspace stack can start without the dynamics gateway when only
+`animals-admin` is requested. A domain's specs live under its own
+`tests/<domain>/` directory, and its base URL is resolved from the spec's
+directory. `DOMAINS` in
+[`utils/playwright/domain-base-urls.ts`](utils/playwright/domain-base-urls.ts)
+is the single source of this roster; every other list of domains in the repo
+is derived from it or kept in step with it by hand:
 
 | Domain          | Front end                        | Directory              |
 | --------------- | -------------------------------- | ---------------------- |
 | `animals`       | `trade-imports-animals-frontend` | `tests/animals/`       |
 | `animals-admin` | `trade-imports-animals-admin`    | `tests/animals-admin/` |
+| `animals-dlq`   | `trade-imports-animals-admin`    | `tests/animals-dlq/`   |
 | `ins`           | `trade-imports-ins-frontend`     | `tests/ins/`           |
 | `plants`        | `trade-imports-plants-frontend`  | `tests/plants/`        |
 
@@ -548,7 +558,7 @@ suite with its domain name as `<domain>:<suite>`:
 | `<domain>:security`        | that domain's security suite (ZAP passive scan)                                                     |
 | `<domain>:security:active` | **not supported on CDP**, as `security:active`                                                      |
 
-`<domain>` is one of `animals`, `animals-admin`, `ins` or `plants`, e.g.
+`<domain>` is one of `animals`, `animals-admin`, `animals-dlq`, `ins` or `plants`, e.g.
 `animals:a11y` or `plants:e2e`. A domain with no specs of a test type (for example
 `plants:a11y` today) fails with Playwright's "No tests found".
 

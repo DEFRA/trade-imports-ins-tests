@@ -51,7 +51,7 @@ test.describe('Notification dashboard search', () => {
     await animalsPages.dashboard.searchForReference(referenceNumber);
     await expect(animalsPages.dashboard.notificationCards).toHaveCount(1);
 
-    await animalsPages.dashboard.viewLink(referenceNumber).click();
+    await animalsPages.dashboard.view(referenceNumber).click();
 
     await expect(pages.page).toHaveURL(new RegExp(animalsPages.notificationView.expectedUrl(referenceNumber)));
     await expect(animalsPages.notificationView.viewHeader.reference).toHaveText(referenceNumber);

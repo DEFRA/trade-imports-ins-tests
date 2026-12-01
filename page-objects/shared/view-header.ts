@@ -31,6 +31,14 @@ export class ViewHeader {
     return this.page.getByRole('button', { name: 'Amend this notification', exact: true });
   }
 
+  get btnCopy(): Locator {
+    return this.page.getByRole('button', { name: 'Copy as new', exact: true });
+  }
+
+  get btnDelete(): Locator {
+    return this.page.getByRole('button', { name: /^Delete( notification)?$/ });
+  }
+
   get importReferences(): Locator {
     return this.page.getByRole('region', { name: 'Import reference numbers', exact: true });
   }
@@ -55,6 +63,10 @@ export class ViewHeader {
     }
     await expect(this.statusTag).toHaveText('Draft');
   }
+}
+
+export async function expectNothingAboveReference(viewHeader: ViewHeader): Promise<void> {
+  await expect(viewHeader.reference.locator('xpath=preceding-sibling::*')).toHaveCount(0);
 }
 
 export async function expectImportReferencesAsText(

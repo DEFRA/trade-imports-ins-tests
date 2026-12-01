@@ -2,6 +2,7 @@ import type { Locator } from '@playwright/test';
 import { PlantsNotificationPage } from '@page-objects/plants/notification-page';
 import type { OpenViewOptions } from '@page-objects/shared/base-page';
 import { NOTIFICATION_REFERENCE_PATTERN, ViewHeader } from '@page-objects/shared/view-header';
+import { rowByKey } from '@page-objects/shared/summary-list';
 import { pageLoadWait } from '@config/timeouts';
 
 export const checkYourAnswersHeadingText = 'Check your answers';
@@ -28,9 +29,6 @@ export class PlantsNotificationViewPage extends PlantsNotificationPage {
   get btnContinue(): Locator {
     return this.page.getByRole('button', { name: 'Continue', exact: true });
   }
-  get btnDelete(): Locator {
-    return this.page.getByRole('button', { name: 'Delete notification', exact: true });
-  }
   get changeLinks(): Locator {
     return this.page.getByRole('link', { name: /^Change/ });
   }
@@ -47,9 +45,7 @@ export class PlantsNotificationViewPage extends PlantsNotificationPage {
     return this.card(cardTitle).locator('.govuk-summary-list__key');
   }
   row(cardTitle: string, key: string): Locator {
-    return this.card(cardTitle)
-      .locator('.govuk-summary-list__row')
-      .filter({ has: this.page.locator('.govuk-summary-list__key').getByText(key, { exact: true }) });
+    return rowByKey(this.card(cardTitle), key);
   }
   changeAddress(cardTitle: string): Locator {
     return this.card(cardTitle).getByRole('link', { name: /^Change/ });
