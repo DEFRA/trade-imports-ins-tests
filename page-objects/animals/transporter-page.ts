@@ -63,6 +63,18 @@ export class AnimalsTransporterPage extends NotificationPage {
     return this.listedTransporters.locator('td:nth-child(2)');
   }
 
+  override get pagination(): Locator {
+    return this.page.locator('.govuk-pagination');
+  }
+
+  override get nextPageLink(): Locator {
+    return this.pagination.getByRole('link', { name: 'Next', exact: true });
+  }
+
+  override get previousPageLink(): Locator {
+    return this.pagination.getByRole('link', { name: 'Previous', exact: true });
+  }
+
   get addTransporter(): Locator {
     return this.page.getByRole('button', { name: 'Add a transporter' });
   }
