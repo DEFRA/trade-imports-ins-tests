@@ -70,10 +70,10 @@ test.describe('INS notification type question', { tag: ['@animals-frontend', '@p
       await expect(notificationTypePage.links).toHaveCount(0);
       await expect(notificationTypePage.btnContinue).toBeVisible();
       await expect(notificationTypePage.journeyStrip).toHaveCount(0);
-      await expect(notificationTypePage.phaseBanner).toContainText(
+      await expect(notificationTypePage.alphaPhaseBanner).toContainText(
         'This is a new service. Help us improve it and give your feedback by email.',
       );
-      await expect(notificationTypePage.phaseBanner.getByRole('link')).toHaveAttribute('href', /^mailto:/);
+      await expect(notificationTypePage.alphaPhaseBanner.getByRole('link')).toHaveAttribute('href', /^mailto:/);
     },
   );
 

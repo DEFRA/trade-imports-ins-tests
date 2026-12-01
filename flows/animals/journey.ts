@@ -30,7 +30,7 @@ import { certificationPurposes } from '@domain/animals/constants/certification-p
 import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
-import { DEFAULT_REGION_CODE } from '@domain/animals/constants/origin-page';
+import { answerOriginOfImportPage, fillOriginOfImportPage, saveOriginOfImportPage } from '@flows/animals/origin-answers';
 import { pointOfEntries } from '@domain/animals/constants/point-of-entries';
 import { fileUploadPaths } from '@resources/file-upload/paths';
 import { getRelativeAppDateText } from '@utils/date-utils';
@@ -161,16 +161,14 @@ export class AnimalsJourney {
 
   async saveOrigin(): Promise<string> {
     const referenceNumber = await this.createNotificationAtOrigin();
-    await this.fillOriginOfImport();
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport();
     await this.animalsPages.commoditySelection.heading.waitFor();
     return referenceNumber;
   }
 
   async startNotification(): Promise<string> {
     const referenceNumber = await this.createNotificationAtOrigin();
-    await this.fillOriginOfImport();
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport();
     await this.animalsPages.originOfImport.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
     await this.animalsPages.overview.open(referenceNumber);
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
@@ -201,8 +199,7 @@ export class AnimalsJourney {
   }
 
   async answerOriginAndSelectSpecies(speciesList: CommodityLine[], options: OriginOptions = {}): Promise<void> {
-    await this.fillOriginOfImport(options);
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport(options);
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
     await this.checkSpeciesAndSave(speciesList);
     await this.animalsPages.commoditySelection.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
@@ -213,24 +210,19 @@ export class AnimalsJourney {
   }
 
   async fillOriginOfImport(options: OriginOptions = {}): Promise<void> {
-    await this.animalsPages.originOfImport.country.choose((options.countryCode ?? MANDATORY_ANSWERS.countryCode).display);
-    const requiresRegionCode = options.requiresRegionCode ?? MANDATORY_ANSWERS.requiresRegionCode;
-    await this.animalsPages.originOfImport.radioRequiresOriginCode(requiresRegionCode).check();
-    if (requiresRegionCode === 'Yes') {
-      await this.animalsPages.originOfImport.regionCode.fill(options.regionCode ?? DEFAULT_REGION_CODE);
-    }
-    if (options.internalReference) {
-      await this.animalsPages.originOfImport.internalReference.fill(options.internalReference);
-    }
+    await fillOriginOfImportPage(this.animalsPages.originOfImport, options);
   }
 
   async saveOriginOfImport(): Promise<void> {
-    await this.animalsPages.originOfImport.saveAndContinue.click();
+    await saveOriginOfImportPage(this.animalsPages.originOfImport);
+  }
+
+  async answerOriginOfImport(options: OriginOptions = {}): Promise<void> {
+    await answerOriginOfImportPage(this.animalsPages.originOfImport, options);
   }
 
   async fillAndSaveOriginWithRegionCode(regionCode: string, options: OriginOptions = {}): Promise<void> {
-    await this.fillOriginOfImport({ ...options, requiresRegionCode: 'Yes', regionCode });
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport({ ...options, requiresRegionCode: 'Yes', regionCode });
   }
 
   async openOriginFromOverview(): Promise<void> {
@@ -245,8 +237,7 @@ export class AnimalsJourney {
 
   async answerOrigin(answers: NotificationAnswers = MANDATORY_ANSWERS): Promise<void> {
     await this.openOriginFromOverview();
-    await this.fillOriginOfImport(answers);
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport(answers);
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
     await this.openCurrentOverview();
   }

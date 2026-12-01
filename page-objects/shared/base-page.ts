@@ -74,6 +74,26 @@ export class BasePage {
     return this.page.getByRole('link', { name: 'Dashboard', exact: true });
   }
 
+  get serviceNameLink(): Locator {
+    return this.page.locator('.govuk-service-navigation__service-name a');
+  }
+
+  get navigationLinks(): Locator {
+    return this.page.locator('.govuk-service-navigation__list .govuk-service-navigation__link');
+  }
+
+  get currentNavigationLink(): Locator {
+    return this.page.locator('.govuk-service-navigation__item--active .govuk-service-navigation__link');
+  }
+
+  get alphaPhaseBanner(): Locator {
+    return this.page.locator('.govuk-phase-banner').filter({ hasText: 'Alpha' });
+  }
+
+  get footer(): Locator {
+    return this.page.getByRole('contentinfo');
+  }
+
   get successBanner(): Locator {
     return notificationBannerTitled(this.page, 'Success');
   }

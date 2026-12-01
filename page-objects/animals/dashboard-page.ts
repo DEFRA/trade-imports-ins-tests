@@ -1,7 +1,7 @@
 import { type Locator } from '@playwright/test';
 import type { SortByValue } from '@domain/animals/constants/sort-by-values';
 import { BasePage, type OpenOptions } from '@page-objects/shared/base-page';
-import { SET_BASES } from '@page-objects/shared/sets';
+import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
 export type ResultsRange = {
   start: number;
@@ -10,7 +10,7 @@ export type ResultsRange = {
 };
 
 export class AnimalsDashboardPage extends BasePage {
-  readonly expectedUrl = SET_BASES.liveAnimals;
+  readonly expectedUrl: SetBase = SET_BASES.liveAnimals;
 
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'Import notification service' });

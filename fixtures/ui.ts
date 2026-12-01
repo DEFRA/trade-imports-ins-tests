@@ -3,11 +3,13 @@ import { test as base, expect, type APIRequestContext, type BrowserContext, type
 import {
   createAnimalsAdminPages,
   createAnimalsPages,
+  createGerminalProductsPages,
   createInsPages,
   createPlantsPages,
   createSharedPages,
   type AnimalsAdminPages,
   type AnimalsPages,
+  type GerminalProductsPages,
   type InsPages,
   type PlantsPages,
   type SharedPages,
@@ -16,6 +18,7 @@ import { JourneyContext } from '@flows/shared/journey-context';
 import { AnimalsJourney } from '@flows/animals/journey';
 import { AnimalsNotificationActions } from '@flows/animals/notification-actions';
 import { AnimalsSeededJourney } from '@flows/animals/seeded-journey';
+import { GerminalProductsJourney } from '@flows/animals/germinal-products-journey';
 import { AnimalsAdminNavigation } from '@flows/animals-admin/navigation';
 import { InsJourney } from '@flows/ins/journey';
 import { PlantsJourney } from '@flows/plants/journey';
@@ -57,12 +60,14 @@ export interface PageFixtures {
   pages: SharedPages;
   animalsPages: AnimalsPages;
   animalsAdminPages: AnimalsAdminPages;
+  germinalProductsPages: GerminalProductsPages;
   insPages: InsPages;
   plantsPages: PlantsPages;
   journeyContext: JourneyContext;
   animalsJourney: AnimalsJourney;
   animalsSeededJourney: AnimalsSeededJourney;
   animalsNotificationActions: AnimalsNotificationActions;
+  germinalProductsJourney: GerminalProductsJourney;
   animalsAdminNavigation: AnimalsAdminNavigation;
   insJourney: InsJourney;
   plantsJourney: PlantsJourney;
@@ -121,6 +126,9 @@ export const test = base.extend<PageFixtures, AuthWorkerFixtures>({
   animalsAdminPages: async ({ page }, use) => {
     await use(createAnimalsAdminPages(page));
   },
+  germinalProductsPages: async ({ page }, use) => {
+    await use(createGerminalProductsPages(page));
+  },
   insPages: async ({ page }, use) => {
     await use(createInsPages(page));
   },
@@ -140,6 +148,9 @@ export const test = base.extend<PageFixtures, AuthWorkerFixtures>({
   },
   animalsNotificationActions: async ({ animalsPages, pages, journeyContext }, use) => {
     await use(new AnimalsNotificationActions(animalsPages, pages, journeyContext));
+  },
+  germinalProductsJourney: async ({ germinalProductsPages, journeyContext }, use) => {
+    await use(new GerminalProductsJourney(germinalProductsPages, journeyContext));
   },
   animalsAdminNavigation: async ({ animalsAdminPages }, use) => {
     await use(new AnimalsAdminNavigation(animalsAdminPages));

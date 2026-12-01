@@ -73,3 +73,8 @@ Why the animals flows and page objects are written the way they are. The code ca
 ## The transit port of exit (`page-objects/animals/import-reason-page.ts`)
 
 - `selectTransitPortOfExit` chooses the transit port of exit by its code, beside the by-position `selectTransitPortOfExitByIndex` that remains for a spec that only needs any port, so an assertion naming a particular port does not depend on the port list's order.
+
+## The germinal products set (`tests/animals/*/germinal-products`, `page-objects/germinal-products`)
+
+- The animals project holds the germinal products specs in `germinal-products` folders under `e2e`, `a11y` and `security`, beside the live animals ones. No separate project exists for them.
+- The germinal page objects extend the animals page objects and override `setBase` (or `expectedUrl` for the list), and `GerminalProductsJourney` in `flows/animals/germinal-products-journey.ts` reaches them. `fillOriginOfImportPage` in `flows/animals/origin-answers.ts` answers origin for both sets.
