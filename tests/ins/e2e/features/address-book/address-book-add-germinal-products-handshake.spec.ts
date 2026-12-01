@@ -7,7 +7,6 @@ import {
   journeyReturnUrlFor,
   ownRoleByParty,
 } from '@domain/ins/constants/address-book-journey';
-
 import { originOf } from '@page-objects/shared/base-page';
 
 const UNITED_KINGDOM = 'United Kingdom';
