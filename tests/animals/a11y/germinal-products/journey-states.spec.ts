@@ -2,7 +2,7 @@ import { test, WCAG_STANDARD } from '@fixtures/a11y';
 import { govukConditionalRevealRadioOnOrigin } from '@utils/a11y-exclusions';
 
 test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
-  test('the list, origin on first load, filled and with errors, and the overview have no accessibility violations', async ({
+  test('the list, origin on first load, filled and with errors, the overview, the consignment addresses page and a party picker have no accessibility violations', async ({
     germinalProductsJourney,
     germinalProductsPages,
     runA11yScan,
@@ -33,6 +33,16 @@ test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@
       await germinalProductsPages.originOfImport.heading.waitFor({ state: 'hidden' });
       await germinalProductsPages.overview.open(germinalProductsPages.originOfImport.referenceNumberFromUrl());
       await germinalProductsPages.overview.heading.waitFor();
+      await runA11yScan();
+    });
+
+    await test.step('Consignment addresses', async () => {
+      await germinalProductsJourney.openConsignmentAddressesFromOverview();
+      await runA11yScan();
+    });
+
+    await test.step('Consignor picker', async () => {
+      await germinalProductsJourney.openPartyPicker('Consignor');
       await runA11yScan();
     });
   });

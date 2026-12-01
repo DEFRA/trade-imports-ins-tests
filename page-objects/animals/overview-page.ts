@@ -61,6 +61,13 @@ export class AnimalsOverviewPage extends NotificationPage {
       .locator('.govuk-task-list__status');
   }
 
+  taskHint(name: string): Locator {
+    return this.page
+      .locator('.govuk-task-list__item')
+      .filter({ has: this.page.getByRole('link', { name, exact: true }) })
+      .locator('.govuk-task-list__hint');
+  }
+
   async taskStatusAfterReopening(referenceNumber: string, name: string): Promise<Locator> {
     await this.open(referenceNumber);
     return this.taskStatus(name);

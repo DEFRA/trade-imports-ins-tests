@@ -1,13 +1,21 @@
 import { type Page } from '@playwright/test';
+import { GerminalProductsAddressesPage } from '@page-objects/germinal-products/addresses-page';
 import { GerminalProductsDashboardPage } from '@page-objects/germinal-products/dashboard-page';
 import { GerminalProductsOriginOfImportPage } from '@page-objects/germinal-products/origin-of-import-page';
 import { GerminalProductsOverviewPage } from '@page-objects/germinal-products/overview-page';
+import { GerminalProductsPartyPickerPage } from '@page-objects/germinal-products/party-picker-page';
 
 export function createGerminalProductsPages(page: Page) {
   return {
     dashboard: new GerminalProductsDashboardPage(page),
     overview: new GerminalProductsOverviewPage(page),
     originOfImport: new GerminalProductsOriginOfImportPage(page),
+    addresses: new GerminalProductsAddressesPage(page),
+    consignorSelection: new GerminalProductsPartyPickerPage(page, 'consignors/select', 'Consignor'),
+    destinationSelection: new GerminalProductsPartyPickerPage(page, 'destinations/select', 'Place of destination'),
+    placeOfOriginSelection: new GerminalProductsPartyPickerPage(page, 'place-of-origin/select', 'Place of origin'),
+    consigneeSelection: new GerminalProductsPartyPickerPage(page, 'consignees/select', 'Consignee'),
+    importerSelection: new GerminalProductsPartyPickerPage(page, 'importers/select', 'Importer'),
   };
 }
 

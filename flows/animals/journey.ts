@@ -31,6 +31,14 @@ import { internalMarketPurposes } from '@domain/animals/constants/internal-marke
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { answerOriginOfImportPage, fillOriginOfImportPage, saveOriginOfImportPage } from '@flows/animals/origin-answers';
+import {
+  addPartiesThroughPickers,
+  fivePartyAnswers,
+  openInsAddAddressFromPicker,
+  openPartyPickerFromAddresses,
+  partyPickerOf,
+  type PartyAnswer,
+} from '@flows/animals/party-answers';
 import { pointOfEntries } from '@domain/animals/constants/point-of-entries';
 import { fileUploadPaths } from '@resources/file-upload/paths';
 import { getRelativeAppDateText } from '@utils/date-utils';
@@ -47,18 +55,6 @@ export type ArrivalDetailsAnswer = {
   port?: string;
   transportId?: string;
   documentReference?: string;
-};
-
-type PartyPickerKey = 'consignorSelection' | 'destinationSelection' | 'placeOfOriginSelection' | 'consigneeSelection' | 'importerSelection';
-
-type PartyAnswer = [role: PartyRole, name: string];
-
-const PARTY_PICKER_KEYS: Record<PartyRole, PartyPickerKey> = {
-  Consignor: 'consignorSelection',
-  'Place of destination': 'destinationSelection',
-  'Place of origin': 'placeOfOriginSelection',
-  Consignee: 'consigneeSelection',
-  Importer: 'importerSelection',
 };
 
 type AnimalIdentifiers = Pick<
@@ -357,27 +353,16 @@ export class AnimalsJourney {
   }
 
   async addFiveParties(names: PartyAnswers = MANDATORY_ANSWERS.parties): Promise<void> {
-    await this.addParties([['Consignor', names.consignor]]);
-    await this.addRemainingParties(names);
+    await this.addParties(fivePartyAnswers(names));
   }
 
   async addRemainingParties(names: PartyAnswers = MANDATORY_ANSWERS.parties): Promise<void> {
-    await this.addParties([
-      ['Place of destination', names.placeOfDestination],
-      ['Place of origin', names.placeOfOrigin],
-      ['Consignee', names.consignee],
-      ['Importer', names.importer],
-    ]);
+    const remainingParties = fivePartyAnswers(names).filter(([role]) => role !== 'Consignor');
+    await this.addParties(remainingParties);
   }
 
   private async addParties(parties: PartyAnswer[]): Promise<void> {
-    for (const [role, name] of parties) {
-      const picker = this.partyPicker(role);
-      await this.animalsPages.addresses.addParty(role).click();
-      await picker.select(name);
-      await picker.saveAndContinue.click();
-      await this.animalsPages.addresses.heading.waitFor(pageLoadWait);
-    }
+    await addPartiesThroughPickers(this.animalsPages, parties);
   }
 
   async fillAddressesAndOpenCph(): Promise<void> {
@@ -731,21 +716,18 @@ export class AnimalsJourney {
   }
 
   partyPicker(role: PartyRole): AnimalsPartyPickerPage {
-    return this.animalsPages[PARTY_PICKER_KEYS[role]];
+    return partyPickerOf(this.animalsPages, role);
   }
 
   async toPartyPicker(role: PartyRole): Promise<void> {
     await this.startNotification();
     await this.answerCommodity();
     await this.animalsPages.overview.task(CONSIGNMENT_ADDRESSES).click();
-    await this.animalsPages.addresses.addParty(role).click();
-    await this.partyPicker(role).heading.waitFor(pageLoadWait);
+    await openPartyPickerFromAddresses(this.animalsPages, role);
   }
 
   async openInsAddAddressFromPicker(addressBookAdd: InsAddressBookAddPage, role: PartyRole): Promise<void> {
-    await this.partyPicker(role).addNewAddress.click();
-    await addressBookAdd.completeSignInIfRequested();
-    await addressBookAdd.heading.waitFor(pageLoadWait);
+    await openInsAddAddressFromPicker(this.animalsPages, addressBookAdd, role);
   }
 
   async toInsAddAddressFromPicker(addressBookAdd: InsAddressBookAddPage, role: PartyRole): Promise<void> {
