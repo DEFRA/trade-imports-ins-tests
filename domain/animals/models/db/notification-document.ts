@@ -41,6 +41,8 @@ type StoredSpecies = {
   commonName?: string;
   noOfAnimals: number;
   noOfPackages: number;
+  quantity?: number;
+  totalGrossWeight?: string;
   earTag?: string;
   passport?: string;
   microchip?: string;
@@ -53,6 +55,7 @@ type StoredCommodityComplement = {
   description?: string;
   totalNoOfAnimals: number;
   totalNoOfPackages?: number;
+  temperature?: string;
   species: StoredSpecies[];
 };
 

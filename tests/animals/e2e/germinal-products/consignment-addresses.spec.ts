@@ -85,7 +85,7 @@ test.describe('Germinal products consignment addresses', () => {
     await germinalProductsJourney.addFiveParties();
     await overview.open(referenceNumber);
 
-    await expect(overview.numberedSectionHeadings).toHaveText(['1. About the consignment', '5. Addresses']);
+    await expect(overview.numberedSectionHeadings).toHaveText(['1. About the consignment', '2. Description of the goods', '5. Addresses']);
     await expect(overview.taskHint(CONSIGNMENT_ADDRESSES)).toHaveText(CONSIGNMENT_ADDRESSES_HINT);
     await expect(overview.taskStatus(CONSIGNMENT_ADDRESSES)).toHaveText('Complete');
   });

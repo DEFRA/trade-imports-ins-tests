@@ -3,7 +3,7 @@ import { importReasons } from '@domain/animals/constants/import-reasons';
 import { govukConditionalRevealRadioOnOrigin, govukConditionalRevealRadiosOnReason } from '@utils/a11y-exclusions';
 
 test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
-  test('the list, origin on first load, filled and with errors, What are you importing? on first load and with its error, Main import reason on first load, with its error and with each reveal open, the overview, the consignment addresses page and a party picker have no accessibility violations', async ({
+  test('the list, origin on first load, filled and with errors, What are you importing? on first load and with its error, Main import reason on first load, with its error and with each reveal open, Commodity details on first load and with its errors, the overview, the consignment addresses page and a party picker have no accessibility violations', async ({
     germinalProductsJourney,
     germinalProductsPages,
     runA11yScan,
@@ -60,6 +60,17 @@ test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@
     await test.step('Main import reason with the Transit reveal open', async () => {
       await germinalProductsPages.importReason.reason(importReasons.transit.display).check();
       await runA11yScan({ exclude: govukConditionalRevealRadiosOnReason });
+    });
+
+    await test.step('Commodity details on first load', async () => {
+      await germinalProductsJourney.answerImportReason();
+      await runA11yScan();
+    });
+
+    await test.step('Commodity details with its errors', async () => {
+      await germinalProductsPages.consignmentDetails.saveAndContinue.click();
+      await germinalProductsPages.consignmentDetails.errorSummary.waitFor();
+      await runA11yScan();
     });
 
     await test.step('Overview', async () => {

@@ -45,3 +45,40 @@ export const germinalPurposes = [
 export const GERMINAL_PURPOSE_ERROR = 'Select a purpose in the internal market';
 export const GERMINAL_PORT_OF_EXIT_ERROR = 'Select a port of exit';
 export const GERMINAL_DESTINATION_COUNTRY_ERROR = 'Select a destination country';
+
+export const germinalBuffaloLine = {
+  searchTerm: 'Bubalus bubalis',
+  commodityCode: '05111000',
+  latinName: 'Bubalus bubalis',
+  commonName: 'Water Buffalo',
+} as const satisfies CommodityLine;
+
+export const GERMINAL_COMMODITY_DETAILS = {
+  heading: 'Commodity details',
+  caption: 'Description of the goods',
+  quantityLabel: 'Quantity (unit/pieces)',
+  packagesLabel: 'Number of packages',
+  inlineErrorPrefix: 'Error:',
+  weightLabel: 'Total gross weight',
+  weightSuffix: 'kg',
+  temperatureLegend: 'Temperature',
+  temperatureHint: 'How the products will be stored.',
+  temperatureOptions: ['Ambient', 'Chilled', 'Frozen'],
+  errors: {
+    quantityRequired: 'Enter the quantity',
+    quantityWholeNumber: 'Enter a whole number greater than 0',
+    quantityAboveMax: 'Quantity must be 1,000 or less',
+    packagesWholeNumber: 'Number of packages must be a whole number greater than 0',
+    weightInvalid: 'Enter a number greater than 0',
+    weightAboveMax: 'Total gross weight must be 1,000kg or less',
+    weightDecimalPlaces: 'Total gross weight must have 2 decimal places or fewer',
+  },
+} as const;
+
+export const germinalCommodityAnswers = {
+  quantity: '40',
+  secondQuantity: '7',
+  packages: '2',
+  weight: '24.50',
+  temperature: 'Chilled',
+} as const;

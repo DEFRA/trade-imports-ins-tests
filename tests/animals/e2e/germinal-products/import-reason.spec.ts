@@ -80,9 +80,7 @@ test.describe('Germinal products Main import reason', () => {
     await expect(reason.transitDestinationCountry.error).toContainText(GERMINAL_DESTINATION_COUNTRY_ERROR);
   });
 
-  test('saves Transit with a port of exit and a destination country and opens the consignment addresses page', async ({
-    germinalProductsPages,
-  }) => {
+  test('saves Transit with a port of exit and a destination country and opens Commodity details', async ({ germinalProductsPages }) => {
     const reason = germinalProductsPages.importReason;
     await reason.reason(importReasons.transit.display).check();
     await reason.selectTransitPortOfExit('GB HLY');
@@ -90,7 +88,7 @@ test.describe('Germinal products Main import reason', () => {
 
     await reason.saveAndContinue.click();
 
-    await expect(germinalProductsPages.addresses.heading).toBeVisible();
+    await expect(germinalProductsPages.consignmentDetails.heading).toBeVisible();
   });
 
   test('saves no reason when a reason outside the two offered is posted, and shows none checked on reopening', async ({
@@ -111,14 +109,14 @@ test.describe('Germinal products Main import reason', () => {
     await expect(pages.page.getByRole('radio', { checked: true })).toHaveCount(0);
   });
 
-  test('saves Internal market with Breeding, opens the consignment addresses page and marks the task Complete', async ({
+  test('saves Internal market with Breeding, opens Commodity details and marks the task Complete', async ({
     germinalProductsJourney,
     germinalProductsPages,
     journeyContext,
   }) => {
     await germinalProductsJourney.answerImportReason();
 
-    await expect(germinalProductsPages.addresses.heading).toBeVisible();
+    await expect(germinalProductsPages.consignmentDetails.heading).toBeVisible();
     await germinalProductsPages.overview.open(journeyContext.referenceNumber ?? '');
     await expect(germinalProductsPages.overview.taskStatus(IMPORT_REASON_TASK)).toHaveText('Complete');
     await germinalProductsPages.importReason.open(journeyContext.referenceNumber ?? '');

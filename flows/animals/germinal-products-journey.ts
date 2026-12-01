@@ -1,6 +1,6 @@
 import { pageLoadWait } from '@config/timeouts';
 import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
-import { germinalCattleLine } from '@domain/animals/constants/germinal-products-pages';
+import { germinalCattleLine, germinalCommodityAnswers } from '@domain/animals/constants/germinal-products-pages';
 import { importReasons } from '@domain/animals/constants/import-reasons';
 import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
 import { type CommodityLine } from '@domain/animals/constants/commodity-lines';
@@ -120,9 +120,9 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
-  /** Searches for the line, ticks it and saves, then waits for Main import reason. */
-  async answerCommodities(line: CommodityLine = germinalCattleLine): Promise<void> {
-    await this.germinalProductsPages.commoditySelection.searchAndCheckSpecies([line]);
+  /** Searches for each line, ticks it and saves, then waits for Main import reason. */
+  async answerCommodities(lines: CommodityLine[] = [germinalCattleLine]): Promise<void> {
+    await this.germinalProductsPages.commoditySelection.searchAndCheckSpecies(lines);
     await this.germinalProductsPages.commoditySelection.saveAndContinue.click();
     await this.germinalProductsPages.importReason.heading.waitFor(pageLoadWait);
   }
@@ -134,11 +134,30 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
-  /** Chooses Internal market with Breeding on the open page and saves. */
+  /** Chooses Internal market with Breeding on the open page, saves and waits for Commodity details. */
   async answerImportReason(): Promise<void> {
     await this.germinalProductsPages.importReason.reason(importReasons.internalMarket.display).check();
     await this.germinalProductsPages.importReason.purpose(internalMarketPurposes.breeding.display).check();
     await this.germinalProductsPages.importReason.saveAndContinue.click();
+    await this.germinalProductsPages.consignmentDetails.heading.waitFor(pageLoadWait);
+  }
+
+  /** Starts from the list, answers origin, What are you importing? and Main import reason and waits for Commodity details. */
+  async toConsignmentDetails(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
+    const referenceNumber = await this.toCommodities();
+    await this.answerCommodities(lines);
+    await this.answerImportReason();
+    return referenceNumber;
+  }
+
+  /** Enters the quantity on each line and saves. */
+  async answerQuantities(lines: CommodityLine[] = [germinalCattleLine]): Promise<void> {
+    const details = this.germinalProductsPages.consignmentDetails;
+    for (const line of lines) {
+      await details.fillQuantityFor(line, germinalCommodityAnswers.quantity);
+    }
+    await details.saveAndContinue.click();
+    await this.germinalProductsPages.addresses.heading.waitFor(pageLoadWait);
   }
 
   async openOriginFromOverview(): Promise<void> {

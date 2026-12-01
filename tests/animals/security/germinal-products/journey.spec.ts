@@ -2,7 +2,7 @@ import { test, expect } from '@fixtures';
 import { SET_BASES } from '@page-objects/shared/sets';
 
 test.describe('Security scan (frontend, germinal products)', { tag: '@active' }, () => {
-  test('routes the germinal list, start, origin, commodity search, import reason and overview through the ZAP proxy', async ({
+  test('routes the germinal list, start, origin, commodity search, import reason, commodity details and overview through the ZAP proxy', async ({
     germinalProductsJourney,
     germinalProductsPages,
     journeyContext,
@@ -14,6 +14,7 @@ test.describe('Security scan (frontend, germinal products)', { tag: '@active' },
     await germinalProductsPages.commoditySelection.heading.waitFor();
     await germinalProductsJourney.answerCommodities();
     await germinalProductsJourney.answerImportReason();
+    await germinalProductsJourney.answerQuantities();
     await germinalProductsPages.addresses.heading.waitFor();
     await germinalProductsPages.overview.open(journeyContext.referenceNumber ?? '');
     await germinalProductsPages.overview.heading.waitFor();
