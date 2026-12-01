@@ -12,18 +12,18 @@ test.describe('Outbox events (admin)', { tag: '@mongodb' }, () => {
   test(
     'shows the outbox event for a submitted notification',
     { tag: '@smoke' },
-    async ({ animalsSeededJourney, animalsAdminNavigation, animalsAdminPages }) => {
+    async ({ animalsSeededJourney, insAdministrationNavigation, insAdministrationPages }) => {
       test.slow();
       const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
-      await animalsAdminNavigation.toOutboxEvents(referenceNumber);
-      const submittedRow = animalsAdminPages.outboxEvents.tableRows.filter({ hasText: 'NotificationSubmitted' });
+      await insAdministrationNavigation.toOutboxEvents(referenceNumber);
+      const submittedRow = insAdministrationPages.outboxEvents.tableRows.filter({ hasText: 'NotificationSubmitted' });
 
       await expect
         .poll(
           async () => {
-            await animalsAdminPages.outboxEvents.inputReferenceNumber.fill(referenceNumber);
-            await animalsAdminPages.outboxEvents.btnSearch.click();
+            await insAdministrationPages.outboxEvents.inputReferenceNumber.fill(referenceNumber);
+            await insAdministrationPages.outboxEvents.btnSearch.click();
             return submittedRow.count();
           },
           { timeout: timeouts.long },
@@ -40,10 +40,10 @@ test.describe('Outbox events (admin)', { tag: '@mongodb' }, () => {
     },
   );
 
-  test('shows the empty state for an unknown reference number', async ({ animalsAdminNavigation, animalsAdminPages }) => {
+  test('shows the empty state for an unknown reference number', async ({ insAdministrationNavigation, insAdministrationPages }) => {
     const unknownRef = 'GBN-AG-00-000000';
-    await animalsAdminNavigation.toOutboxEvents(unknownRef);
-    await expect(animalsAdminPages.outboxEvents.emptyStateMessage).toBeVisible();
-    await expect(animalsAdminPages.outboxEvents.emptyStateMessage).toContainText(unknownRef);
+    await insAdministrationNavigation.toOutboxEvents(unknownRef);
+    await expect(insAdministrationPages.outboxEvents.emptyStateMessage).toBeVisible();
+    await expect(insAdministrationPages.outboxEvents.emptyStateMessage).toContainText(unknownRef);
   });
 });

@@ -6,31 +6,31 @@ test.describe(`Accessibility (admin) ${WCAG_STANDARD.name}`, { tag: '@a11y' }, (
   test('each admin page has no accessibility violations after user input', async ({
     animalsSeededJourney,
     journeyContext,
-    animalsAdminNavigation,
-    animalsAdminPages,
+    insAdministrationNavigation,
+    insAdministrationPages,
     runA11yScan,
   }) => {
     await animalsSeededJourney.createSubmittedNotification();
     const { referenceNumber } = journeyContext;
 
     await test.step('Admin notifications', async () => {
-      await animalsAdminNavigation.toNotifications();
-      await animalsAdminPages.notifications.inputReferenceNumber.fill(referenceNumber);
-      await animalsAdminPages.notifications.checkBoxSelectAll.check();
+      await insAdministrationNavigation.toNotifications();
+      await insAdministrationPages.notifications.inputReferenceNumber.fill(referenceNumber);
+      await insAdministrationPages.notifications.checkBoxSelectAll.check();
       await runA11yScan();
     });
 
     await test.step('Admin notifications delete confirmation', async () => {
-      await animalsAdminPages.notifications.checkBoxSelectAll.uncheck();
-      await animalsAdminPages.notifications.deleteByReferenceNumber();
+      await insAdministrationPages.notifications.checkBoxSelectAll.uncheck();
+      await insAdministrationPages.notifications.deleteByReferenceNumber();
       await runA11yScan();
     });
 
     // Outbox-events search results and replay are not scanned: that page's DLQ status check 502s while the DLQ is unstable.
 
     await test.step('Admin outbox events with no results', async () => {
-      await animalsAdminNavigation.toOutboxEvents(REFERENCE_NUMBER_WITH_NO_EVENTS);
-      await animalsAdminPages.outboxEvents.emptyStateMessage.waitFor();
+      await insAdministrationNavigation.toOutboxEvents(REFERENCE_NUMBER_WITH_NO_EVENTS);
+      await insAdministrationPages.outboxEvents.emptyStateMessage.waitFor();
       await runA11yScan();
     });
   });

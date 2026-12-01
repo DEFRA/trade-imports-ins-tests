@@ -1,7 +1,7 @@
 import { Locator } from '@playwright/test';
 import { BasePage, type OpenOptions } from '@page-objects/shared/base-page';
 
-export class AnimalsAdminDashboardPage extends BasePage {
+export class InsAdministrationDashboardPage extends BasePage {
   readonly expectedUrl = '/';
 
   get heading(): Locator {

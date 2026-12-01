@@ -1,7 +1,7 @@
 import { test, expect } from '@fixtures';
 import { MongoDbClient } from '@adapters/db/mongodb-client';
 import { timeouts } from '@config/timeouts';
-import { type AnimalsAdminOutboxEventsPage } from '@page-objects/animals-admin/outbox-events-page';
+import { type InsAdministrationOutboxEventsPage } from '@page-objects/ins-administration/outbox-events-page';
 
 const EVENT_PREFIX = 'uk.gov.defra.imports.notification';
 const EDITED_EVENT_FRAGMENT = 'Edited';
@@ -13,7 +13,7 @@ const LIFECYCLE_MILESTONES = [
 
 const milestonesOf = (eventTypes: string[]): string[] => eventTypes.filter((eventType) => !eventType.includes(EDITED_EVENT_FRAGMENT));
 
-const eventTypesOn = async (outboxEvents: AnimalsAdminOutboxEventsPage): Promise<string[]> =>
+const eventTypesOn = async (outboxEvents: InsAdministrationOutboxEventsPage): Promise<string[]> =>
   (await outboxEvents.eventTypeCells.allTextContents()).map((eventType) => eventType.trim());
 
 test.describe('Outbox event replay', { tag: '@compose' }, () => {
@@ -21,42 +21,46 @@ test.describe('Outbox event replay', { tag: '@compose' }, () => {
     await animalsSeededJourney.createAmendNotification();
   });
 
-  test('replays outbox events and shows success banner', async ({ animalsAdminNavigation, animalsAdminPages, journeyContext }) => {
-    await animalsAdminNavigation.toOutboxEvents(journeyContext.referenceNumber);
+  test('replays outbox events and shows success banner', async ({
+    insAdministrationNavigation,
+    insAdministrationPages,
+    journeyContext,
+  }) => {
+    await insAdministrationNavigation.toOutboxEvents(journeyContext.referenceNumber);
 
     await test.step('lists the notification lifecycle before replay', async () => {
       await expect
-        .poll(async () => milestonesOf(await eventTypesOn(animalsAdminPages.outboxEvents)), { timeout: timeouts.short })
+        .poll(async () => milestonesOf(await eventTypesOn(insAdministrationPages.outboxEvents)), { timeout: timeouts.short })
         .toEqual(LIFECYCLE_MILESTONES);
     });
 
-    const eventCountBeforeReplay = await animalsAdminPages.outboxEvents.tableRows.count();
+    const eventCountBeforeReplay = await insAdministrationPages.outboxEvents.tableRows.count();
 
     await test.step('replays all events and shows success banner', async () => {
-      await animalsAdminPages.outboxEvents.btnReplay.click();
-      await expect(animalsAdminPages.outboxEvents.successBanner).toBeVisible();
-      await expect(animalsAdminPages.outboxEvents.successBanner).toContainText(
+      await insAdministrationPages.outboxEvents.btnReplay.click();
+      await expect(insAdministrationPages.outboxEvents.successBanner).toBeVisible();
+      await expect(insAdministrationPages.outboxEvents.successBanner).toContainText(
         'All outbox events have been re-published to the SNS topic.',
       );
     });
 
     await test.step('keeps every event it replayed', async () => {
-      await expect(animalsAdminPages.outboxEvents.tableRows).toHaveCount(eventCountBeforeReplay);
+      await expect(insAdministrationPages.outboxEvents.tableRows).toHaveCount(eventCountBeforeReplay);
     });
   });
 
   test(
     'writes a REPLAY_EVENTS audit record covering every replayed event',
     { tag: '@mongodb' },
-    async ({ animalsAdminNavigation, animalsAdminPages, journeyContext }) => {
+    async ({ insAdministrationNavigation, insAdministrationPages, journeyContext }) => {
       const { referenceNumber } = journeyContext;
 
-      await animalsAdminNavigation.toOutboxEvents(referenceNumber);
-      await expect.poll(() => animalsAdminPages.outboxEvents.tableRows.count(), { timeout: timeouts.short }).toBeGreaterThan(0);
-      const replayedEventCount = await animalsAdminPages.outboxEvents.tableRows.count();
+      await insAdministrationNavigation.toOutboxEvents(referenceNumber);
+      await expect.poll(() => insAdministrationPages.outboxEvents.tableRows.count(), { timeout: timeouts.short }).toBeGreaterThan(0);
+      const replayedEventCount = await insAdministrationPages.outboxEvents.tableRows.count();
 
-      await animalsAdminPages.outboxEvents.btnReplay.click();
-      await expect(animalsAdminPages.outboxEvents.successBanner).toBeVisible();
+      await insAdministrationPages.outboxEvents.btnReplay.click();
+      await expect(insAdministrationPages.outboxEvents.successBanner).toBeVisible();
 
       const client = new MongoDbClient();
 

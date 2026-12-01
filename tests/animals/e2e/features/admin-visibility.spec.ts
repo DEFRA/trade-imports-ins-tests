@@ -10,15 +10,15 @@ import { test, expect } from '@fixtures';
 test.describe('Admin visibility of animals notifications', () => {
   test(
     'a notification submitted in the animals journey is listed in the admin app',
-    { tag: '@animals-admin' },
-    async ({ animalsSeededJourney, animalsAdminNavigation, animalsAdminPages }) => {
+    { tag: '@ins-administration' },
+    async ({ animalsSeededJourney, insAdministrationNavigation, insAdministrationPages }) => {
       test.slow();
       const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
-      await animalsAdminNavigation.toNotifications();
-      await animalsAdminPages.notifications.openPageShowingNotification(referenceNumber);
+      await insAdministrationNavigation.toNotifications();
+      await insAdministrationPages.notifications.openPageShowingNotification(referenceNumber);
 
-      await expect(animalsAdminPages.notifications.tableRowByReference(referenceNumber)).toBeVisible();
+      await expect(insAdministrationPages.notifications.tableRowByReference(referenceNumber)).toBeVisible();
     },
   );
 });

@@ -11,7 +11,7 @@ import {
 } from '@playwright/test';
 import { SignInPage } from '@page-objects/shared/auth/sign-in-page';
 import { AnimalsDashboardPage } from '@page-objects/animals/dashboard-page';
-import { AnimalsAdminDashboardPage } from '@page-objects/animals-admin/dashboard-page';
+import { InsAdministrationDashboardPage } from '@page-objects/ins-administration/dashboard-page';
 import { InsAddressBookListPage } from '@page-objects/ins/address-book/list-page';
 import { PlantsDashboardPage } from '@page-objects/plants/dashboard-page';
 import { baseUrlForDomain, type Domain } from '@utils/playwright/domain-base-urls';
@@ -63,8 +63,8 @@ export type AuthTarget = {
 // heading — a bare level-1 check would save an unauthenticated state file.
 export const AUTH_TARGETS: Record<string, AuthTarget> = {
   animals: { landingPath: '/', landingHeading: (page) => new AnimalsDashboardPage(page).heading },
-  'animals-admin': { landingPath: '/', landingHeading: (page) => new AnimalsAdminDashboardPage(page).heading },
-  'animals-dlq': { landingPath: '/', landingHeading: (page) => new AnimalsAdminDashboardPage(page).heading },
+  'ins-administration': { landingPath: '/', landingHeading: (page) => new InsAdministrationDashboardPage(page).heading },
+  'animals-dlq': { landingPath: '/', landingHeading: (page) => new InsAdministrationDashboardPage(page).heading },
   ins: {
     landingPath: '/address-book',
     landingHeading: (page) => new InsAddressBookListPage(page).heading,
