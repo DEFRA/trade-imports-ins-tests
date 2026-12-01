@@ -1,4 +1,6 @@
 import { type Page } from '@playwright/test';
+import { GerminalProductsCommoditySelectionPage } from '@page-objects/germinal-products/commodity-selection-page';
+import { GerminalProductsImportReasonPage } from '@page-objects/germinal-products/import-reason-page';
 import { GerminalProductsAddressesPage } from '@page-objects/germinal-products/addresses-page';
 import { GerminalProductsDashboardPage } from '@page-objects/germinal-products/dashboard-page';
 import { GerminalProductsOriginOfImportPage } from '@page-objects/germinal-products/origin-of-import-page';
@@ -10,6 +12,8 @@ export function createGerminalProductsPages(page: Page) {
     dashboard: new GerminalProductsDashboardPage(page),
     overview: new GerminalProductsOverviewPage(page),
     originOfImport: new GerminalProductsOriginOfImportPage(page),
+    commoditySelection: new GerminalProductsCommoditySelectionPage(page),
+    importReason: new GerminalProductsImportReasonPage(page),
     addresses: new GerminalProductsAddressesPage(page),
     consignorSelection: new GerminalProductsPartyPickerPage(page, 'consignors/select', 'Consignor'),
     destinationSelection: new GerminalProductsPartyPickerPage(page, 'destinations/select', 'Place of destination'),

@@ -1,5 +1,9 @@
 import { pageLoadWait } from '@config/timeouts';
 import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
+import { germinalCattleLine } from '@domain/animals/constants/germinal-products-pages';
+import { importReasons } from '@domain/animals/constants/import-reasons';
+import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
+import { type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import { MANDATORY_ANSWERS, type OriginOptions, type PartyAnswers } from '@domain/animals/constants/journey-options';
 import { GERMINAL_PRODUCTS } from '@domain/ins/constants/notification-types';
@@ -106,6 +110,35 @@ export class GerminalProductsJourney {
     await this.germinalProductsPages.overview.open(referenceNumber);
     await this.germinalProductsPages.overview.heading.waitFor(pageLoadWait);
     return referenceNumber;
+  }
+
+  /** Starts from the list, answers origin and waits for What are you importing?. */
+  async toCommodities(): Promise<string> {
+    const referenceNumber = await this.toOriginFromList();
+    await this.answerOriginAndWaitForNextPage();
+    await this.germinalProductsPages.commoditySelection.heading.waitFor(pageLoadWait);
+    return referenceNumber;
+  }
+
+  /** Searches for the line, ticks it and saves, then waits for Main import reason. */
+  async answerCommodities(line: CommodityLine = germinalCattleLine): Promise<void> {
+    await this.germinalProductsPages.commoditySelection.searchAndCheckSpecies([line]);
+    await this.germinalProductsPages.commoditySelection.saveAndContinue.click();
+    await this.germinalProductsPages.importReason.heading.waitFor(pageLoadWait);
+  }
+
+  /** Starts from the list, answers origin and What are you importing? and waits for Main import reason. */
+  async toImportReason(): Promise<string> {
+    const referenceNumber = await this.toCommodities();
+    await this.answerCommodities();
+    return referenceNumber;
+  }
+
+  /** Chooses Internal market with Breeding on the open page and saves. */
+  async answerImportReason(): Promise<void> {
+    await this.germinalProductsPages.importReason.reason(importReasons.internalMarket.display).check();
+    await this.germinalProductsPages.importReason.purpose(internalMarketPurposes.breeding.display).check();
+    await this.germinalProductsPages.importReason.saveAndContinue.click();
   }
 
   async openOriginFromOverview(): Promise<void> {

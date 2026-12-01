@@ -1,0 +1,47 @@
+import type { CommodityLine } from '@domain/animals/constants/commodity-lines';
+
+export const GERMINAL_COMMODITY_INSET =
+  'You must submit a separate notification for every single health certificate. You must also submit a notification for goods that do not need an health certificate.';
+
+export const GERMINAL_SEARCH_HINT =
+  'You can search for semen, ova or embryos, or by common name (for example, cattle), Latin name (Bos taurus) or commodity code (05119985).';
+
+export const GERMINAL_SEARCH_TERM = 'cattle';
+
+export const GERMINAL_COMMODITY_CODES = ['05111000', '05119985'] as const;
+
+export const germinalCattleLine = {
+  searchTerm: GERMINAL_SEARCH_TERM,
+  commodityCode: '05111000',
+  latinName: 'Bos taurus',
+  commonName: 'Domestic Cattle',
+} as const satisfies CommodityLine;
+
+export const germinalReasonHints = {
+  internalMarket: 'For consignments intended for sale or use in Great Britain (England, Scotland or Wales).',
+  transit:
+    'For consignments moving through Great Britain for direct travel to a third country, that will enter Great Britain at one port or airport and leave from a different one within England, Scotland or Wales.',
+} as const;
+
+export const germinalPurposes = [
+  {
+    display: 'Transfer of ownership - Sale/gift',
+    hint: 'Any movement of a consignment that has as its aim the sale of or the transfer of ownership of the consignment from one person or entity to another.',
+  },
+  {
+    display: 'Breeding',
+    hint: 'Consignments for reproduction. This includes animals and germinal products intended to contribute to the genetic pool of a breeding program, improve livestock quality, or produce offspring.',
+  },
+  {
+    display: 'Research',
+    hint: 'Animals and germinal products for use in scientific or medical research.',
+  },
+  {
+    display: 'Production',
+    hint: 'Animals and germinal products that are farmed for the production of meat, milk, eggs, wool or any other animal product or by-product.',
+  },
+] as const;
+
+export const GERMINAL_PURPOSE_ERROR = 'Select a purpose in the internal market';
+export const GERMINAL_PORT_OF_EXIT_ERROR = 'Select a port of exit';
+export const GERMINAL_DESTINATION_COUNTRY_ERROR = 'Select a destination country';

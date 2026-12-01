@@ -1,8 +1,9 @@
 import { test, WCAG_STANDARD } from '@fixtures/a11y';
-import { govukConditionalRevealRadioOnOrigin } from '@utils/a11y-exclusions';
+import { importReasons } from '@domain/animals/constants/import-reasons';
+import { govukConditionalRevealRadioOnOrigin, govukConditionalRevealRadiosOnReason } from '@utils/a11y-exclusions';
 
 test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
-  test('the list, origin on first load, filled and with errors, the overview, the consignment addresses page and a party picker have no accessibility violations', async ({
+  test('the list, origin on first load, filled and with errors, What are you importing? on first load and with its error, Main import reason on first load, with its error and with each reveal open, the overview, the consignment addresses page and a party picker have no accessibility violations', async ({
     germinalProductsJourney,
     germinalProductsPages,
     runA11yScan,
@@ -28,9 +29,40 @@ test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@
       await runA11yScan({ exclude: govukConditionalRevealRadioOnOrigin });
     });
 
-    await test.step('Overview', async () => {
+    await test.step('What are you importing? on first load', async () => {
       await germinalProductsJourney.saveOriginOfImport();
-      await germinalProductsPages.originOfImport.heading.waitFor({ state: 'hidden' });
+      await germinalProductsPages.commoditySelection.heading.waitFor();
+      await runA11yScan();
+    });
+
+    await test.step('What are you importing? with its error', async () => {
+      await germinalProductsPages.commoditySelection.saveAndContinue.click();
+      await germinalProductsPages.commoditySelection.errorSummary.waitFor();
+      await runA11yScan();
+    });
+
+    await test.step('Main import reason on first load', async () => {
+      await germinalProductsJourney.answerCommodities();
+      await runA11yScan({ exclude: govukConditionalRevealRadiosOnReason });
+    });
+
+    await test.step('Main import reason with the Internal market reveal open', async () => {
+      await germinalProductsPages.importReason.reason(importReasons.internalMarket.display).check();
+      await runA11yScan({ exclude: govukConditionalRevealRadiosOnReason });
+    });
+
+    await test.step('Main import reason with its error', async () => {
+      await germinalProductsPages.importReason.saveAndContinue.click();
+      await germinalProductsPages.importReason.errorSummary.waitFor();
+      await runA11yScan({ exclude: govukConditionalRevealRadiosOnReason });
+    });
+
+    await test.step('Main import reason with the Transit reveal open', async () => {
+      await germinalProductsPages.importReason.reason(importReasons.transit.display).check();
+      await runA11yScan({ exclude: govukConditionalRevealRadiosOnReason });
+    });
+
+    await test.step('Overview', async () => {
       await germinalProductsPages.overview.open(germinalProductsPages.originOfImport.referenceNumberFromUrl());
       await germinalProductsPages.overview.heading.waitFor();
       await runA11yScan();
