@@ -4,6 +4,7 @@ import { InsAdministrationDashboardPage } from '@page-objects/ins-administration
 import { InsAdministrationDlqEventsPage } from '@page-objects/ins-administration/dlq-events-page';
 import { InsAdministrationNotificationsPage } from '@page-objects/ins-administration/notifications-page';
 import { InsAdministrationOutboxEventsPage } from '@page-objects/ins-administration/outbox-events-page';
+import { InsAdministrationPlantNotificationsPage } from '@page-objects/ins-administration/plant-notifications-page';
 
 export function createInsAdministrationPages(page: Page) {
   return {
@@ -12,6 +13,7 @@ export function createInsAdministrationPages(page: Page) {
     dlqEvents: new InsAdministrationDlqEventsPage(page),
     notifications: new InsAdministrationNotificationsPage(page),
     outboxEvents: new InsAdministrationOutboxEventsPage(page),
+    plantNotifications: new InsAdministrationPlantNotificationsPage(page),
   };
 }
 

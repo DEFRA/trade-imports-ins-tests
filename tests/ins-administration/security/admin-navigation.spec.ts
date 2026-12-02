@@ -12,7 +12,7 @@ test.describe('Security scan (admin)', { tag: '@active' }, () => {
     await insAdministrationNavigation.toAdminDashboard();
     await expect(insAdministrationPages.dashboard.heading).toBeVisible();
 
-    await insAdministrationNavigation.toNotifications();
+    await insAdministrationNavigation.toAnimalNotifications();
     await expect(insAdministrationPages.notifications.heading).toBeVisible();
 
     await insAdministrationNavigation.toOutboxEvents(referenceNumber);

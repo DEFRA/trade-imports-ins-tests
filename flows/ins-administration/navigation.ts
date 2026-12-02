@@ -7,9 +7,14 @@ export class InsAdministrationNavigation {
     await this.insAdministrationPages.dashboard.open();
   }
 
-  async toNotifications(): Promise<void> {
+  async toAnimalNotifications(): Promise<void> {
     await this.toAdminDashboard();
-    await this.insAdministrationPages.dashboard.btnNotifications.click();
+    await this.insAdministrationPages.dashboard.btnAnimalNotifications.click();
+  }
+
+  async toPlantNotifications(): Promise<void> {
+    await this.toAdminDashboard();
+    await this.insAdministrationPages.dashboard.btnPlantNotifications.click();
   }
 
   async toOutboxEvents(referenceNumber?: string): Promise<void> {

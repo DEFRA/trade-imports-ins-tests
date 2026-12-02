@@ -12,8 +12,12 @@ export class InsAdministrationDashboardPage extends BasePage {
     return this.page.getByRole('link', { name: 'Sign out' });
   }
 
-  get btnNotifications(): Locator {
-    return this.page.getByRole('button', { name: 'Notifications' });
+  get btnAnimalNotifications(): Locator {
+    return this.page.getByRole('button', { name: 'Animal notifications', exact: true });
+  }
+
+  get btnPlantNotifications(): Locator {
+    return this.page.getByRole('button', { name: 'Plant notifications', exact: true });
   }
 
   get btnOutboxEvents(): Locator {
