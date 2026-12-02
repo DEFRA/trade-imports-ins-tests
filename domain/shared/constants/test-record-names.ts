@@ -159,6 +159,7 @@ export const TEST_RECORD_NAME_TEMPLATES: readonly string[] = [
   'Returning Haulage Ltd <stamp>',
   'Commercial scope private transporter <stamp>',
   'Lough Neagh Livestock Haulage Ltd <hex8>',
+  'Jean Dupont <hex8>',
   'Abandoned Commercial Transporter <stamp>',
   'Saved private transporter <stamp>',
   'Consignor Only Farm <stamp>',

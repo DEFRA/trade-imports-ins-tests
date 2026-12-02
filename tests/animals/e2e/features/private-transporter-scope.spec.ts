@@ -1,15 +1,14 @@
 import { test, expect } from '@fixtures';
-import { handTypedPrivateTransporter } from '@domain/animals/constants/transporters';
-
-const { name, ...address } = handTypedPrivateTransporter('Jean Dupont');
-const transporter = { name, address };
+import { uniquelyNamedPrivateTransporter } from '@domain/animals/constants/transporters';
 
 test.describe('Private transporter scope', { tag: '@duplicated-in-frontend' }, () => {
   test(
     "the saved country shows on the review's Transport details card, and a saved private transporter survives an add of the other type that the trader cancels",
     { tag: '@cross-browser' },
-    async ({ animalsJourney, pages, animalsPages }) => {
+    async ({ animalsJourney, pages, animalsPages, addressBookApi }) => {
       test.slow();
+      const { name, ...address } = uniquelyNamedPrivateTransporter();
+      const transporter = { name, address };
       await animalsJourney.startNotification();
       await animalsJourney.answerCommodity();
 
@@ -30,6 +29,7 @@ test.describe('Private transporter scope', { tag: '@duplicated-in-frontend' }, (
       await animalsPages.privateTransporter.phone.fill(transporter.address.telephoneNumber);
       await animalsPages.privateTransporter.email.fill(transporter.address.emailAddress);
       await animalsJourney.saveTransporterDetailsToOverview(animalsPages.privateTransporter);
+      await addressBookApi.trackTransporterNamed(transporter.name);
       await expect(animalsPages.overview.heading).toBeVisible();
 
       const referenceNumber = animalsPages.overview.referenceNumberFromUrl();
