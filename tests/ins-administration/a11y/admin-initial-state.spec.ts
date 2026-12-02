@@ -13,7 +13,7 @@ test.describe(`Accessibility (admin) ${WCAG_STANDARD.name}`, { tag: '@a11y' }, (
     });
 
     await test.step('Admin notifications', async () => {
-      await insAdministrationPages.dashboard.btnNotifications.click();
+      await insAdministrationPages.dashboard.btnAnimalNotifications.click();
       await insAdministrationPages.notifications.heading.waitFor();
       await runA11yScan();
     });

@@ -8,7 +8,7 @@ test.describe(`Accessibility (admin) ${WCAG_STANDARD.name}`, { tag: '@a11y' }, (
     runA11yScan,
   }) => {
     await test.step('Admin notifications delete with an unknown reference', async () => {
-      await insAdministrationNavigation.toNotifications();
+      await insAdministrationNavigation.toAnimalNotifications();
       const invalidReference = `EXIST.NON.2026.${new ObjectId().toString()}`;
       await insAdministrationPages.notifications.inputReferenceNumber.fill(invalidReference);
       await insAdministrationPages.notifications.deleteByReferenceNumber();

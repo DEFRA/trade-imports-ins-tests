@@ -14,7 +14,7 @@ test.describe(`Accessibility (admin) ${WCAG_STANDARD.name}`, { tag: '@a11y' }, (
     const { referenceNumber } = journeyContext;
 
     await test.step('Admin notifications', async () => {
-      await insAdministrationNavigation.toNotifications();
+      await insAdministrationNavigation.toAnimalNotifications();
       await insAdministrationPages.notifications.inputReferenceNumber.fill(referenceNumber);
       await insAdministrationPages.notifications.checkBoxSelectAll.check();
       await runA11yScan();

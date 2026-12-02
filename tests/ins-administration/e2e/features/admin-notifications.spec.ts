@@ -23,7 +23,7 @@ test.describe('Notifications (admin)', { tag: '@mongodb' }, () => {
       test.slow();
       const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
-      await insAdministrationNavigation.toNotifications();
+      await insAdministrationNavigation.toAnimalNotifications();
       await insAdministrationPages.notifications.openPageShowingNotification(referenceNumber);
       await expect(insAdministrationPages.notifications.tableRowByReference(referenceNumber)).toBeVisible();
 
@@ -48,7 +48,7 @@ test.describe('Notifications (admin)', { tag: '@mongodb' }, () => {
     test.slow();
     const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
-    await insAdministrationNavigation.toNotifications();
+    await insAdministrationNavigation.toAnimalNotifications();
     await insAdministrationPages.notifications.openPageShowingNotification(referenceNumber);
     await insAdministrationPages.notifications.checkboxNotificationByReference(referenceNumber).check();
     await insAdministrationPages.notifications.btnDelete.click();
@@ -65,7 +65,7 @@ test.describe('Notifications (admin)', { tag: '@mongodb' }, () => {
     test.slow();
     const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
-    await insAdministrationNavigation.toNotifications();
+    await insAdministrationNavigation.toAnimalNotifications();
 
     await test.step('delete notification by checkbox', async () => {
       await insAdministrationPages.notifications.openPageShowingNotification(referenceNumber);
@@ -114,7 +114,7 @@ test.describe('Notifications (admin)', { tag: '@mongodb' }, () => {
     const randomId = new ObjectId().toString();
     const invalidReference = `EXIST.NON.2026.${randomId}`;
 
-    await insAdministrationNavigation.toNotifications();
+    await insAdministrationNavigation.toAnimalNotifications();
 
     await test.step('attempt delete by invalid reference number shows an error', async () => {
       await insAdministrationPages.notifications.inputReferenceNumber.fill(invalidReference);

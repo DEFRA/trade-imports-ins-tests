@@ -15,7 +15,7 @@ test.describe('Admin visibility of animals notifications', () => {
       test.slow();
       const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
-      await insAdministrationNavigation.toNotifications();
+      await insAdministrationNavigation.toAnimalNotifications();
       await insAdministrationPages.notifications.openPageShowingNotification(referenceNumber);
 
       await expect(insAdministrationPages.notifications.tableRowByReference(referenceNumber)).toBeVisible();

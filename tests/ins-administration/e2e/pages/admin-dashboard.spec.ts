@@ -11,7 +11,7 @@ test.describe('Admin service', () => {
   });
 
   test('allows navigating to notifications area', async ({ pages, insAdministrationPages }) => {
-    await insAdministrationPages.dashboard.btnNotifications.click();
+    await insAdministrationPages.dashboard.btnAnimalNotifications.click();
     await expect(pages.page).toHaveURL(insAdministrationPages.notifications.expectedUrl);
     await expect(insAdministrationPages.notifications.heading).toBeVisible();
   });
