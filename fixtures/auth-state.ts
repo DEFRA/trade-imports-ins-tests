@@ -22,7 +22,12 @@ export const AUTH_COOKIE_NAME = 'sid';
 
 const LOCAL_STACK_HOSTS = ['localhost', '127.0.0.1', 'cdp-docker.test'];
 
-const COMPOSE_AUTH_COOKIE_NAMES: Record<string, string> = { ins: 'ins-sid', plants: 'plants-sid' };
+const COMPOSE_AUTH_COOKIE_NAMES: Record<string, string> = {
+  ins: 'ins-sid',
+  plants: 'plants-sid',
+  'ins-administration': 'ins-administration-sid',
+  'animals-dlq': 'ins-administration-sid',
+};
 
 const isLocalStackUrl = (baseURL: string): boolean => {
   const url = baseURL.toLowerCase();

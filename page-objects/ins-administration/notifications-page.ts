@@ -3,7 +3,7 @@ import { BasePage } from '@page-objects/shared/base-page';
 import { opensAtExpectedUrl } from '@page-objects/shared/opens-at-expected-url';
 
 export class InsAdministrationNotificationsPage extends opensAtExpectedUrl(BasePage) {
-  readonly expectedUrl = '/notifications';
+  readonly expectedUrl = '/animals/notifications';
 
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'Notifications' });
