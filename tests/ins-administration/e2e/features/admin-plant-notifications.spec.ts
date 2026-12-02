@@ -4,7 +4,7 @@ import { timeouts } from '@config/timeouts';
 const DELETE_SUCCESS_MESSAGE = 'Notifications deleted successfully. Redirecting in 3 seconds...';
 const DELETE_FAILURE_MESSAGE = 'There was a problem deleting the notifications. Please try again.';
 
-test.describe('Plant notifications (admin)', { tag: '@plants-backend' }, () => {
+test.describe('Plant notifications (admin)', () => {
   test.describe.configure({ mode: 'default' });
 
   test('reaches the plant notifications area from the dashboard', async ({ insAdministrationNavigation, insAdministrationPages }) => {
