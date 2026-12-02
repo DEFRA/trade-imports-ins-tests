@@ -7,7 +7,7 @@ const NAVIGATIONS = 20;
 
 const CDP_SERVICES: Record<string, string> = {
   animals: 'trade-imports-animals-frontend',
-  'animals-admin': 'trade-imports-animals-admin',
+  'ins-administration': 'trade-imports-ins-administration',
   ins: 'trade-imports-ins-frontend',
 };
 

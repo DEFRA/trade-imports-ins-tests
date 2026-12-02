@@ -1,7 +1,7 @@
 import { Locator } from '@playwright/test';
 import { BasePage, type OpenOptions } from '@page-objects/shared/base-page';
 
-export class AnimalsAdminDlqEventsPage extends BasePage {
+export class InsAdministrationDlqEventsPage extends BasePage {
   readonly expectedUrl = '/dlq-events';
 
   async open({ attemptSignIn = true, ...identity }: OpenOptions = {}): Promise<void> {

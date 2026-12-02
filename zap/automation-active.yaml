@@ -34,7 +34,7 @@ env:
             regex: '(.*/accompanying-documents/)([^/]+)'
     - name: admin
       urls:
-        - ${ZAP_TRADE_IMPORTS_ANIMALS_ADMIN_URL}
+        - ${ZAP_TRADE_IMPORTS_INS_ADMINISTRATION_URL}
       excludePaths:
         - '.*/health$'
         - '.*/public/.*'

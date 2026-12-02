@@ -11,7 +11,7 @@ import { escapeRegex } from '@page-objects/shared/escape-regex';
 export function requireBaseUrl(
   envVar:
     | 'TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL'
-    | 'TRADE_IMPORTS_ANIMALS_ADMIN_BASE_URL'
+    | 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL'
     | 'TRADE_IMPORTS_INS_FRONTEND_BASE_URL'
     | 'TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL',
 ): string {
@@ -165,7 +165,7 @@ export class BasePage {
   }
 
   async navigateToAdminPortal(path: string = '/'): Promise<void> {
-    const baseUrl = requireBaseUrl('TRADE_IMPORTS_ANIMALS_ADMIN_BASE_URL');
+    const baseUrl = requireBaseUrl('TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL');
     await this.page.goto(`${baseUrl}${path}`);
   }
 

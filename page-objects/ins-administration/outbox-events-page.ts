@@ -1,7 +1,7 @@
 import { Locator } from '@playwright/test';
 import { BasePage } from '@page-objects/shared/base-page';
 
-export class AnimalsAdminOutboxEventsPage extends BasePage {
+export class InsAdministrationOutboxEventsPage extends BasePage {
   readonly expectedUrl = '/outbox-events';
 
   get heading(): Locator {

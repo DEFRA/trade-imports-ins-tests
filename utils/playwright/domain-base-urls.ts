@@ -4,14 +4,14 @@ import { relative, sep } from 'node:path';
  * Each domain owns every spec under tests/<domain>/. One per deployable app;
  * two domains may share an app, and so a base URL.
  */
-export const DOMAINS = ['animals', 'animals-admin', 'animals-dlq', 'ins', 'plants'] as const;
+export const DOMAINS = ['animals', 'ins-administration', 'animals-dlq', 'ins', 'plants'] as const;
 
 export type Domain = (typeof DOMAINS)[number];
 
 const DOMAIN_ENV_VARS: Record<Domain, string> = {
   animals: 'TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL',
-  'animals-admin': 'TRADE_IMPORTS_ANIMALS_ADMIN_BASE_URL',
-  'animals-dlq': 'TRADE_IMPORTS_ANIMALS_ADMIN_BASE_URL',
+  'ins-administration': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
+  'animals-dlq': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
   ins: 'TRADE_IMPORTS_INS_FRONTEND_BASE_URL',
   plants: 'TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL',
 };

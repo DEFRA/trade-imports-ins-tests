@@ -14,11 +14,11 @@
 #                         runs against the disposable docker-compose stack
 #
 # Or scoped to one domain's test directory (tests/<domain>/), as <domain>:<suite>:
-#   domain — animals, animals-admin, animals-dlq, ins, plants
+#   domain — animals, ins-administration, animals-dlq, ins, plants
 #   suite  — e2e, a11y, cross-browser, browserstack, security, security:active, dynamics (same behaviour as above)
 # e.g. animals:a11y, ins:security, plants:e2e, animals:dynamics, animals:cross-browser, ins:browserstack
 
-DOMAINS="animals animals-admin animals-dlq ins plants"
+DOMAINS="animals ins-administration animals-dlq ins plants"
 
 echo "run_id: $RUN_ID"
 
@@ -29,7 +29,7 @@ SUITE_PATH=""
 case " $DOMAINS " in
   *" $domain "*)
     # The trailing slash matters: Playwright treats the path as a regex, so
-    # tests/animals would also select tests/animals-admin.
+    # tests/animals would also select tests/ins-administration.
     SUITE_PATH="tests/$domain/"
     if [ ! -d "$SUITE_PATH" ]; then
       echo "no test directory '$SUITE_PATH' for PROFILE '${requested_profile}'"
@@ -57,7 +57,7 @@ esac
 # resolves.
 configure_zap_urls() {
   export ZAP_TRADE_IMPORTS_ANIMALS_FRONTEND_URL="https://trade-imports-animals-frontend.${ENVIRONMENT}.cdp-int.defra.cloud"
-  export ZAP_TRADE_IMPORTS_ANIMALS_ADMIN_URL="https://trade-imports-animals-admin.${ENVIRONMENT}.cdp-int.defra.cloud"
+  export ZAP_TRADE_IMPORTS_INS_ADMINISTRATION_URL="https://trade-imports-ins-administration.${ENVIRONMENT}.cdp-int.defra.cloud"
   export ZAP_TRADE_IMPORTS_INS_FRONTEND_URL="https://trade-imports-ins-frontend.${ENVIRONMENT}.cdp-int.defra.cloud"
   export ZAP_TRADE_IMPORTS_ANIMALS_BACKEND_URL="https://trade-imports-animals-backend.${ENVIRONMENT}.cdp-int.defra.cloud"
   export ZAP_TRADE_IMPORTS_PLANTS_BACKEND_URL="https://trade-imports-plants-backend.${ENVIRONMENT}.cdp-int.defra.cloud"

@@ -2,7 +2,7 @@ import { Locator } from '@playwright/test';
 import { BasePage } from '@page-objects/shared/base-page';
 import { opensAtExpectedUrl } from '@page-objects/shared/opens-at-expected-url';
 
-export class AnimalsAdminNotificationsPage extends opensAtExpectedUrl(BasePage) {
+export class InsAdministrationNotificationsPage extends opensAtExpectedUrl(BasePage) {
   readonly expectedUrl = '/notifications';
 
   get heading(): Locator {
