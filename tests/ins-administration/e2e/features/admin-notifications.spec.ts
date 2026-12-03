@@ -19,21 +19,21 @@ test.describe('Notifications (admin)', { tag: '@mongodb' }, () => {
   test(
     'finds and deletes a submitted notification by reference number',
     { tag: '@smoke' },
-    async ({ animalsSeededJourney, animalsAdminNavigation, animalsAdminPages }) => {
+    async ({ animalsSeededJourney, insAdministrationNavigation, insAdministrationPages }) => {
       test.slow();
       const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
-      await animalsAdminNavigation.toNotifications();
-      await animalsAdminPages.notifications.openPageShowingNotification(referenceNumber);
-      await expect(animalsAdminPages.notifications.tableRowByReference(referenceNumber)).toBeVisible();
+      await insAdministrationNavigation.toAnimalNotifications();
+      await insAdministrationPages.notifications.openPageShowingNotification(referenceNumber);
+      await expect(insAdministrationPages.notifications.tableRowByReference(referenceNumber)).toBeVisible();
 
-      await animalsAdminPages.notifications.inputReferenceNumber.fill(referenceNumber);
-      await animalsAdminPages.notifications.deleteByReferenceNumber();
-      await animalsAdminPages.notifications.btnConfirm.click();
-      await expect(animalsAdminPages.notifications.successBanner).toContainText(DELETE_SUCCESS_MESSAGE);
+      await insAdministrationPages.notifications.inputReferenceNumber.fill(referenceNumber);
+      await insAdministrationPages.notifications.deleteByReferenceNumber();
+      await insAdministrationPages.notifications.btnConfirm.click();
+      await expect(insAdministrationPages.notifications.successBanner).toContainText(DELETE_SUCCESS_MESSAGE);
 
       await expect
-        .poll(async () => animalsAdminPages.notifications.tableRowByReference(referenceNumber).isVisible(), {
+        .poll(async () => insAdministrationPages.notifications.tableRowByReference(referenceNumber).isVisible(), {
           timeout: timeouts.medium,
         })
         .toBe(false);
@@ -42,39 +42,39 @@ test.describe('Notifications (admin)', { tag: '@mongodb' }, () => {
 
   test('cancelling checkbox deletion keeps the notification visible', async ({
     animalsSeededJourney,
-    animalsAdminNavigation,
-    animalsAdminPages,
+    insAdministrationNavigation,
+    insAdministrationPages,
   }) => {
     test.slow();
     const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
-    await animalsAdminNavigation.toNotifications();
-    await animalsAdminPages.notifications.openPageShowingNotification(referenceNumber);
-    await animalsAdminPages.notifications.checkboxNotificationByReference(referenceNumber).check();
-    await animalsAdminPages.notifications.btnDelete.click();
-    await expect(animalsAdminPages.notifications.deleteDialog).toBeVisible();
-    await animalsAdminPages.notifications.btnCancel.click();
-    await expect(animalsAdminPages.notifications.deleteDialog).toBeHidden();
-    await expect(animalsAdminPages.notifications.successBanner).toHaveCount(0);
+    await insAdministrationNavigation.toAnimalNotifications();
+    await insAdministrationPages.notifications.openPageShowingNotification(referenceNumber);
+    await insAdministrationPages.notifications.checkboxNotificationByReference(referenceNumber).check();
+    await insAdministrationPages.notifications.btnDelete.click();
+    await expect(insAdministrationPages.notifications.deleteDialog).toBeVisible();
+    await insAdministrationPages.notifications.btnCancel.click();
+    await expect(insAdministrationPages.notifications.deleteDialog).toBeHidden();
+    await expect(insAdministrationPages.notifications.successBanner).toHaveCount(0);
 
-    await animalsAdminPages.notifications.openPageShowingNotification(referenceNumber);
-    await expect(animalsAdminPages.notifications.tableRowByReference(referenceNumber)).toBeVisible();
+    await insAdministrationPages.notifications.openPageShowingNotification(referenceNumber);
+    await expect(insAdministrationPages.notifications.tableRowByReference(referenceNumber)).toBeVisible();
   });
 
-  test('deletes a notification by checkbox', async ({ animalsSeededJourney, animalsAdminNavigation, animalsAdminPages }) => {
+  test('deletes a notification by checkbox', async ({ animalsSeededJourney, insAdministrationNavigation, insAdministrationPages }) => {
     test.slow();
     const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
-    await animalsAdminNavigation.toNotifications();
+    await insAdministrationNavigation.toAnimalNotifications();
 
     await test.step('delete notification by checkbox', async () => {
-      await animalsAdminPages.notifications.openPageShowingNotification(referenceNumber);
-      await animalsAdminPages.notifications.checkboxNotificationByReference(referenceNumber).check();
-      await animalsAdminPages.notifications.btnDelete.click();
-      await animalsAdminPages.notifications.btnConfirm.click();
-      await expect(animalsAdminPages.notifications.successBanner).toContainText(DELETE_SUCCESS_MESSAGE);
+      await insAdministrationPages.notifications.openPageShowingNotification(referenceNumber);
+      await insAdministrationPages.notifications.checkboxNotificationByReference(referenceNumber).check();
+      await insAdministrationPages.notifications.btnDelete.click();
+      await insAdministrationPages.notifications.btnConfirm.click();
+      await expect(insAdministrationPages.notifications.successBanner).toContainText(DELETE_SUCCESS_MESSAGE);
       await expect
-        .poll(async () => animalsAdminPages.notifications.tableRowByReference(referenceNumber).isVisible(), {
+        .poll(async () => insAdministrationPages.notifications.tableRowByReference(referenceNumber).isVisible(), {
           timeout: timeouts.medium,
         })
         .toBe(false);
@@ -106,18 +106,21 @@ test.describe('Notifications (admin)', { tag: '@mongodb' }, () => {
     });
   });
 
-  test('does not allow deleting a notification by invalid reference number', async ({ animalsAdminNavigation, animalsAdminPages }) => {
+  test('does not allow deleting a notification by invalid reference number', async ({
+    insAdministrationNavigation,
+    insAdministrationPages,
+  }) => {
     test.slow();
     const randomId = new ObjectId().toString();
     const invalidReference = `EXIST.NON.2026.${randomId}`;
 
-    await animalsAdminNavigation.toNotifications();
+    await insAdministrationNavigation.toAnimalNotifications();
 
     await test.step('attempt delete by invalid reference number shows an error', async () => {
-      await animalsAdminPages.notifications.inputReferenceNumber.fill(invalidReference);
-      await animalsAdminPages.notifications.deleteByReferenceNumber();
-      await animalsAdminPages.notifications.btnConfirm.click();
-      await expect(animalsAdminPages.notifications.importantBanner).toContainText(DELETE_FAILURE_MESSAGE);
+      await insAdministrationPages.notifications.inputReferenceNumber.fill(invalidReference);
+      await insAdministrationPages.notifications.deleteByReferenceNumber();
+      await insAdministrationPages.notifications.btnConfirm.click();
+      await expect(insAdministrationPages.notifications.importantBanner).toContainText(DELETE_FAILURE_MESSAGE);
     });
 
     await test.step('writes a failed delete audit record for one notification delete', async (step) => {

@@ -2,11 +2,11 @@ import { Locator } from '@playwright/test';
 import { BasePage } from '@page-objects/shared/base-page';
 import { opensAtExpectedUrl } from '@page-objects/shared/opens-at-expected-url';
 
-export class AnimalsAdminNotificationsPage extends opensAtExpectedUrl(BasePage) {
-  readonly expectedUrl = '/notifications';
+export class InsAdministrationPlantNotificationsPage extends opensAtExpectedUrl(BasePage) {
+  readonly expectedUrl = '/plants/notifications';
 
   get heading(): Locator {
-    return this.page.getByRole('heading', { level: 1, name: 'Notifications' });
+    return this.page.getByRole('heading', { level: 1, name: 'Plant notifications' });
   }
 
   get inputReferenceNumber(): Locator {
@@ -15,14 +15,6 @@ export class AnimalsAdminNotificationsPage extends opensAtExpectedUrl(BasePage) 
 
   get btnDeleteByReferenceNumber(): Locator {
     return this.page.getByRole('button', { name: 'Delete notification by' });
-  }
-
-  get checkBoxSelectAll(): Locator {
-    return this.page.getByRole('checkbox', { name: 'Select all notifications', exact: true });
-  }
-
-  get tableRows(): Locator {
-    return this.page.getByRole('table').getByRole('row');
   }
 
   get btnDelete(): Locator {
@@ -45,32 +37,9 @@ export class AnimalsAdminNotificationsPage extends opensAtExpectedUrl(BasePage) 
     return this.page.getByRole('navigation', { name: 'Pagination' });
   }
 
-  get resultsCount(): Locator {
-    return this.page.getByTestId('results-count');
-  }
-
-  async getTotalElements(): Promise<number> {
-    await this.waitForPageRendered();
-
-    if ((await this.resultsCount.count()) === 0) {
-      return 0;
-    }
-
-    const text = (await this.resultsCount.textContent()) ?? '';
-    const match = text.match(/(\d+)/);
-    if (!match) {
-      throw new Error(`Could not parse totalElements from results-count text: "${text}"`);
-    }
-    return Number(match[1]);
-  }
-
   async deleteByReferenceNumber(): Promise<void> {
     await this.page.waitForLoadState('networkidle');
     await this.btnDeleteByReferenceNumber.click();
-  }
-
-  private async waitForPageRendered(): Promise<void> {
-    await this.heading.waitFor({ state: 'visible' });
   }
 
   tableRowByReference(referenceNumber: string): Locator {
@@ -88,18 +57,18 @@ export class AnimalsAdminNotificationsPage extends opensAtExpectedUrl(BasePage) 
     const nextLink = this.pagination.getByRole('link', { name: 'Next page' });
 
     for (let visited = 0; visited < maxPages; visited++) {
-      await this.waitForPageRendered();
+      await this.heading.waitFor({ state: 'visible' });
       if (await checkbox.isVisible()) {
         return;
       }
       if (!(await nextLink.isVisible())) {
-        throw new Error(`Notification ${referenceNumber} not found; no more pages.`);
+        throw new Error(`Plant notification ${referenceNumber} not found; no more pages.`);
       }
       const currentUrl = this.page.url();
       await nextLink.click();
       await this.page.waitForURL((url) => url.toString() !== currentUrl);
     }
 
-    throw new Error(`Notification ${referenceNumber} not found within ${maxPages} pages.`);
+    throw new Error(`Plant notification ${referenceNumber} not found within ${maxPages} pages.`);
   }
 }

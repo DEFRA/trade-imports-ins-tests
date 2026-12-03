@@ -1,6 +1,6 @@
 import { test, expect } from '@fixtures';
 import { SqsClient } from '@adapters/queue/sqs-client';
-import { emptyDlq, seedDlqMessage } from '@flows/animals-admin/seed-dlq-message';
+import { emptyDlq, seedDlqMessage } from '@flows/ins-administration/seed-dlq-message';
 import { timeouts } from '@config/timeouts';
 
 test.describe('Security scan (admin, operator actions)', { tag: '@active' }, () => {
@@ -18,28 +18,28 @@ test.describe('Security scan (admin, operator actions)', { tag: '@active' }, () 
 
   test('routes the admin write actions and the about page through the ZAP proxy', async ({
     animalsSeededJourney,
-    animalsAdminNavigation,
+    insAdministrationNavigation,
     pages,
-    animalsAdminPages,
+    insAdministrationPages,
   }) => {
     test.slow();
     const referenceNumber = await animalsSeededJourney.createAmendNotification();
 
-    await animalsAdminNavigation.toOutboxEvents(referenceNumber);
-    await expect.poll(() => animalsAdminPages.outboxEvents.tableRows.count(), { timeout: timeouts.short }).toBeGreaterThan(0);
-    await animalsAdminPages.outboxEvents.btnReplay.click();
-    await expect(animalsAdminPages.outboxEvents.successBanner).toBeVisible();
+    await insAdministrationNavigation.toOutboxEvents(referenceNumber);
+    await expect.poll(() => insAdministrationPages.outboxEvents.tableRows.count(), { timeout: timeouts.short }).toBeGreaterThan(0);
+    await insAdministrationPages.outboxEvents.btnReplay.click();
+    await expect(insAdministrationPages.outboxEvents.successBanner).toBeVisible();
 
-    await animalsAdminPages.notifications.open();
-    await animalsAdminPages.notifications.inputReferenceNumber.fill(referenceNumber);
-    await animalsAdminPages.notifications.deleteByReferenceNumber();
-    await animalsAdminPages.notifications.btnConfirm.click();
-    await expect(animalsAdminPages.notifications.successBanner).toBeVisible();
+    await insAdministrationPages.notifications.open();
+    await insAdministrationPages.notifications.inputReferenceNumber.fill(referenceNumber);
+    await insAdministrationPages.notifications.deleteByReferenceNumber();
+    await insAdministrationPages.notifications.btnConfirm.click();
+    await expect(insAdministrationPages.notifications.successBanner).toBeVisible();
 
     await emptyDlq(sqs);
     const eventId = await seedDlqMessage(sqs);
-    await animalsAdminNavigation.toDlqEvents();
-    const seededDlqRow = animalsAdminPages.dlqEvents.rowContainingMessageId(eventId);
+    await insAdministrationNavigation.toDlqEvents();
+    const seededDlqRow = insAdministrationPages.dlqEvents.rowContainingMessageId(eventId);
     await expect(async () => {
       if (!(await seededDlqRow.isVisible())) {
         await pages.page.reload();
@@ -47,10 +47,10 @@ test.describe('Security scan (admin, operator actions)', { tag: '@active' }, () 
       await expect(seededDlqRow).toBeVisible({ timeout: timeouts.short });
     }).toPass({ timeout: timeouts.medium });
 
-    await animalsAdminPages.dlqEvents.btnDeleteAll.click();
-    await animalsAdminPages.dlqEvents.btnConfirmDeleteAll.click();
-    await expect(animalsAdminPages.dlqEvents.successBanner).toBeVisible();
+    await insAdministrationPages.dlqEvents.btnDeleteAll.click();
+    await insAdministrationPages.dlqEvents.btnConfirmDeleteAll.click();
+    await expect(insAdministrationPages.dlqEvents.successBanner).toBeVisible();
 
-    await animalsAdminPages.about.open();
+    await insAdministrationPages.about.open();
   });
 });

@@ -22,6 +22,10 @@ platforms:
     os: Windows
     osVersion: 11
     browserVersion: latest
+  - browserName: chrome
+    os: Windows
+    osVersion: 11
+    browserVersion: latest
   - browserName: playwright-webkit
     os: OS X
     osVersion: Golden Gate

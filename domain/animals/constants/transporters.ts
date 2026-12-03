@@ -39,3 +39,5 @@ export const uniquelyNamedCommercialTransporter = () => ({
   ...handTypedCommercialTransporter,
   name: `${handTypedCommercialTransporter.name} ${randomUUID().slice(0, 8)}`,
 });
+
+export const uniquelyNamedPrivateTransporter = () => handTypedPrivateTransporter(`Jean Dupont ${randomUUID().slice(0, 8)}`);

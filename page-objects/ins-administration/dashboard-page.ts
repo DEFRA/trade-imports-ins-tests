@@ -1,7 +1,7 @@
 import { Locator } from '@playwright/test';
 import { BasePage, type OpenOptions } from '@page-objects/shared/base-page';
 
-export class AnimalsAdminDashboardPage extends BasePage {
+export class InsAdministrationDashboardPage extends BasePage {
   readonly expectedUrl = '/';
 
   get heading(): Locator {
@@ -12,8 +12,12 @@ export class AnimalsAdminDashboardPage extends BasePage {
     return this.page.getByRole('link', { name: 'Sign out' });
   }
 
-  get btnNotifications(): Locator {
-    return this.page.getByRole('button', { name: 'Notifications' });
+  get btnAnimalNotifications(): Locator {
+    return this.page.getByRole('button', { name: 'Animal notifications', exact: true });
+  }
+
+  get btnPlantNotifications(): Locator {
+    return this.page.getByRole('button', { name: 'Plant notifications', exact: true });
   }
 
   get btnOutboxEvents(): Locator {
