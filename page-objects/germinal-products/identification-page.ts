@@ -77,12 +77,27 @@ export class GerminalProductsIdentificationPage extends NotificationPage {
     await expect(this.identificationMark).toHaveValue(answers.identificationMark);
   }
 
-  async fillDonorForEverySpecies(donor: string): Promise<void> {
-    const donorFields = this.donor;
-    const count = await donorFields.count();
+  async fillDonorForSpeciesUpTo(count: number, donor: string): Promise<void> {
     for (let position = 0; position < count; position += 1) {
-      await donorFields.nth(position).fill(donor);
+      await this.donor.nth(position).fill(donor);
     }
+  }
+
+  donorFor(position: number): Locator {
+    return this.donor.nth(position);
+  }
+
+  get errorTitle(): Locator {
+    return this.errorSummary.getByRole('heading', { name: GERMINAL_IDENTIFICATION.errorSummaryTitle });
+  }
+
+  /** The inline error text of one field, after its "Error:" prefix. */
+  inlineErrorOf(field: Locator): Locator {
+    return field.locator('xpath=ancestor::*[contains(@class,"govuk-form-group")][1]').locator('.govuk-error-message');
+  }
+
+  get chooseDateToggles(): Locator {
+    return this.page.getByRole('button', { name: GERMINAL_IDENTIFICATION.chooseDateToggle });
   }
 
   async fillAnswers(answers: IdentificationAnswers): Promise<void> {

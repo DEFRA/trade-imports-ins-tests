@@ -69,10 +69,7 @@ test.describe('Germinal products review', () => {
     germinalProductsJourney,
     germinalProductsPages,
   }) => {
-    const referenceNumber = await germinalProductsJourney.toIdentification([germinalCattleLine]);
-    await germinalProductsJourney.passIdentification();
-    await germinalProductsJourney.answerTransportAndDocuments();
-    await germinalProductsJourney.addFiveParties();
+    const referenceNumber = await germinalProductsJourney.toEveryPageAnswered([germinalCattleLine], { identifiedSpecies: 0 });
 
     const view = germinalProductsPages.notificationView;
     await view.openRefused(referenceNumber);
@@ -89,11 +86,7 @@ test.describe('Germinal products review', () => {
     germinalProductsPages,
   }) => {
     const lines = [germinalCattleLine, germinalBuffaloLine];
-    const referenceNumber = await germinalProductsJourney.toIdentification(lines);
-    await germinalProductsPages.identification.donor.first().fill(germinalIdentificationAnswers.donor);
-    await germinalProductsJourney.passIdentification();
-    await germinalProductsJourney.answerTransportAndDocuments();
-    await germinalProductsJourney.addFiveParties();
+    const referenceNumber = await germinalProductsJourney.toEveryPageAnswered(lines, { identifiedSpecies: 1 });
 
     const view = germinalProductsPages.notificationView;
     await view.openRefused(referenceNumber);

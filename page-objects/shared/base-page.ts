@@ -118,6 +118,10 @@ export class BasePage {
     return this.page.getByRole('group', { name: legend }).locator('.govuk-error-message');
   }
 
+  get errorMessages(): Locator {
+    return this.page.locator('.govuk-error-message');
+  }
+
   get errorSummaryLinks(): Locator {
     return this.errorSummary.getByRole('link');
   }

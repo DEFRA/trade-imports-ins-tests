@@ -9,6 +9,7 @@ import { importReasons } from '@domain/animals/constants/import-reasons';
 import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
 import { type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { type MeansOfTransport, meansOfTransport } from '@domain/animals/constants/means-of-transport';
+import { type PointOfEntry } from '@domain/animals/constants/point-of-entries';
 import { ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import {
   type AccompanyingDocumentAnswer,
@@ -171,6 +172,28 @@ export class GerminalProductsJourney {
     await this.germinalProductsPages.identification.heading.waitFor(pageLoadWait);
   }
 
+  /** Fills every Commodity details question for one species, saves and waits for Identification details. */
+  async answerCommodityDetails(
+    line: CommodityLine,
+    answers: { quantity: string; packages: string; weight: string; temperature: string },
+  ): Promise<void> {
+    const details = this.germinalProductsPages.consignmentDetails;
+    await details.fillQuantityFor(line, answers.quantity);
+    await details.fillPackagesFor(line, answers.packages);
+    await details.fillWeightFor(line, answers.weight);
+    await details.temperature(answers.temperature).check();
+    await details.saveAndContinue.click();
+    await this.germinalProductsPages.identification.heading.waitFor(pageLoadWait);
+  }
+
+  /** Adds each country on the open transit countries page, saves and waits for the transporter list. */
+  async answerTransitCountries(countries: string[]): Promise<void> {
+    for (const country of countries) {
+      await this.germinalProductsPages.transitedCountries.addCountry(country);
+    }
+    await this.passTransitCountries();
+  }
+
   /** Starts from the list and answers every earlier page, then waits for Identification details. */
   async toIdentification(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
     const referenceNumber = await this.toConsignmentDetails(lines);
@@ -187,14 +210,18 @@ export class GerminalProductsJourney {
   /** Starts from the list and answers every earlier page, then waits for arrival details. */
   async toArrivalDetails(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
     const referenceNumber = await this.toIdentification(lines);
-    await this.germinalProductsPages.identification.fillDonorForEverySpecies(germinalIdentificationAnswers.donor);
+    const identification = this.germinalProductsPages.identification;
+    await identification.fillDonorForSpeciesUpTo(await identification.donor.count(), germinalIdentificationAnswers.donor);
     await this.passIdentification();
     return referenceNumber;
   }
 
   /** Fills arrival details by the means given, saves with Save and continue and returns once the browser leaves the page. */
-  async answerArrivalDetails(means: MeansOfTransport = meansOfTransport.airplane): Promise<void> {
-    await fillArrivalDetailsPage(this.germinalProductsPages.arrivalDetails, { means: means.display });
+  async answerArrivalDetails(
+    means: MeansOfTransport = meansOfTransport.airplane,
+    port: PointOfEntry = MANDATORY_ANSWERS.pointOfEntry,
+  ): Promise<void> {
+    await fillArrivalDetailsPage(this.germinalProductsPages.arrivalDetails, { means: means.display, port: port.display });
     await this.germinalProductsPages.arrivalDetails.saveAndContinue.click();
     await this.germinalProductsPages.arrivalDetails.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
   }
@@ -292,10 +319,10 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
-  /** Starts from the list and answers every germinal page, leaving the notification complete on the consignment addresses page. */
-  async toCompleteNotification(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
+  /** Starts from the list and answers every germinal page, leaving the notification complete only when `identifiedSpecies` covers every line. */
+  async toEveryPageAnswered(lines: CommodityLine[] = [germinalCattleLine], { identifiedSpecies = lines.length } = {}): Promise<string> {
     const referenceNumber = await this.toIdentification(lines);
-    await this.germinalProductsPages.identification.fillDonorForEverySpecies(germinalIdentificationAnswers.donor);
+    await this.germinalProductsPages.identification.fillDonorForSpeciesUpTo(identifiedSpecies, germinalIdentificationAnswers.donor);
     await this.passIdentification();
     await this.answerTransportAndDocuments();
     await this.addFiveParties();
@@ -309,8 +336,8 @@ export class GerminalProductsJourney {
   }
 
   /** Answers every germinal page and opens the review from Review and submit on the overview. */
-  async toReview(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
-    const referenceNumber = await this.toCompleteNotification(lines);
+  async toReview(lines: CommodityLine[] = [germinalCattleLine], options: { identifiedSpecies?: number } = {}): Promise<string> {
+    const referenceNumber = await this.toEveryPageAnswered(lines, options);
     await this.openReviewFromOverview(referenceNumber);
     return referenceNumber;
   }
@@ -318,13 +345,12 @@ export class GerminalProductsJourney {
   /** Answers every Commodity details question and every Identification details field for one species, adds the parties and opens the review. */
   async toReviewWithEveryAnswer(line: CommodityLine = germinalCattleLine): Promise<string> {
     const referenceNumber = await this.toConsignmentDetails([line]);
-    const details = this.germinalProductsPages.consignmentDetails;
-    await details.fillQuantityFor(line, germinalCommodityAnswers.quantity);
-    await details.fillPackagesFor(line, germinalCommodityAnswers.packages);
-    await details.fillWeightFor(line, germinalCommodityAnswers.decimalWeight);
-    await details.temperature(germinalCommodityAnswers.temperature).check();
-    await details.saveAndContinue.click();
-    await this.germinalProductsPages.identification.heading.waitFor(pageLoadWait);
+    await this.answerCommodityDetails(line, {
+      quantity: germinalCommodityAnswers.quantity,
+      packages: germinalCommodityAnswers.packages,
+      weight: germinalCommodityAnswers.decimalWeight,
+      temperature: germinalCommodityAnswers.temperature,
+    });
     await this.germinalProductsPages.identification.fillAnswers(germinalIdentificationAnswers);
     await this.passIdentification();
     await this.answerTransportAndDocuments();
@@ -334,19 +360,29 @@ export class GerminalProductsJourney {
   }
 
   /** Opens the review of a complete notification and follows Continue to the declaration. */
-  async toDeclaration(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
-    const referenceNumber = await this.toReview(lines);
+  async toDeclaration(lines: CommodityLine[] = [germinalCattleLine], options: { identifiedSpecies?: number } = {}): Promise<string> {
+    const referenceNumber = await this.toReview(lines, options);
+    await this.continueFromReviewToDeclaration();
+    return referenceNumber;
+  }
+
+  /** Follows Continue on the open review and waits for the declaration. */
+  async continueFromReviewToDeclaration(): Promise<void> {
     await this.germinalProductsPages.notificationView.continueButton.click();
     await this.germinalProductsPages.declaration.heading.waitFor(pageLoadWait);
-    return referenceNumber;
   }
 
   /** Confirms the declaration and waits for the confirmation page. */
   async toConfirmation(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
     const referenceNumber = await this.toDeclaration(lines);
+    await this.confirmDeclaration();
+    return referenceNumber;
+  }
+
+  /** Ticks the declaration on the open page, continues and waits for the confirmation page. */
+  async confirmDeclaration(): Promise<void> {
     await this.germinalProductsPages.declaration.confirmation.check();
     await this.germinalProductsPages.declaration.continueButton.click();
     await this.germinalProductsPages.confirmation.heading.waitFor(pageLoadWait);
-    return referenceNumber;
   }
 }

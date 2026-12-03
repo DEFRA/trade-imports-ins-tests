@@ -94,7 +94,29 @@ export const GERMINAL_IDENTIFICATION = {
   collectionDateLabel: 'Collection date',
   productionDateLabel: 'Production date',
   identificationMarkLabel: 'Identification number/mark',
+  dateHint: 'For example, 27/03/2026',
+  chooseDateToggle: 'Choose date',
+  errorSummaryTitle: 'There is a problem',
+  errors: {
+    donorNameOrIdMaxLength: 'Donor name/ID must be 58 characters or less',
+    identificationMarkMaxLength: 'Identification number/mark must be 58 characters or less',
+    collectionDateFormat: 'Enter a collection date in the format DD/MM/YYYY',
+    productionDateFormat: 'Enter a production date in the format DD/MM/YYYY',
+    collectionDateInvalid: 'Collection date must be a real date',
+    productionDateInvalid: 'Production date must be a real date',
+  },
   formHeading: (speciesLabel: string) => `Enter details for ${speciesLabel}`,
+} as const;
+
+export const germinalIdentificationChecks = {
+  tooLong: 'x'.repeat(59),
+  longestAccepted: `Ab 1-/.,é${'z'.repeat(49)}`,
+  wrongShapeDate: '2026-09-01',
+  unrealCollectionDate: '99/99/2026',
+  unrealProductionDate: '31/02/2026',
+  twoOneDigitPartsDate: '1/9/2026',
+  pastDate: '1/1/1990',
+  futureDate: '31/12/2099',
 } as const;
 
 export const germinalIdentificationAnswers = {
@@ -114,8 +136,11 @@ export const GERMINAL_OVERVIEW = {
     { label: 'Packages/boxes', caption: 'Total number of packages in this consignment' },
   ],
   descriptionOfTheGoodsSection: '2. Description of the goods',
+  transportAndArrivalSection: '3. Transport and arrival',
   commodityDetailsTask: 'Commodity details',
   identificationDetailsTask: 'Identification details',
+  consignmentTasks: ['Commodity details', 'Identification details'],
+  transportTasks: ['Arrival details', 'Transit countries', 'Transport details'],
   completeStatus: 'Complete',
   toDoStatus: 'To do',
 } as const;
@@ -123,6 +148,7 @@ export const GERMINAL_OVERVIEW = {
 export const GERMINAL_REVIEW = {
   commodityDetailsCard: 'Commodity details',
   temperatureKey: 'Temperature',
+  certifiedFor: 'Germinal products',
   weightKey: 'Total gross weight',
   quantityKey: 'Quantity (unit/pieces)',
   packagesKey: 'Number of packages',
@@ -138,4 +164,25 @@ export const GERMINAL_CONFIRMATION = {
     'The animals or consignment may need to be inspected.',
   ],
   itahcReminder: 'upload the ITAHC and any other required documents',
+} as const;
+
+export const germinalBovineSemenWalk = {
+  quantity: germinalCommodityAnswers.quantity,
+  packages: '3',
+  weight: '12.5',
+  temperature: 'Frozen',
+  donor: germinalIdentificationAnswers.donor,
+  referenceNumberCaption: 'Your reference number',
+} as const;
+
+export const GERMINAL_SAVE_AND_RETURN_ERRORS = {
+  noCommoditySelected: 'Select a commodity',
+  noPurposeInInternalMarket: 'Select a purpose in the internal market',
+  quantityRequired: 'Enter the quantity',
+  arrivalDateNotReal: 'Enter a real arrival date',
+  meansOfTransportRequired: 'Select a means of transport to the port of entry',
+  transporterRequired: 'Select a transporter from the list',
+  documentTypeRequired: 'Select a document type',
+  dateOfIssueRequired: 'Enter a date of issue',
+  documentFileRequired: 'Upload a document',
 } as const;

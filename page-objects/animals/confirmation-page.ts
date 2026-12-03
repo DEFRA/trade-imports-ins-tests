@@ -11,6 +11,14 @@ export class AnimalsConfirmationPage extends NotificationPage {
     return this.page.getByRole('heading', { level: 1, name: 'Import notification submitted' });
   }
 
+  get referencePanel(): Locator {
+    return this.page.locator('.govuk-panel--confirmation');
+  }
+
+  get referenceNumber(): Locator {
+    return this.referencePanel.locator('strong');
+  }
+
   get sectionHeadings(): Locator {
     return this.page.getByRole('main').getByRole('heading', { level: 2 });
   }
