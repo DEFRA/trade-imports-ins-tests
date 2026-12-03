@@ -186,3 +186,30 @@ export const GERMINAL_SAVE_AND_RETURN_ERRORS = {
   dateOfIssueRequired: 'Enter a date of issue',
   documentFileRequired: 'Upload a document',
 } as const;
+
+export const GERMINAL_AMEND = {
+  heading: 'Amend this notification?',
+  sentence: 'Confirm that you want to amend this notification.',
+  confirmButton: 'Yes, amend',
+  cancelLink: 'No, cancel',
+} as const;
+
+export const GERMINAL_ACTION_SUMMARY = {
+  referenceKey: 'Reference number',
+  commodityKey: 'Commodity',
+  numberKey: 'Number',
+  originKey: 'Origin',
+} as const;
+
+export const GERMINAL_UNKNOWN_REFERENCE = 'GBN-AG-00-000000';
+
+export const GERMINAL_STATUS = {
+  submitted: 'Submitted',
+  draft: 'Draft',
+  amend: 'Amend',
+} as const;
+
+export const germinalTwoLineAnswers = [
+  { line: germinalCattleLine, quantity: germinalCommodityAnswers.quantity },
+  { line: germinalBuffaloLine, quantity: germinalCommodityAnswers.secondQuantity },
+] as const;

@@ -15,6 +15,9 @@ import { GerminalProductsDashboardPage } from '@page-objects/germinal-products/d
 import { GerminalProductsOriginOfImportPage } from '@page-objects/germinal-products/origin-of-import-page';
 import { GerminalProductsConfirmationPage } from '@page-objects/germinal-products/confirmation-page';
 import { GerminalProductsDeclarationPage } from '@page-objects/germinal-products/declaration-page';
+import { GerminalProductsDeleteNotificationPage } from '@page-objects/germinal-products/delete-notification-page';
+import { GerminalProductsNotificationAmendPage } from '@page-objects/germinal-products/notification-amend-page';
+import { GerminalProductsNotificationCancelAmendPage } from '@page-objects/germinal-products/notification-cancel-amend-page';
 import { GerminalProductsNotificationViewPage } from '@page-objects/germinal-products/notification-view-page';
 import { GerminalProductsOverviewPage } from '@page-objects/germinal-products/overview-page';
 import { GerminalProductsPartyPickerPage } from '@page-objects/germinal-products/party-picker-page';
@@ -24,6 +27,9 @@ export function createGerminalProductsPages(page: Page) {
     dashboard: new GerminalProductsDashboardPage(page),
     overview: new GerminalProductsOverviewPage(page),
     notificationView: new GerminalProductsNotificationViewPage(page),
+    notificationAmend: new GerminalProductsNotificationAmendPage(page),
+    notificationCancelAmend: new GerminalProductsNotificationCancelAmendPage(page),
+    deleteNotification: new GerminalProductsDeleteNotificationPage(page),
     declaration: new GerminalProductsDeclarationPage(page),
     confirmation: new GerminalProductsConfirmationPage(page),
     originOfImport: new GerminalProductsOriginOfImportPage(page),

@@ -35,6 +35,8 @@ import type { PartyRole } from '@page-objects/animals/addresses-page';
 import type { InsAddressBookAddPage } from '@page-objects/ins/address-book/add-page';
 import type { InsNotificationTypePage } from '@page-objects/ins/notification-type-page';
 
+type GerminalLineAnswers = ReadonlyArray<{ readonly line: CommodityLine; readonly quantity: string }>;
+
 export class GerminalProductsJourney {
   constructor(
     private readonly germinalProductsPages: GerminalProductsPages,
@@ -164,9 +166,14 @@ export class GerminalProductsJourney {
   }
 
   async answerQuantities(lines: CommodityLine[] = [germinalCattleLine]): Promise<void> {
+    await this.answerQuantitiesPerLine(lines.map((line) => ({ line, quantity: germinalCommodityAnswers.quantity })));
+  }
+
+  /** Fills each line's own quantity, saves and waits for Identification details. */
+  async answerQuantitiesPerLine(answers: GerminalLineAnswers): Promise<void> {
     const details = this.germinalProductsPages.consignmentDetails;
-    for (const line of lines) {
-      await details.fillQuantityFor(line, germinalCommodityAnswers.quantity);
+    for (const { line, quantity } of answers) {
+      await details.fillQuantityFor(line, quantity);
     }
     await details.saveAndContinue.click();
     await this.germinalProductsPages.identification.heading.waitFor(pageLoadWait);
@@ -384,5 +391,88 @@ export class GerminalProductsJourney {
     await this.germinalProductsPages.declaration.confirmation.check();
     await this.germinalProductsPages.declaration.continueButton.click();
     await this.germinalProductsPages.confirmation.heading.waitFor(pageLoadWait);
+  }
+
+  /** Answers every germinal page, Temperature included, submits the notification and opens its view. */
+  async toSubmittedView(): Promise<string> {
+    const referenceNumber = await this.toReviewWithEveryAnswer();
+    await this.submitFromReviewAndOpenView(referenceNumber);
+    return referenceNumber;
+  }
+
+  /** Answers every germinal page for each line with its own quantity, submits the notification and opens its view. */
+  async toSubmittedViewOfLines(answers: GerminalLineAnswers): Promise<string> {
+    const referenceNumber = await this.toConsignmentDetails(answers.map(({ line }) => line));
+    await this.answerQuantitiesPerLine(answers);
+    await this.germinalProductsPages.identification.fillDonorForSpeciesUpTo(answers.length, germinalIdentificationAnswers.donor);
+    await this.passIdentification();
+    await this.answerTransportAndDocuments();
+    await this.addFiveParties();
+    await this.openReviewFromOverview(referenceNumber);
+    await this.submitFromReviewAndOpenView(referenceNumber);
+    return referenceNumber;
+  }
+
+  private async submitFromReviewAndOpenView(referenceNumber: string): Promise<void> {
+    await this.continueFromReviewToDeclaration();
+    await this.confirmDeclaration();
+    await this.germinalProductsPages.notificationView.open(referenceNumber);
+    await this.germinalProductsPages.notificationView.viewHeader.reference.waitFor(pageLoadWait);
+  }
+
+  private toSubmittedViewOf(answers?: GerminalLineAnswers): Promise<string> {
+    return answers ? this.toSubmittedViewOfLines(answers) : this.toSubmittedView();
+  }
+
+  /** Opens a submitted notification's view and follows Amend this notification to its confirmation page. */
+  async toAmendConfirmation(answers?: GerminalLineAnswers): Promise<string> {
+    const referenceNumber = await this.toSubmittedViewOf(answers);
+    await this.germinalProductsPages.notificationView.viewHeader.btnAmend.click();
+    await this.germinalProductsPages.notificationAmend.heading.waitFor(pageLoadWait);
+    return referenceNumber;
+  }
+
+  /** Confirms the amendment on the open confirmation page and waits for the review being amended. */
+  async confirmAmend(): Promise<void> {
+    await this.germinalProductsPages.notificationAmend.confirmAmend.click();
+    await this.germinalProductsPages.notificationView.continueButton.waitFor(pageLoadWait);
+  }
+
+  /** Starts an amendment of a submitted notification and waits for the review being amended. */
+  async toAmendReview(): Promise<string> {
+    const referenceNumber = await this.toAmendConfirmation();
+    await this.confirmAmend();
+    return referenceNumber;
+  }
+
+  /** Starts an amendment and follows the overview's Cancel amend link to the cancel-amendment page. */
+  async toCancelAmendConfirmation(): Promise<string> {
+    const referenceNumber = await this.toAmendReview();
+    await this.germinalProductsPages.overview.open(referenceNumber);
+    await this.germinalProductsPages.overview.stripCancelAmend.click();
+    await this.germinalProductsPages.notificationCancelAmend.heading.waitFor(pageLoadWait);
+    return referenceNumber;
+  }
+
+  /** Opens a submitted notification's view and follows Delete to its confirmation page. */
+  async toDeleteConfirmation(answers?: GerminalLineAnswers): Promise<string> {
+    const referenceNumber = await this.toSubmittedViewOf(answers);
+    await this.germinalProductsPages.notificationView.viewHeader.btnDelete.click();
+    await this.germinalProductsPages.deleteNotification.heading.waitFor(pageLoadWait);
+    return referenceNumber;
+  }
+
+  /** Posts a copy request for a reference no notification holds, from the Copy as new form of a listed notification. */
+  async requestCopyOfUnknownReference(listedReference: string, unknownReference: string): Promise<void> {
+    await this.toNotificationList();
+    await this.germinalProductsPages.dashboard.searchForReference(listedReference);
+    const copyButton = this.germinalProductsPages.dashboard.copyAsNew(listedReference);
+    await copyButton.evaluate((button, unknown) => {
+      const form = button.closest('form');
+      if (form) {
+        form.action = form.action.replace(/notifications\/[^/]+\/copy/, `notifications/${unknown}/copy`);
+      }
+    }, unknownReference);
+    await copyButton.click();
   }
 }
