@@ -42,6 +42,10 @@ export class AnimalsAccompanyingDocumentsPage extends NotificationPage {
     return this.page.locator('input[type="file"]');
   }
 
+  get fileUploadButton(): Locator {
+    return this.page.locator('.govuk-file-upload-button');
+  }
+
   get dateOfIssuePicker(): DatePicker {
     return new DatePicker(this.page, 'accompanyingDocumentDateOfIssue');
   }

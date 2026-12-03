@@ -26,7 +26,7 @@ test.describe('Germinal products upload documents', () => {
     const documents = germinalProductsPages.accompanyingDocuments;
     await expect(documents.heading).toBeVisible();
     await expect(documents.caption).toHaveText('Documents');
-    await expectInVisualOrder([documents.documentReference, documents.documentType, documents.dateOfIssue, documents.fileUpload]);
+    await expectInVisualOrder([documents.documentReference, documents.documentType, documents.dateOfIssue, documents.fileUploadButton]);
     await expect(documents.saveAndAddAnother).toBeVisible();
     await expect(documents.saveAndContinue).toBeVisible();
     await expect(documents.saveAndReturnToOverview).toBeVisible();
