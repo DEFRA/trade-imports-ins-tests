@@ -22,6 +22,18 @@ export class AnimalsOverviewPage extends NotificationPage {
     return this.region('Packages summary');
   }
 
+  get totalCards(): Locator {
+    return this.commodityTotalsRegion.getByRole('region');
+  }
+
+  get totalValues(): Locator {
+    return this.totalCards.locator('.app-commodity-total__value');
+  }
+
+  get totalLabels(): Locator {
+    return this.totalCards.getByRole('heading');
+  }
+
   get sectionRegions(): Locator {
     return this.taskListRegion.getByRole('region');
   }

@@ -77,6 +77,14 @@ export class GerminalProductsIdentificationPage extends NotificationPage {
     await expect(this.identificationMark).toHaveValue(answers.identificationMark);
   }
 
+  async fillDonorForEverySpecies(donor: string): Promise<void> {
+    const donorFields = this.donor;
+    const count = await donorFields.count();
+    for (let position = 0; position < count; position += 1) {
+      await donorFields.nth(position).fill(donor);
+    }
+  }
+
   async fillAnswers(answers: IdentificationAnswers): Promise<void> {
     await this.donor.fill(answers.donor);
     await this.collectionDate.fill(answers.collectionDate);

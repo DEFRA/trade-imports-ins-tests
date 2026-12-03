@@ -1,6 +1,10 @@
 import { pageLoadWait } from '@config/timeouts';
 import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
-import { germinalCattleLine, germinalCommodityAnswers } from '@domain/animals/constants/germinal-products-pages';
+import {
+  germinalCattleLine,
+  germinalCommodityAnswers,
+  germinalIdentificationAnswers,
+} from '@domain/animals/constants/germinal-products-pages';
 import { importReasons } from '@domain/animals/constants/import-reasons';
 import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
 import { type CommodityLine } from '@domain/animals/constants/commodity-lines';
@@ -209,6 +213,62 @@ export class GerminalProductsJourney {
   async toInsAddAddressFromPicker(addressBookAdd: InsAddressBookAddPage, role: PartyRole): Promise<string> {
     const referenceNumber = await this.toPartyPicker(role);
     await openInsAddAddressFromPicker(this.germinalProductsPages, addressBookAdd, role);
+    return referenceNumber;
+  }
+
+  /** Starts from the list and answers every germinal page, leaving the notification complete on the consignment addresses page. */
+  async toCompleteNotification(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
+    const referenceNumber = await this.toIdentification(lines);
+    await this.germinalProductsPages.identification.fillDonorForEverySpecies(germinalIdentificationAnswers.donor);
+    await this.passIdentification();
+    await this.addFiveParties();
+    return referenceNumber;
+  }
+
+  async openReviewFromOverview(referenceNumber: string): Promise<void> {
+    await this.germinalProductsPages.overview.open(referenceNumber);
+    await this.germinalProductsPages.overview.reviewAndSubmitButton.click();
+    await this.germinalProductsPages.notificationView.heading.waitFor(pageLoadWait);
+  }
+
+  /** Answers every germinal page and opens the review from Review and submit on the overview. */
+  async toReview(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
+    const referenceNumber = await this.toCompleteNotification(lines);
+    await this.openReviewFromOverview(referenceNumber);
+    return referenceNumber;
+  }
+
+  /** Answers every Commodity details question and every Identification details field for one species, adds the parties and opens the review. */
+  async toReviewWithEveryAnswer(line: CommodityLine = germinalCattleLine): Promise<string> {
+    const referenceNumber = await this.toConsignmentDetails([line]);
+    const details = this.germinalProductsPages.consignmentDetails;
+    await details.fillQuantityFor(line, germinalCommodityAnswers.quantity);
+    await details.fillPackagesFor(line, germinalCommodityAnswers.packages);
+    await details.fillWeightFor(line, germinalCommodityAnswers.decimalWeight);
+    await details.temperature(germinalCommodityAnswers.temperature).check();
+    await details.saveAndContinue.click();
+    await this.germinalProductsPages.identification.heading.waitFor(pageLoadWait);
+    await this.germinalProductsPages.identification.fillAnswers(germinalIdentificationAnswers);
+    await this.passIdentification();
+    await this.addFiveParties();
+    await this.openReviewFromOverview(referenceNumber);
+    return referenceNumber;
+  }
+
+  /** Opens the review of a complete notification and follows Continue to the declaration. */
+  async toDeclaration(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
+    const referenceNumber = await this.toReview(lines);
+    await this.germinalProductsPages.notificationView.continueButton.click();
+    await this.germinalProductsPages.declaration.heading.waitFor(pageLoadWait);
+    return referenceNumber;
+  }
+
+  /** Confirms the declaration and waits for the confirmation page. */
+  async toConfirmation(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
+    const referenceNumber = await this.toDeclaration(lines);
+    await this.germinalProductsPages.declaration.confirmation.check();
+    await this.germinalProductsPages.declaration.continueButton.click();
+    await this.germinalProductsPages.confirmation.heading.waitFor(pageLoadWait);
     return referenceNumber;
   }
 }

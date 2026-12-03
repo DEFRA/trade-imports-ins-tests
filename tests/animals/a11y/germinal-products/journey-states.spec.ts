@@ -1,9 +1,10 @@
 import { test, WCAG_STANDARD } from '@fixtures/a11y';
 import { importReasons } from '@domain/animals/constants/import-reasons';
+import { germinalCattleLine, germinalCommodityAnswers } from '@domain/animals/constants/germinal-products-pages';
 import { govukConditionalRevealRadioOnOrigin, govukConditionalRevealRadiosOnReason } from '@utils/a11y-exclusions';
 
 test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
-  test('the list, origin on first load, filled and with errors, What are you importing? on first load and with its error, Main import reason on first load, with its error and with each reveal open, Commodity details on first load and with its errors, Identification details on first load, the overview, the consignment addresses page and a party picker have no accessibility violations', async ({
+  test('the list, origin on first load, filled and with errors, What are you importing? on first load and with its error, Main import reason on first load, with its error and with each reveal open, Commodity details on first load and with its errors, Identification details on first load, the overview with quantities and packages entered, the consignment addresses page and a party picker have no accessibility violations', async ({
     germinalProductsJourney,
     germinalProductsPages,
     runA11yScan,
@@ -74,11 +75,12 @@ test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@
     });
 
     await test.step('Identification details on first load', async () => {
+      await germinalProductsPages.consignmentDetails.fillPackagesFor(germinalCattleLine, germinalCommodityAnswers.packages);
       await germinalProductsJourney.answerQuantities();
       await runA11yScan();
     });
 
-    await test.step('Overview', async () => {
+    await test.step('Overview with quantities and packages entered', async () => {
       await germinalProductsPages.overview.open(germinalProductsPages.originOfImport.referenceNumberFromUrl());
       await germinalProductsPages.overview.heading.waitFor();
       await runA11yScan();
@@ -91,6 +93,32 @@ test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@
 
     await test.step('Consignor picker', async () => {
       await germinalProductsJourney.openPartyPicker('Consignor');
+      await runA11yScan();
+    });
+  });
+
+  test('the overview with the totals at zero, the review, the declaration and the confirmation have no accessibility violations', async ({
+    germinalProductsJourney,
+    runA11yScan,
+  }) => {
+    test.slow();
+    await test.step('Overview with the totals at zero', async () => {
+      await germinalProductsJourney.toOverview();
+      await runA11yScan();
+    });
+
+    await test.step('Review', async () => {
+      await germinalProductsJourney.toReview();
+      await runA11yScan();
+    });
+
+    await test.step('Declaration', async () => {
+      await germinalProductsJourney.toDeclaration();
+      await runA11yScan();
+    });
+
+    await test.step('Confirmation', async () => {
+      await germinalProductsJourney.toConfirmation();
       await runA11yScan();
     });
   });

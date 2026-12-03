@@ -80,6 +80,7 @@ export const germinalCommodityAnswers = {
   secondQuantity: '7',
   packages: '2',
   weight: '24.50',
+  decimalWeight: '12.5',
   temperature: 'Chilled',
 } as const;
 
@@ -103,4 +104,38 @@ export const germinalIdentificationAnswers = {
   productionDate: '2/4/2026',
   productionDateIso: '2026-04-02',
   identificationMark: 'MARK-5521',
+} as const;
+
+export const GERMINAL_OVERVIEW = {
+  quantityRegion: 'Quantity summary',
+  browserTitle: 'Overview - Import notification service - GOV.UK',
+  cards: [
+    { label: 'Units/pieces', caption: 'Total quantity in this consignment' },
+    { label: 'Packages/boxes', caption: 'Total number of packages in this consignment' },
+  ],
+  descriptionOfTheGoodsSection: '2. Description of the goods',
+  commodityDetailsTask: 'Commodity details',
+  identificationDetailsTask: 'Identification details',
+  completeStatus: 'Complete',
+  toDoStatus: 'To do',
+} as const;
+
+export const GERMINAL_REVIEW = {
+  commodityDetailsCard: 'Commodity details',
+  temperatureKey: 'Temperature',
+  weightKey: 'Total gross weight',
+  quantityKey: 'Quantity (unit/pieces)',
+  packagesKey: 'Number of packages',
+  identificationHeading: 'Identification details',
+  addressRoles: ['Place of origin', 'Consignor', 'Consignee', 'Importer', 'Place of destination'],
+  noQuantityError: (species: string) => `Enter the quantity for ${species}`,
+  noIdentifierError: (species: string) => `Enter at least 1 animal identifier for ${species}`,
+} as const;
+
+export const GERMINAL_CONFIRMATION = {
+  transportParagraphs: [
+    'Tell the transporter that this consignment must go directly to the place of destination on entry to Great Britain.',
+    'The animals or consignment may need to be inspected.',
+  ],
+  itahcReminder: 'upload the ITAHC and any other required documents',
 } as const;

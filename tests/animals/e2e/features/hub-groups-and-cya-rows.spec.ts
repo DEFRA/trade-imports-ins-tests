@@ -55,10 +55,11 @@ test.describe('Hub groups and check-your-answers rows', { tag: '@duplicated-in-f
   }) => {
     await animalsJourney.startNotification();
 
-    const totals = animalsPages.overview.commodityTotalsRegion.getByRole('region');
+    const totals = animalsPages.overview.totalCards;
     await expect(totals).toHaveCount(2);
     await expect(totals.nth(0)).toHaveAccessibleName('Animals summary');
     await expect(totals.nth(1)).toHaveAccessibleName('Packages summary');
+    await expect(animalsPages.overview.totalLabels).toHaveText(['Animals', 'Packages/boxes']);
   });
 
   test('after completing every section the check-your-answers page renders the answered rows', async ({

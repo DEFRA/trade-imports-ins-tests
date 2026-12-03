@@ -1,4 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
+import { CONFIRMATION_HEADINGS } from '@domain/animals/constants/confirmation-page';
 import { NotificationPage } from '@page-objects/shared/base-page';
 
 export class AnimalsConfirmationPage extends NotificationPage {
@@ -15,11 +16,27 @@ export class AnimalsConfirmationPage extends NotificationPage {
   }
 
   get outstandingItems(): Locator {
-    return this.page.getByRole('heading', { name: 'Before the consignment is imported' }).locator('~ ul').first().getByRole('listitem');
+    return this.page.getByRole('heading', { name: CONFIRMATION_HEADINGS.outstanding }).locator('~ ul').first().getByRole('listitem');
   }
 
   get viewOrChangeSentence(): Locator {
-    return this.page.getByRole('heading', { name: 'How to view or amend this notification' }).locator('~ p').first();
+    return this.page.getByRole('heading', { name: CONFIRMATION_HEADINGS.viewOrAmend }).locator('~ p').first();
+  }
+
+  get dashboardLink(): Locator {
+    return this.page.getByRole('link', { name: 'Return to your dashboard', exact: true });
+  }
+
+  private get transportingParagraphs(): Locator {
+    return this.page.getByRole('heading', { name: CONFIRMATION_HEADINGS.transporting }).locator('~ p');
+  }
+
+  get transportingBullets(): Locator {
+    return this.page.getByRole('heading', { name: CONFIRMATION_HEADINGS.transporting }).locator('~ ul').first().getByRole('listitem');
+  }
+
+  transportingParagraph(text: string): Locator {
+    return this.transportingParagraphs.filter({ hasText: text });
   }
 
   get contactHmrcLink(): Locator {

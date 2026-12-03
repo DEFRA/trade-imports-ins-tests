@@ -6,6 +6,9 @@ import { GerminalProductsImportReasonPage } from '@page-objects/germinal-product
 import { GerminalProductsAddressesPage } from '@page-objects/germinal-products/addresses-page';
 import { GerminalProductsDashboardPage } from '@page-objects/germinal-products/dashboard-page';
 import { GerminalProductsOriginOfImportPage } from '@page-objects/germinal-products/origin-of-import-page';
+import { GerminalProductsConfirmationPage } from '@page-objects/germinal-products/confirmation-page';
+import { GerminalProductsDeclarationPage } from '@page-objects/germinal-products/declaration-page';
+import { GerminalProductsNotificationViewPage } from '@page-objects/germinal-products/notification-view-page';
 import { GerminalProductsOverviewPage } from '@page-objects/germinal-products/overview-page';
 import { GerminalProductsPartyPickerPage } from '@page-objects/germinal-products/party-picker-page';
 
@@ -13,6 +16,9 @@ export function createGerminalProductsPages(page: Page) {
   return {
     dashboard: new GerminalProductsDashboardPage(page),
     overview: new GerminalProductsOverviewPage(page),
+    notificationView: new GerminalProductsNotificationViewPage(page),
+    declaration: new GerminalProductsDeclarationPage(page),
+    confirmation: new GerminalProductsConfirmationPage(page),
     originOfImport: new GerminalProductsOriginOfImportPage(page),
     commoditySelection: new GerminalProductsCommoditySelectionPage(page),
     consignmentDetails: new GerminalProductsConsignmentDetailsPage(page),
