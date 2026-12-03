@@ -1,7 +1,7 @@
 # cross-browser
 
 This folder holds no specs. The INS cross-browser tests are existing e2e specs, selected by the
-`@cross-browser` tag and run in Playwright's browsers, real Chrome, and on BrowserStack.
+`@cross-browser` tag and run in Playwright's browsers and on BrowserStack.
 
 Strategy: see [`docs/cross-browser.md`](../../../docs/cross-browser.md).
 
@@ -11,14 +11,13 @@ Strategy: see [`docs/cross-browser.md`](../../../docs/cross-browser.md).
 
 Run against the docker-compose stack, from the repo root.
 
-| Command                                                                                                  | Runs                                                        |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `npm run test:docker-compose:ins:cross-browser`                                                          | Chrome, Firefox, WebKit, iPhone 17 and Pixel 10, in one run |
-| `npm run _clean_and_test_docker_compose -- --grep '@cross-browser' --project=chrome tests/ins/`          | Chrome only                                                 |
-| `npm run _clean_and_test_docker_compose -- --grep '@cross-browser' --project=firefox tests/ins/`         | Firefox only                                                |
-| `npm run _clean_and_test_docker_compose -- --grep '@cross-browser' --project=webkit tests/ins/`          | WebKit only                                                 |
-| `npm run _clean_and_test_docker_compose -- --grep '@cross-browser' --project=mobile-webkit tests/ins/`   | iPhone 17 only                                              |
-| `npm run _clean_and_test_docker_compose -- --grep '@cross-browser' --project=mobile-chromium tests/ins/` | Pixel 10 only                                               |
+| Command                                                                                                  | Runs                                                |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `npm run test:docker-compose:ins:cross-browser`                                                          | Firefox, WebKit, iPhone 17 and Pixel 10, in one run |
+| `npm run _clean_and_test_docker_compose -- --grep '@cross-browser' --project=firefox tests/ins/`         | Firefox only                                        |
+| `npm run _clean_and_test_docker_compose -- --grep '@cross-browser' --project=webkit tests/ins/`          | WebKit only                                         |
+| `npm run _clean_and_test_docker_compose -- --grep '@cross-browser' --project=mobile-webkit tests/ins/`   | iPhone 17 only                                      |
+| `npm run _clean_and_test_docker_compose -- --grep '@cross-browser' --project=mobile-chromium tests/ins/` | Pixel 10 only                                       |
 
 ### Run on CDP
 
@@ -28,7 +27,7 @@ Run the `ins:cross-browser` profile.
 
 ### Run on the local stack
 
-Run against the docker-compose stack, from the repo root. Every platform runs, but only Windows Edge can open the stack's `localhost`. Run the others against CDP.
+Run against the docker-compose stack, from the repo root. Every platform runs, but only the Windows platforms can open the stack's `localhost`. Run the others against CDP.
 
 `npm run test:docker-compose:ins:browserstack`
 

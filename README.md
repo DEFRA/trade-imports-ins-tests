@@ -60,9 +60,6 @@ End-to-end, accessibility and security tests for the trade imports services — 
    The Chromium-only install skips Firefox and WebKit, which the
    [cross-browser tests](#cross-browser-tests) need.
 
-   > **Warning:** to run them in Chrome locally, install it from Google.
-   > Playwright's install replaces your own.
-
 ## Editor Setup
 
 ### TypeScript version (VS Code and Cursor)
@@ -101,13 +98,13 @@ domain also has its own scripts, named `test:docker-compose:<domain>[:<suite>]`
 to match the [CDP domain profiles](#running-tests-via-cdp-portal). They run
 the same suite as the all-domain script, limited to that domain's `tests/<domain>/` directory.
 
-| Domain          | e2e                                 | a11y                                     | visual                               | security (ZAP passive)                       | security:active (ZAP active, scoped)                |
-| --------------- | ----------------------------------- | ---------------------------------------- | ------------------------------------ | -------------------------------------------- | --------------------------------------------------- |
-| `animals`       | `test:docker-compose:animals`       | `test:docker-compose:animals:a11y`       | `test:docker-compose:animals:visual` | `test:docker-compose:animals:security`       | `test:docker-compose:animals:security:active`       |
-| `animals-admin` | `test:docker-compose:animals-admin` | `test:docker-compose:animals-admin:a11y` | —                                    | `test:docker-compose:animals-admin:security` | `test:docker-compose:animals-admin:security:active` |
-| `animals-dlq`   | `test:docker-compose:animals-dlq`   | —                                        | —                                    | —                                            | `test:docker-compose:animals-dlq:security:active`   |
-| `ins`           | `test:docker-compose:ins`           | —                                        | —                                    | `test:docker-compose:ins:security`           | `test:docker-compose:ins:security:active`           |
-| `plants`        | `test:docker-compose:plants`        | —                                        | `test:docker-compose:plants:visual`  | —                                            | —                                                   |
+| Domain               | e2e                                      | a11y                                          | visual                               | security (ZAP passive)                            | security:active (ZAP active, scoped)                     |
+| -------------------- | ---------------------------------------- | --------------------------------------------- | ------------------------------------ | ------------------------------------------------- | -------------------------------------------------------- |
+| `animals`            | `test:docker-compose:animals`            | `test:docker-compose:animals:a11y`            | `test:docker-compose:animals:visual` | `test:docker-compose:animals:security`            | `test:docker-compose:animals:security:active`            |
+| `ins-administration` | `test:docker-compose:ins-administration` | `test:docker-compose:ins-administration:a11y` | —                                    | `test:docker-compose:ins-administration:security` | `test:docker-compose:ins-administration:security:active` |
+| `animals-dlq`        | `test:docker-compose:animals-dlq`        | —                                             | —                                    | —                                                 | `test:docker-compose:animals-dlq:security:active`        |
+| `ins`                | `test:docker-compose:ins`                | —                                             | —                                    | `test:docker-compose:ins:security`                | `test:docker-compose:ins:security:active`                |
+| `plants`             | `test:docker-compose:plants`             | —                                             | `test:docker-compose:plants:visual`  | —                                                 | —                                                        |
 
 A dash means the domain has no specs of that test type yet.
 
@@ -334,22 +331,22 @@ or more services serve a domain: `animals` covers the animals frontend and
 backend, and `ins` covers the ins frontend, ins backend and address book.
 `animals-dlq` is the exception: some of the admin app's specs reach a service
 (the dynamics gateway) the rest of its specs do not, so it gets its own
-domain, sharing the admin app's front end and base URL with `animals-admin`,
+domain, sharing the admin app's front end and base URL with `ins-administration`,
 so the workspace stack can start without the dynamics gateway when only
-`animals-admin` is requested. A domain's specs live under its own
+`ins-administration` is requested. A domain's specs live under its own
 `tests/<domain>/` directory, and its base URL is resolved from the spec's
 directory. `DOMAINS` in
 [`utils/playwright/domain-base-urls.ts`](utils/playwright/domain-base-urls.ts)
 is the single source of this roster; every other list of domains in the repo
 is derived from it or kept in step with it by hand:
 
-| Domain          | Front end                        | Directory              |
-| --------------- | -------------------------------- | ---------------------- |
-| `animals`       | `trade-imports-animals-frontend` | `tests/animals/`       |
-| `animals-admin` | `trade-imports-animals-admin`    | `tests/animals-admin/` |
-| `animals-dlq`   | `trade-imports-animals-admin`    | `tests/animals-dlq/`   |
-| `ins`           | `trade-imports-ins-frontend`     | `tests/ins/`           |
-| `plants`        | `trade-imports-plants-frontend`  | `tests/plants/`        |
+| Domain               | Front end                          | Directory                   |
+| -------------------- | ---------------------------------- | --------------------------- |
+| `animals`            | `trade-imports-animals-frontend`   | `tests/animals/`            |
+| `ins-administration` | `trade-imports-ins-administration` | `tests/ins-administration/` |
+| `animals-dlq`        | `trade-imports-ins-administration` | `tests/animals-dlq/`        |
+| `ins`                | `trade-imports-ins-frontend`       | `tests/ins/`                |
+| `plants`             | `trade-imports-plants-frontend`    | `tests/plants/`             |
 
 A test suite is a group of specs you run together: a domain's directory, or one
 test type within it such as `tests/animals/e2e/`. Select one or several by path:
@@ -359,10 +356,10 @@ npm run test:docker-compose -- tests/animals/ tests/ins/e2e/
 ```
 
 Always end a directory with `/`. Playwright reads the path as a regex, so
-`tests/animals` would also run `tests/animals-admin/`.
+`tests/animals` would also run `tests/ins-administration/`.
 
 A Playwright project is browser config only. Both configs have `chromium`, which
-runs every domain, plus opt-in `chrome`, `firefox`, `webkit`, `mobile-webkit` and `mobile-chromium` projects for the
+runs every domain, plus opt-in `firefox`, `webkit`, `mobile-webkit` and `mobile-chromium` projects for the
 [cross-browser tests](#cross-browser-tests).
 
 Within a domain directory, specs are grouped by test type, then by feature:
@@ -462,7 +459,7 @@ If it is not set, Playwright's default applies (50% of cores on CI).
 
 ## Cross-browser tests
 
-Tests tagged `@cross-browser` run in real Chrome, Playwright's browsers (Firefox, WebKit, an emulated iPhone 17 and an emulated Pixel 10), and on BrowserStack (Edge on Windows 11, WebKit on macOS, and `@ios` tests on real iPhones). Commands for each domain:
+Tests tagged `@cross-browser` run in Playwright's browsers (Firefox, WebKit, an emulated iPhone 17 and an emulated Pixel 10) and on BrowserStack (Edge and Chrome on Windows 11, WebKit on macOS, and `@ios` tests on real iPhones). Commands for each domain:
 [animals](tests/animals/cross-browser/README.md) and
 [ins](tests/ins/cross-browser/README.md).
 
@@ -540,7 +537,7 @@ If `PROFILE` is not set, the `default` profile is used.
 | `e2e`                | e2e test suite                                                                                 | `npm test`                   |
 | `a11y`               | accessibility test suite                                                                       | `npm run test:a11y`          |
 | `dynamics`           | Dynamics checks (`@dynamics`), see [Dynamics checks](#dynamics-checks)                         | `npm run test:dynamics`      |
-| `cross-browser`      | `@cross-browser` tests in Chrome, Firefox, WebKit, iPhone 17 and Pixel 10                      | `npm run test:cross-browser` |
+| `cross-browser`      | `@cross-browser` tests in Firefox, WebKit, iPhone 17 and Pixel 10                              | `npm run test:cross-browser` |
 | `browserstack`       | `@cross-browser` tests on BrowserStack Windows and macOS, `@ios` tests on its iPhones          | `npm run test:browserstack`  |
 | `security`           | security test suite (ZAP passive scan)                                                         | `npm run test:security`      |
 | `security:active`    | **not supported on CDP** — refused by `entrypoint.sh`; run it against the docker-compose stack | —                            |
@@ -558,7 +555,7 @@ suite with its domain name as `<domain>:<suite>`:
 | `<domain>:security`        | that domain's security suite (ZAP passive scan)                                                     |
 | `<domain>:security:active` | **not supported on CDP**, as `security:active`                                                      |
 
-`<domain>` is one of `animals`, `animals-admin`, `animals-dlq`, `ins` or `plants`, e.g.
+`<domain>` is one of `animals`, `ins-administration`, `animals-dlq`, `ins` or `plants`, e.g.
 `animals:a11y` or `plants:e2e`. A domain with no specs of a test type (for example
 `plants:a11y` today) fails with Playwright's "No tests found".
 

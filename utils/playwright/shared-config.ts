@@ -47,22 +47,12 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
 
-  // chromium is the default project. The rest have default: false, so they run only when --project names them:
-  // chrome is the installed branded Chrome; firefox, webkit, mobile-webkit and mobile-chromium are Playwright builds.
+  // chromium is the default project. The rest have default: false, so they run only when --project names them.
   projects: [
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        viewport,
-      },
-    },
-    {
-      name: 'chrome',
-      default: false,
-      use: {
-        ...devices['Desktop Chrome'],
-        channel: 'chrome',
         viewport,
       },
     },

@@ -1,8 +1,8 @@
 import { Locator } from '@playwright/test';
 import { BasePage } from '@page-objects/shared/base-page';
 
-export class AnimalsAdminOutboxEventsPage extends BasePage {
-  readonly expectedUrl = '/outbox-events';
+export class InsAdministrationOutboxEventsPage extends BasePage {
+  readonly expectedUrl = '/animals/outbox-events';
 
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'Outbox events' });

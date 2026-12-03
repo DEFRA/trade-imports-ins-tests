@@ -37,7 +37,7 @@ export const zapProfile: 'active' | 'passive' = isActiveProfile ? 'active' : 'pa
 // security:active leaves this unset so every declared context is gated.
 const ZAP_SCOPE_CONTEXTS: Record<string, readonly string[]> = {
   animals: ['frontend', 'animals-backend'],
-  'animals-admin': ['admin'],
+  'ins-administration': ['admin'],
   'animals-dlq': ['admin'],
   ins: ['ins', 'address-book'],
   plants: ['plants-backend'],

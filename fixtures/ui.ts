@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { test as base, expect, type APIRequestContext, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
 import {
-  createAnimalsAdminPages,
+  createInsAdministrationPages,
   createAnimalsPages,
   createGerminalProductsPages,
   createInsPages,
   createPlantsPages,
   createSharedPages,
-  type AnimalsAdminPages,
+  type InsAdministrationPages,
   type AnimalsPages,
   type GerminalProductsPages,
   type InsPages,
@@ -19,7 +19,7 @@ import { AnimalsJourney } from '@flows/animals/journey';
 import { AnimalsNotificationActions } from '@flows/animals/notification-actions';
 import { AnimalsSeededJourney } from '@flows/animals/seeded-journey';
 import { GerminalProductsJourney } from '@flows/animals/germinal-products-journey';
-import { AnimalsAdminNavigation } from '@flows/animals-admin/navigation';
+import { InsAdministrationNavigation } from '@flows/ins-administration/navigation';
 import { InsJourney } from '@flows/ins/journey';
 import { PlantsJourney } from '@flows/plants/journey';
 import { PlantsNotificationActions } from '@flows/plants/notification-actions';
@@ -59,7 +59,7 @@ export interface FreshSessionOnDraft<DomainPages> {
 export interface PageFixtures {
   pages: SharedPages;
   animalsPages: AnimalsPages;
-  animalsAdminPages: AnimalsAdminPages;
+  insAdministrationPages: InsAdministrationPages;
   germinalProductsPages: GerminalProductsPages;
   insPages: InsPages;
   plantsPages: PlantsPages;
@@ -68,7 +68,7 @@ export interface PageFixtures {
   animalsSeededJourney: AnimalsSeededJourney;
   animalsNotificationActions: AnimalsNotificationActions;
   germinalProductsJourney: GerminalProductsJourney;
-  animalsAdminNavigation: AnimalsAdminNavigation;
+  insAdministrationNavigation: InsAdministrationNavigation;
   insJourney: InsJourney;
   plantsJourney: PlantsJourney;
   plantsNotificationActions: PlantsNotificationActions;
@@ -123,8 +123,8 @@ export const test = base.extend<PageFixtures, AuthWorkerFixtures>({
   animalsPages: async ({ page }, use) => {
     await use(createAnimalsPages(page));
   },
-  animalsAdminPages: async ({ page }, use) => {
-    await use(createAnimalsAdminPages(page));
+  insAdministrationPages: async ({ page }, use) => {
+    await use(createInsAdministrationPages(page));
   },
   germinalProductsPages: async ({ page }, use) => {
     await use(createGerminalProductsPages(page));
@@ -152,8 +152,8 @@ export const test = base.extend<PageFixtures, AuthWorkerFixtures>({
   germinalProductsJourney: async ({ germinalProductsPages, journeyContext }, use) => {
     await use(new GerminalProductsJourney(germinalProductsPages, journeyContext));
   },
-  animalsAdminNavigation: async ({ animalsAdminPages }, use) => {
-    await use(new AnimalsAdminNavigation(animalsAdminPages));
+  insAdministrationNavigation: async ({ insAdministrationPages }, use) => {
+    await use(new InsAdministrationNavigation(insAdministrationPages));
   },
   insJourney: async ({ insPages }, use) => {
     await use(new InsJourney(insPages));

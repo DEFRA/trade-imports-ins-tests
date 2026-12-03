@@ -1,13 +1,16 @@
 import { test, expect } from '@fixtures';
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
 import { getRelativeAppDateText } from '@utils/date-utils';
-import { handTypedPrivateTransporter } from '@domain/animals/constants/transporters';
-
-const PRIVATE_TRANSPORTER = handTypedPrivateTransporter('Jean Dupont');
+import { uniquelyNamedPrivateTransporter } from '@domain/animals/constants/transporters';
 
 test.describe('Security scan (frontend, conditional pages)', { tag: '@active' }, () => {
-  test('routes the reason-gated and transporter-gated pages through the ZAP proxy', async ({ animalsJourney, animalsPages }) => {
+  test('routes the reason-gated and transporter-gated pages through the ZAP proxy', async ({
+    animalsJourney,
+    animalsPages,
+    addressBookApi,
+  }) => {
     test.slow();
+    const privateTransporter = uniquelyNamedPrivateTransporter();
     await animalsJourney.startNotification();
     await animalsJourney.answerCommodity();
 
@@ -40,8 +43,9 @@ test.describe('Security scan (frontend, conditional pages)', { tag: '@active' },
     await animalsPages.transporterAdd.continueButton.click();
 
     await expect(animalsPages.privateTransporter.heading).toBeVisible();
-    await animalsPages.privateTransporter.fill(PRIVATE_TRANSPORTER);
+    await animalsPages.privateTransporter.fill(privateTransporter);
     await animalsPages.privateTransporter.saveAndContinue.click();
     await expect(animalsPages.transporter.heading).toBeVisible();
+    await addressBookApi.trackTransporterNamed(privateTransporter.name);
   });
 });
