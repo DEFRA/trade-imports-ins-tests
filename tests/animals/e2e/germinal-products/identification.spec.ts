@@ -75,7 +75,7 @@ test.describe('Germinal products Identification details', () => {
     const identification = germinalProductsPages.identification;
     await identification.fillAnswers(answers);
     await identification.saveAndContinue.click();
-    await germinalProductsPages.addresses.heading.waitFor();
+    await germinalProductsPages.arrivalDetails.heading.waitFor();
 
     await identification.open(journeyContext.referenceNumber ?? '');
 
@@ -105,7 +105,7 @@ test.describe('Germinal products Identification details', () => {
     const identification = germinalProductsPages.identification;
     await identification.fillAnswers(answers);
     await identification.saveAndContinue.click();
-    await germinalProductsPages.addresses.heading.waitFor();
+    await germinalProductsPages.arrivalDetails.heading.waitFor();
     const referenceNumber = journeyContext.referenceNumber ?? '';
 
     const document = await storedNotification(referenceNumber);

@@ -32,7 +32,9 @@ import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page
 import { COMMODITY_TASK, ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { chooseTypeOnInsQuestionAndWaitForOrigin } from '@flows/animals/ins-type-question-steps';
+import { type ArrivalDetailsAnswer, fillArrivalDetailsPage } from '@flows/animals/arrival-answers';
 import { answerOriginOfImportPage, fillOriginOfImportPage, saveOriginOfImportPage } from '@flows/animals/origin-answers';
+import { uploadDocumentOnOpenPage } from '@flows/animals/transport-and-document-answers';
 import {
   addPartiesThroughPickers,
   fivePartyAnswers,
@@ -50,14 +52,6 @@ import { countryCodes } from '@domain/animals/constants/country-codes';
 import { commodityLines, type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { importReasons } from '@domain/animals/constants/import-reasons';
 import { yesNoValues } from '@domain/shared/constants/yes-no-values';
-
-export type ArrivalDetailsAnswer = {
-  date?: string;
-  means?: string;
-  port?: string;
-  transportId?: string;
-  documentReference?: string;
-};
 
 type AnimalIdentifiers = Pick<
   CommodityLineAnswer,
@@ -398,18 +392,8 @@ export class AnimalsJourney {
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
   }
 
-  async fillArrivalDetails({
-    date = MANDATORY_ANSWERS.arrivalDate,
-    means = MANDATORY_ANSWERS.meansOfTransport.display,
-    port = MANDATORY_ANSWERS.pointOfEntry.display,
-    transportId = MANDATORY_ANSWERS.transportIdentification,
-    documentReference = MANDATORY_ANSWERS.transportDocumentReference,
-  }: ArrivalDetailsAnswer = {}): Promise<void> {
-    await this.animalsPages.arrivalDetails.fillArrivalDate(date);
-    await this.animalsPages.arrivalDetails.portOfEntry.choose(port);
-    await this.animalsPages.arrivalDetails.chooseMeansOfTransport(means);
-    await this.animalsPages.arrivalDetails.transportIdentification.fill(transportId);
-    await this.animalsPages.arrivalDetails.transportDocumentReference.fill(documentReference);
+  async fillArrivalDetails(answer: ArrivalDetailsAnswer = {}): Promise<void> {
+    await fillArrivalDetailsPage(this.animalsPages.arrivalDetails, answer);
   }
 
   async uploadScannedDocument(): Promise<Locator> {
@@ -475,8 +459,7 @@ export class AnimalsJourney {
   async answerAccompanyingDocument(answers: NotificationAnswers = MANDATORY_ANSWERS): Promise<void> {
     if (!answers.accompanyingDocument) return;
     await this.animalsPages.overview.task('Upload documents').click();
-    await this.animalsPages.accompanyingDocuments.heading.waitFor(pageLoadWait);
-    await this.animalsPages.accompanyingDocuments.uploadDocumentAndWaitForScan(answers.accompanyingDocument);
+    await uploadDocumentOnOpenPage(this.animalsPages.accompanyingDocuments, answers.accompanyingDocument);
     await this.openCurrentOverview();
   }
 
@@ -825,8 +808,7 @@ export class AnimalsJourney {
     await pages.transporter.transporter(transporter).check();
     await pages.transporter.saveAndContinue.click();
 
-    await pages.accompanyingDocuments.heading.waitFor(pageLoadWait);
-    await this.animalsPages.accompanyingDocuments.uploadDocumentAndWaitForScan(document);
+    await uploadDocumentOnOpenPage(pages.accompanyingDocuments, document);
     await pages.accompanyingDocuments.continueButton.click();
 
     await pages.addresses.heading.waitFor(pageLoadWait);

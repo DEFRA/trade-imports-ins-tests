@@ -18,6 +18,14 @@ export class AnimalsAccompanyingDocumentsPage extends NotificationPage {
     return this.page.getByRole('heading', { level: 1, name: 'Upload documents' });
   }
 
+  get caption(): Locator {
+    return this.page.getByRole('main').locator('.govuk-caption-l');
+  }
+
+  async openScanStatus(referenceNumber: string): Promise<void> {
+    await this.navigateToService(`${this.expectedUrl(referenceNumber)}/status`);
+  }
+
   get documentReference(): Locator {
     return this.page.getByLabel('Document reference');
   }

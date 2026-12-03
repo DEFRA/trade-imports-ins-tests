@@ -1,4 +1,11 @@
 import { type Page } from '@playwright/test';
+import { GerminalProductsAccompanyingDocumentsPage } from '@page-objects/germinal-products/accompanying-documents-page';
+import { GerminalProductsArrivalDetailsPage } from '@page-objects/germinal-products/arrival-details-page';
+import { GerminalProductsCommercialTransporterPage } from '@page-objects/germinal-products/commercial-transporter-page';
+import { GerminalProductsPrivateTransporterPage } from '@page-objects/germinal-products/private-transporter-page';
+import { GerminalProductsTransitedCountriesPage } from '@page-objects/germinal-products/transited-countries-page';
+import { GerminalProductsTransporterAddPage } from '@page-objects/germinal-products/transporter-add-page';
+import { GerminalProductsTransporterPage } from '@page-objects/germinal-products/transporter-page';
 import { GerminalProductsConsignmentDetailsPage } from '@page-objects/germinal-products/consignment-details-page';
 import { GerminalProductsCommoditySelectionPage } from '@page-objects/germinal-products/commodity-selection-page';
 import { GerminalProductsIdentificationPage } from '@page-objects/germinal-products/identification-page';
@@ -25,6 +32,13 @@ export function createGerminalProductsPages(page: Page) {
     identification: new GerminalProductsIdentificationPage(page),
     importReason: new GerminalProductsImportReasonPage(page),
     addresses: new GerminalProductsAddressesPage(page),
+    arrivalDetails: new GerminalProductsArrivalDetailsPage(page),
+    transitedCountries: new GerminalProductsTransitedCountriesPage(page),
+    transporter: new GerminalProductsTransporterPage(page),
+    transporterAdd: new GerminalProductsTransporterAddPage(page),
+    commercialTransporter: new GerminalProductsCommercialTransporterPage(page),
+    privateTransporter: new GerminalProductsPrivateTransporterPage(page),
+    accompanyingDocuments: new GerminalProductsAccompanyingDocumentsPage(page),
     consignorSelection: new GerminalProductsPartyPickerPage(page, 'consignors/select', 'Consignor'),
     destinationSelection: new GerminalProductsPartyPickerPage(page, 'destinations/select', 'Place of destination'),
     placeOfOriginSelection: new GerminalProductsPartyPickerPage(page, 'place-of-origin/select', 'Place of origin'),

@@ -8,11 +8,19 @@ import {
 import { importReasons } from '@domain/animals/constants/import-reasons';
 import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
 import { type CommodityLine } from '@domain/animals/constants/commodity-lines';
+import { type MeansOfTransport, meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
-import { MANDATORY_ANSWERS, type OriginOptions, type PartyAnswers } from '@domain/animals/constants/journey-options';
+import {
+  type AccompanyingDocumentAnswer,
+  MANDATORY_ANSWERS,
+  type OriginOptions,
+  type PartyAnswers,
+} from '@domain/animals/constants/journey-options';
 import { GERMINAL_PRODUCTS } from '@domain/ins/constants/notification-types';
 import { chooseTypeOnInsQuestionAndWaitForOrigin } from '@flows/animals/ins-type-question-steps';
+import { fillArrivalDetailsPage } from '@flows/animals/arrival-answers';
 import { answerOriginOfImportPage, fillOriginOfImportPage, saveOriginOfImportPage } from '@flows/animals/origin-answers';
+import { uploadDocumentOnOpenPage } from '@flows/animals/transport-and-document-answers';
 import {
   addPartiesThroughPickers,
   fivePartyAnswers,
@@ -170,10 +178,78 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
-  /** Saves Identification details as it stands and waits for the consignment addresses page. */
+  /** Saves Identification details as it stands and waits for arrival details. */
   async passIdentification(): Promise<void> {
     await this.germinalProductsPages.identification.saveAndContinue.click();
+    await this.germinalProductsPages.arrivalDetails.heading.waitFor(pageLoadWait);
+  }
+
+  /** Starts from the list and answers every earlier page, then waits for arrival details. */
+  async toArrivalDetails(lines: CommodityLine[] = [germinalCattleLine]): Promise<string> {
+    const referenceNumber = await this.toIdentification(lines);
+    await this.germinalProductsPages.identification.fillDonorForEverySpecies(germinalIdentificationAnswers.donor);
+    await this.passIdentification();
+    return referenceNumber;
+  }
+
+  /** Fills arrival details by the means given, saves with Save and continue and returns once the browser leaves the page. */
+  async answerArrivalDetails(means: MeansOfTransport = meansOfTransport.airplane): Promise<void> {
+    await fillArrivalDetailsPage(this.germinalProductsPages.arrivalDetails, { means: means.display });
+    await this.germinalProductsPages.arrivalDetails.saveAndContinue.click();
+    await this.germinalProductsPages.arrivalDetails.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
+  }
+
+  /** Answers every earlier page, then arrival details by the means given, and waits for the page Save and continue opens. */
+  async toTransitCountries(): Promise<string> {
+    const referenceNumber = await this.toArrivalDetails();
+    await this.answerArrivalDetails(meansOfTransport.roadVehicle);
+    await this.germinalProductsPages.transitedCountries.heading.waitFor(pageLoadWait);
+    return referenceNumber;
+  }
+
+  /** Answers every earlier page, then arrival details by air, and waits for the transporter list. */
+  async toTransporters(): Promise<string> {
+    const referenceNumber = await this.toArrivalDetails();
+    await this.answerArrivalDetails(meansOfTransport.airplane);
+    await this.germinalProductsPages.transporter.heading.waitFor(pageLoadWait);
+    return referenceNumber;
+  }
+
+  /** Chooses the transporter every walk uses and waits for Upload documents. */
+  async answerTransporter(): Promise<void> {
+    await this.germinalProductsPages.transporter.transporter(MANDATORY_ANSWERS.transporter.display).check();
+    await this.germinalProductsPages.transporter.saveAndContinue.click();
+    await this.germinalProductsPages.accompanyingDocuments.heading.waitFor(pageLoadWait);
+  }
+
+  /** Saves the transit countries page as it stands and waits for the transporter list. */
+  async passTransitCountries(): Promise<void> {
+    await this.germinalProductsPages.transitedCountries.saveAndContinue.click();
+    await this.germinalProductsPages.transporter.heading.waitFor(pageLoadWait);
+  }
+
+  /** Answers every earlier page, arrival details by air and the transporter, and waits for Upload documents. */
+  async toDocuments(): Promise<string> {
+    const referenceNumber = await this.toTransporters();
+    await this.answerTransporter();
+    return referenceNumber;
+  }
+
+  /** Saves Upload documents as it stands and waits for the consignment addresses page. */
+  async passDocuments(): Promise<void> {
+    await this.germinalProductsPages.accompanyingDocuments.saveAndContinue.click();
     await this.germinalProductsPages.addresses.heading.waitFor(pageLoadWait);
+  }
+
+  /** Answers arrival details by air, the transporter and, when one is given, a document, then waits for the consignment addresses page. */
+  async answerTransportAndDocuments(document?: AccompanyingDocumentAnswer): Promise<void> {
+    await this.answerArrivalDetails(meansOfTransport.airplane);
+    await this.germinalProductsPages.transporter.heading.waitFor(pageLoadWait);
+    await this.answerTransporter();
+    if (document) {
+      await uploadDocumentOnOpenPage(this.germinalProductsPages.accompanyingDocuments, document);
+    }
+    await this.passDocuments();
   }
 
   async openOriginFromOverview(): Promise<void> {
@@ -221,6 +297,7 @@ export class GerminalProductsJourney {
     const referenceNumber = await this.toIdentification(lines);
     await this.germinalProductsPages.identification.fillDonorForEverySpecies(germinalIdentificationAnswers.donor);
     await this.passIdentification();
+    await this.answerTransportAndDocuments();
     await this.addFiveParties();
     return referenceNumber;
   }
@@ -250,6 +327,7 @@ export class GerminalProductsJourney {
     await this.germinalProductsPages.identification.heading.waitFor(pageLoadWait);
     await this.germinalProductsPages.identification.fillAnswers(germinalIdentificationAnswers);
     await this.passIdentification();
+    await this.answerTransportAndDocuments();
     await this.addFiveParties();
     await this.openReviewFromOverview(referenceNumber);
     return referenceNumber;

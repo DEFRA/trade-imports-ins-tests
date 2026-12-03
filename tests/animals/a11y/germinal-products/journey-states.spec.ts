@@ -1,4 +1,5 @@
 import { test, WCAG_STANDARD } from '@fixtures/a11y';
+import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { importReasons } from '@domain/animals/constants/import-reasons';
 import { germinalCattleLine, germinalCommodityAnswers } from '@domain/animals/constants/germinal-products-pages';
 import { govukConditionalRevealRadioOnOrigin, govukConditionalRevealRadiosOnReason } from '@utils/a11y-exclusions';
@@ -119,6 +120,32 @@ test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@
 
     await test.step('Confirmation', async () => {
       await germinalProductsJourney.toConfirmation();
+      await runA11yScan();
+    });
+  });
+
+  test('arrival details, transit countries, the transporter list and Upload documents have no accessibility violations', async ({
+    germinalProductsJourney,
+    runA11yScan,
+  }) => {
+    test.slow();
+    await test.step('Arrival details', async () => {
+      await germinalProductsJourney.toArrivalDetails();
+      await runA11yScan();
+    });
+
+    await test.step('Transit countries', async () => {
+      await germinalProductsJourney.answerArrivalDetails(meansOfTransport.roadVehicle);
+      await runA11yScan();
+    });
+
+    await test.step('Transporter list', async () => {
+      await germinalProductsJourney.toTransporters();
+      await runA11yScan();
+    });
+
+    await test.step('Upload documents', async () => {
+      await germinalProductsJourney.answerTransporter();
       await runA11yScan();
     });
   });

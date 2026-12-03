@@ -1,8 +1,9 @@
 import { test, expect } from '@fixtures';
+import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { SET_BASES } from '@page-objects/shared/sets';
 
 test.describe('Security scan (frontend, germinal products)', { tag: '@active' }, () => {
-  test('routes the germinal list, start, origin, commodity search, import reason, commodity details, identification details and overview through the ZAP proxy', async ({
+  test('routes every germinal products journey page through the ZAP proxy', async ({
     germinalProductsJourney,
     germinalProductsPages,
     journeyContext,
@@ -16,6 +17,10 @@ test.describe('Security scan (frontend, germinal products)', { tag: '@active' },
     await germinalProductsJourney.answerImportReason();
     await germinalProductsJourney.answerQuantities();
     await germinalProductsJourney.passIdentification();
+    await germinalProductsJourney.answerArrivalDetails(meansOfTransport.roadVehicle);
+    await germinalProductsJourney.passTransitCountries();
+    await germinalProductsJourney.answerTransporter();
+    await germinalProductsPages.accompanyingDocuments.openScanStatus(journeyContext.referenceNumber ?? '');
     await germinalProductsPages.overview.open(journeyContext.referenceNumber ?? '');
     await germinalProductsPages.overview.heading.waitFor();
     await germinalProductsJourney.toNotificationList();

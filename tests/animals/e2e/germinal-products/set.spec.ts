@@ -88,13 +88,16 @@ test.describe('The germinal products set', () => {
     await expect(pages.page).toHaveTitle(`Error: ${ORIGIN_PAGE_TITLE}`);
   });
 
-  test('the county parish holding number and permanent address pages are not found under a germinal notification', async ({
+  test('the additional details, county parish holding number and permanent address pages are not found under a germinal notification', async ({
     germinalProductsJourney,
     germinalProductsPages,
     pages,
   }) => {
     await germinalProductsJourney.toOriginFromList();
     const origin = germinalProductsPages.originOfImport;
+
+    await pages.page.goto(origin.currentJourneyUrl('additional-details'));
+    await expectPageNotFound(pages.page);
 
     await pages.page.goto(origin.currentJourneyUrl('cph-number'));
     await expectPageNotFound(pages.page);

@@ -71,6 +71,7 @@ test.describe('Germinal products review', () => {
   }) => {
     const referenceNumber = await germinalProductsJourney.toIdentification([germinalCattleLine]);
     await germinalProductsJourney.passIdentification();
+    await germinalProductsJourney.answerTransportAndDocuments();
     await germinalProductsJourney.addFiveParties();
 
     const view = germinalProductsPages.notificationView;
@@ -91,6 +92,7 @@ test.describe('Germinal products review', () => {
     const referenceNumber = await germinalProductsJourney.toIdentification(lines);
     await germinalProductsPages.identification.donor.first().fill(germinalIdentificationAnswers.donor);
     await germinalProductsJourney.passIdentification();
+    await germinalProductsJourney.answerTransportAndDocuments();
     await germinalProductsJourney.addFiveParties();
 
     const view = germinalProductsPages.notificationView;
