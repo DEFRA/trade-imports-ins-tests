@@ -1,6 +1,6 @@
 # trade-imports-ins-tests: agent notes
 
-Playwright end-to-end, accessibility and security suite for the trade imports services, with one directory per domain: `animals`, `ins-administration` (what every journey shares in the admin app), `ins-administration-animals`, `ins-administration-plants`, `animals-dlq` (the admin app's dynamics-gateway specs), `ins` and `plants`. See [README.md](README.md) for set-up and every run command.
+Playwright end-to-end, accessibility and security suite for the trade imports services, with one directory per domain: `animals`, `ins-administration` (what every journey shares in the admin app), `ins-administration-animals`, `ins-administration-animals-dlq` (the admin app's dynamics-gateway specs), `ins-administration-plants`, `ins` and `plants`. See [README.md](README.md) for set-up and every run command.
 
 ## Layout
 

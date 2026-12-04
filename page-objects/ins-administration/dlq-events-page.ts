@@ -9,8 +9,16 @@ export class InsAdministrationDlqEventsPage extends BasePage {
     await this.signInWhenRequested(attemptSignIn, identity);
   }
 
+  async reload(): Promise<void> {
+    await this.page.reload();
+  }
+
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'DLQ process' });
+  }
+
+  get emptyQueueMessage(): Locator {
+    return this.page.getByText('There are no messages on the dead-letter queue.', { exact: true });
   }
 
   get tableRows(): Locator {

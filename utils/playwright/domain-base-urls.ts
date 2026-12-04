@@ -8,8 +8,8 @@ export const DOMAINS = [
   'animals',
   'ins-administration',
   'ins-administration-animals',
+  'ins-administration-animals-dlq',
   'ins-administration-plants',
-  'animals-dlq',
   'ins',
   'plants',
 ] as const;
@@ -20,8 +20,8 @@ const DOMAIN_ENV_VARS: Record<Domain, string> = {
   animals: 'TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL',
   'ins-administration': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
   'ins-administration-animals': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
+  'ins-administration-animals-dlq': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
   'ins-administration-plants': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
-  'animals-dlq': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
   ins: 'TRADE_IMPORTS_INS_FRONTEND_BASE_URL',
   plants: 'TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL',
 };

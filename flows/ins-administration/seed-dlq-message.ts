@@ -11,13 +11,15 @@ interface OutboxEventFixture {
   [key: string]: unknown;
 }
 
-const dlqEventTemplate = JSON.parse(readFileSync(outboxEventPaths.notificationSubmitted, 'utf-8')) as OutboxEventFixture;
+const dlqEventTemplate = JSON.parse(readFileSync(outboxEventPaths.notificationEdited, 'utf-8')) as OutboxEventFixture;
+
+export const NOTIFICATION_DLQ_LOCK = 'notification-dlq';
 
 /**
- * Seed one message directly onto the DLQ — the same shortcut the gateway's DlqServiceIT uses.
- * eventId (shown by the admin UI as the message Id) and the FIFO group are unique per seed, so a
- * run's assertions can't collide with, or be FIFO-blocked behind, a message left by another test.
- * Returns the eventId.
+ * Puts one message straight onto the notification DLQ. Its eventId and FIFO group are its own, so it
+ * cannot collide with, or wait behind, a message another test left there.
+ *
+ * @returns the eventId, which the admin DLQ page shows as the message Id
  */
 export async function seedDlqMessage(sqs: SqsClient): Promise<string> {
   const eventId = randomUUID();
@@ -32,7 +34,6 @@ export async function seedDlqMessage(sqs: SqsClient): Promise<string> {
   return eventId;
 }
 
-/** Empty the DLQ, so the admin page's first page of messages has room for the ones a test seeds next. */
 export async function emptyDlq(sqs: SqsClient): Promise<void> {
   await sqs.drainQueue(getDlqUrl());
 }

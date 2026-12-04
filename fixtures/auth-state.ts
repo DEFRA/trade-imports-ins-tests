@@ -27,8 +27,8 @@ const COMPOSE_AUTH_COOKIE_NAMES: Record<string, string> = {
   plants: 'plants-sid',
   'ins-administration': 'ins-administration-sid',
   'ins-administration-animals': 'ins-administration-sid',
+  'ins-administration-animals-dlq': 'ins-administration-sid',
   'ins-administration-plants': 'ins-administration-sid',
-  'animals-dlq': 'ins-administration-sid',
 };
 
 const isLocalStackUrl = (baseURL: string): boolean => {
@@ -77,8 +77,8 @@ export const AUTH_TARGETS: Record<string, AuthTarget> = {
   animals: { landingPath: '/', landingHeading: (page) => new AnimalsDashboardPage(page).heading },
   'ins-administration': insAdministrationTarget,
   'ins-administration-animals': insAdministrationTarget,
+  'ins-administration-animals-dlq': insAdministrationTarget,
   'ins-administration-plants': insAdministrationTarget,
-  'animals-dlq': insAdministrationTarget,
   ins: {
     landingPath: '/address-book',
     landingHeading: (page) => new InsAddressBookListPage(page).heading,
