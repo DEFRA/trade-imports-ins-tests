@@ -55,7 +55,6 @@
     "test:docker-compose:animals:security": "export PROFILE=security && npm run _test_docker_compose_security -- tests/animals/ && npm run _zap_run_and_gate",
     "test:docker-compose:animals:security:active": "export PROFILE=security:active ZAP_SCOPE=animals && npm run _test_docker_compose_security_active -- tests/animals/ && npm run _zap_run_and_gate",
     "test:docker-compose:ins-administration": "npm run test:docker-compose -- tests/ins-administration/",
-    "test:docker-compose:ins-administration:a11y": "npm run test:docker-compose:a11y -- tests/ins-administration/",
     "test:docker-compose:ins-administration:security": "export PROFILE=security && npm run _test_docker_compose_security -- tests/ins-administration/ && npm run _zap_run_and_gate",
     "test:docker-compose:ins-administration:security:active": "export PROFILE=security:active ZAP_SCOPE=ins-administration && npm run _test_docker_compose_security_active -- tests/ins-administration/ && npm run _zap_run_and_gate",
     "test:docker-compose:animals-dlq": "npm run test:docker-compose -- tests/animals-dlq/",

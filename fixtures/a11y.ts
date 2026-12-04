@@ -1,4 +1,3 @@
-import type { Page } from '@playwright/test';
 import { test as base, expect } from '@fixtures';
 import { scanPage, formatSummaries, type A11yScanOptions, type ViolationSummary } from '@utils/a11y-utils';
 import { setTestTimeout } from '@utils/playwright/test-timeout';
@@ -43,15 +42,6 @@ export const scanViewports = {
    */
   narrowLandscape: { width: 568, height: 320 },
 } as const;
-
-// Guards against a race condition: setViewportSize() resolves once the
-// browser applies the new metrics, but doesn't wait for any JS that reacts
-// to viewport changes (matchMedia listeners, resize handlers) to run — so a
-// scan could see stale layout. This is generic browser behaviour: the HTML
-// spec guarantees those events fire before the next animation frame, so
-// waiting one rAF reliably lets them settle first.
-export const waitForViewportSettle = (page: Page): Promise<void> =>
-  page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
 
 // Accessibility tests click through several pages and run axe scans on
 // each, so they need more headroom than the default per-test timeout.
