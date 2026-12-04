@@ -1,6 +1,5 @@
 import { test, expect } from '@fixtures';
-import { DOCUMENT_TYPE_SELECT_TEXT, OFFERED_DOCUMENT_TYPE_LABELS } from '@domain/animals/constants/document-types';
-import { ITAHC_DOCUMENT } from '@domain/animals/constants/journey-options';
+import { GERMINAL_DOCUMENTS, germinalItahcDocument } from '@domain/animals/constants/germinal-products-pages';
 import { expectInVisualOrder } from '@page-objects/shared/layout-checks';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
 import { timestampedReference } from '@utils/timestamped-reference';
@@ -37,8 +36,8 @@ test.describe('Germinal products upload documents', () => {
     await germinalProductsJourney.toDocuments();
 
     await expect(germinalProductsPages.accompanyingDocuments.documentTypeOptions).toHaveText([
-      DOCUMENT_TYPE_SELECT_TEXT,
-      ...OFFERED_DOCUMENT_TYPE_LABELS,
+      GERMINAL_DOCUMENTS.typeSelectText,
+      ...GERMINAL_DOCUMENTS.offeredTypeLabels,
     ]);
   });
 
@@ -59,7 +58,7 @@ test.describe('Germinal products upload documents', () => {
     const documents = germinalProductsPages.accompanyingDocuments;
     const reference = 'ITAHC-001';
 
-    await documents.fillDocument(reference, ITAHC_DOCUMENT.issueDate, ITAHC_DOCUMENT.filePath, ITAHC_DOCUMENT.type);
+    await documents.fillDocument(reference, germinalItahcDocument.issueDate, germinalItahcDocument.filePath, germinalItahcDocument.type);
     await documents.saveAndAddAnother.click();
     await expect(documents.documentRow(reference)).toContainText('Scanning for virus');
     await documents.waitForScanComplete(reference);
@@ -99,7 +98,7 @@ test.describe('Germinal products upload documents', () => {
     test.slow();
     const germinalReference = await germinalProductsJourney.toDocuments();
     const reference = timestampedReference('PW');
-    await germinalProductsPages.accompanyingDocuments.uploadDocumentAndWaitForScan({ ...ITAHC_DOCUMENT, reference });
+    await germinalProductsPages.accompanyingDocuments.uploadDocumentAndWaitForScan({ ...germinalItahcDocument, reference });
 
     const liveReference = await animalsJourney.startNotification();
     await animalsPages.accompanyingDocuments.open(liveReference);

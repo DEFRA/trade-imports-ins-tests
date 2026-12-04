@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { ADDITIONAL_DETAILS_CARD } from '@domain/animals/constants/consignment-addresses-page';
+import { GERMINAL_REVIEW } from '@domain/animals/constants/germinal-products-pages';
 import { NOTIFICATION_SUBMITTED } from '@domain/animals/models/db/outbox-event-document';
 import { withOutbox } from '@flows/animals/outbox';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
@@ -16,7 +16,7 @@ test.describe('Germinal products certified for', () => {
 
     const view = germinalProductsPages.notificationView;
 
-    const card = view.summaryCard(ADDITIONAL_DETAILS_CARD);
+    const card = view.summaryCard(GERMINAL_REVIEW.additionalDetailsCard);
     await expect(card.locator('.govuk-summary-list__row')).toHaveCount(1);
     await expect(card.locator('.govuk-summary-list__key')).toHaveText(CERTIFIED_FOR_KEY);
     await expect(card.locator('.govuk-summary-list__value')).toHaveText(GERMINAL_PRODUCTS_LABEL);

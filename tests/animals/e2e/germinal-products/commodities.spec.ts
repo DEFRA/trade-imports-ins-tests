@@ -1,11 +1,11 @@
 import { test, expect } from '@fixtures';
-import { GERMINAL_COMMODITY_CODES, GERMINAL_SEARCH_TERM, germinalCattleLine } from '@domain/animals/constants/germinal-products-pages';
 import {
-  COMMODITY_SEARCH_LABEL,
-  COMMODITY_SELECTION_HEADING,
-  SELECT_COMMODITY_ERROR,
-} from '@domain/animals/constants/commodity-selection-page';
-import { COMMODITY_TASK } from '@domain/animals/constants/overview-tasks';
+  GERMINAL_COMMODITY_CODES,
+  GERMINAL_COMMODITY_SELECTION,
+  GERMINAL_OVERVIEW,
+  GERMINAL_SEARCH_TERM,
+  germinalCattleLine,
+} from '@domain/animals/constants/germinal-products-pages';
 
 test.describe('Germinal products What are you importing?', () => {
   test.beforeEach(async ({ germinalProductsJourney }) => {
@@ -18,9 +18,9 @@ test.describe('Germinal products What are you importing?', () => {
     pages,
   }) => {
     const germinal = germinalProductsPages.commoditySelection;
-    await expect(germinal.heading).toHaveText(COMMODITY_SELECTION_HEADING);
+    await expect(germinal.heading).toHaveText(GERMINAL_COMMODITY_SELECTION.heading);
     await expect(pages.page.getByText('About the consignment', { exact: true })).toBeVisible();
-    await expect(germinal.searchBox).toHaveAccessibleName(COMMODITY_SEARCH_LABEL);
+    await expect(germinal.searchBox).toHaveAccessibleName(GERMINAL_COMMODITY_SELECTION.searchLabel);
     await expect(germinal.searchButton).toBeVisible();
     await expect(germinal.saveAndContinue).toBeVisible();
     await expect(germinal.saveAndReturnToOverview).toBeVisible();
@@ -41,7 +41,9 @@ test.describe('Germinal products What are you importing?', () => {
   }) => {
     await germinalProductsPages.commoditySelection.saveAndContinue.click();
 
-    await expect(germinalProductsPages.commoditySelection.errorSummaryLinks).toHaveText([SELECT_COMMODITY_ERROR]);
+    await expect(germinalProductsPages.commoditySelection.errorSummaryLinks).toHaveText([
+      GERMINAL_COMMODITY_SELECTION.noCommoditySelectedError,
+    ]);
   });
 
   test('lists the germinal commodity groups for cattle through the Search button and no live animals group', async ({
@@ -76,7 +78,7 @@ test.describe('Germinal products What are you importing?', () => {
     await germinalProductsJourney.answerCommodities();
     await germinalProductsPages.overview.open(journeyContext.referenceNumber ?? '');
 
-    await expect(germinalProductsPages.overview.taskStatus(COMMODITY_TASK)).toHaveText('Complete');
+    await expect(germinalProductsPages.overview.taskStatus(GERMINAL_OVERVIEW.commodityTask)).toHaveText('Complete');
   });
 });
 

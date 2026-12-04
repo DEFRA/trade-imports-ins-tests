@@ -1,8 +1,7 @@
 import { type Page } from '@playwright/test';
 import { test, expect } from '@fixtures';
 import { countryCodes } from '@domain/animals/constants/country-codes';
-import { DEFAULT_REGION_CODE } from '@domain/animals/constants/origin-page';
-import { ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
+import { GERMINAL_OVERVIEW, germinalAnswers } from '@domain/animals/constants/germinal-products-pages';
 import { SET_BASES } from '@page-objects/shared/sets';
 import type { AnimalsOriginOfImportPage } from '@page-objects/animals/origin-of-import-page';
 import type { GerminalProductsOriginOfImportPage } from '@page-objects/germinal-products/origin-of-import-page';
@@ -101,7 +100,7 @@ test.describe('Germinal products origin of the import', () => {
     await germinalProductsJourney.answerOrigin({
       countryCode: FRANCE,
       requiresRegionCode: 'Yes',
-      regionCode: DEFAULT_REGION_CODE,
+      regionCode: germinalAnswers.regionCode,
       internalReference: 'GERMINAL-REF-1',
     });
     await germinalProductsPages.originOfImport.heading.waitFor({ state: 'hidden' });
@@ -109,11 +108,11 @@ test.describe('Germinal products origin of the import', () => {
 
     await expect(germinalProductsPages.originOfImport.country.field).toHaveValue(FRANCE.display);
     await expect(germinalProductsPages.originOfImport.radioRequiresOriginCode('Yes')).toBeChecked();
-    await expect(germinalProductsPages.originOfImport.regionCode).toHaveValue(DEFAULT_REGION_CODE);
+    await expect(germinalProductsPages.originOfImport.regionCode).toHaveValue(germinalAnswers.regionCode);
     await expect(germinalProductsPages.originOfImport.internalReference).toHaveValue('GERMINAL-REF-1');
 
     await germinalProductsPages.overview.open(referenceNumber);
-    await expect(germinalProductsPages.overview.taskStatus(ORIGIN_TASK)).toHaveText('Complete');
+    await expect(germinalProductsPages.overview.taskStatus(GERMINAL_OVERVIEW.originTask)).toHaveText('Complete');
   });
 
   test('Back goes to the germinal list when the notification was started from the list', async ({

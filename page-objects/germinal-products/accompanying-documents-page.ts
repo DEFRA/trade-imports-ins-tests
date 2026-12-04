@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { fileUploadTimeouts } from '@config/file-upload-timeouts';
-import type { AccompanyingDocumentAnswer } from '@domain/animals/constants/journey-options';
+import type { GerminalDocumentAnswer } from '@domain/animals/constants/germinal-products-pages';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { DatePicker } from '@page-objects/shared/date-picker';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
@@ -101,7 +101,7 @@ export class GerminalProductsAccompanyingDocumentsPage extends NotificationPage 
     return this.page.getByRole('link', { name: /Refresh/ });
   }
 
-  async uploadDocumentAndWaitForScan(document: AccompanyingDocumentAnswer): Promise<void> {
+  async uploadDocumentAndWaitForScan(document: GerminalDocumentAnswer): Promise<void> {
     await this.fillDocument(document.reference, document.issueDate, document.filePath, document.type);
     await this.saveAndAddAnother.click();
     await this.waitForScanComplete(document.reference);

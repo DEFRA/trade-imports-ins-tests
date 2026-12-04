@@ -6,14 +6,14 @@ import {
   GERMINAL_SAVE_AND_RETURN_ERRORS,
   germinalBuffaloLine,
   germinalCattleLine,
+  germinalAnswers,
   germinalCommodityAnswers,
   germinalIdentificationAnswers,
   germinalIdentificationChecks,
+  germinalItahcDocument,
 } from '@domain/animals/constants/germinal-products-pages';
 import { importReasons } from '@domain/animals/constants/import-reasons';
 import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
-import { ITAHC_DOCUMENT, MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
-import { fillArrivalDetailsPage } from '@flows/animals/arrival-answers';
 import type { GerminalProductsJourney } from '@flows/animals/germinal-products-journey';
 import type { GerminalProductsPages } from '@page-objects';
 import type { NotificationPage } from '@page-objects/shared/base-page';
@@ -160,9 +160,9 @@ const pageCases: PageCase[] = [
         await expect(pages.arrivalDetails.arrivalDate).toHaveValue('');
       },
     },
-    enterValidAnswer: ({ pages }) => fillArrivalDetailsPage(pages.arrivalDetails),
+    enterValidAnswer: ({ journey }) => journey.fillArrivalDetails(),
     expectValidAnswerSaved: async ({ pages }) => {
-      await expect(pages.arrivalDetails.transportIdentification).toHaveValue(MANDATORY_ANSWERS.transportIdentification);
+      await expect(pages.arrivalDetails.transportIdentification).toHaveValue(germinalAnswers.transportIdentification);
     },
   },
   {
@@ -184,16 +184,16 @@ const pageCases: PageCase[] = [
       enterAnswer: async () => {},
       messages: [errors.transporterRequired],
       expectAnswerKept: async ({ pages }) => {
-        await expect(pages.transporter.rowFor(MANDATORY_ANSWERS.transporter.display)).toBeVisible();
-        await expect(pages.transporter.transporter(MANDATORY_ANSWERS.transporter.display)).not.toBeChecked();
+        await expect(pages.transporter.rowFor(germinalAnswers.transporter.display)).toBeVisible();
+        await expect(pages.transporter.transporter(germinalAnswers.transporter.display)).not.toBeChecked();
       },
       expectNothingSaved: async ({ pages }) => {
-        await expect(pages.transporter.transporter(MANDATORY_ANSWERS.transporter.display)).not.toBeChecked();
+        await expect(pages.transporter.transporter(germinalAnswers.transporter.display)).not.toBeChecked();
       },
     },
-    enterValidAnswer: ({ pages }) => pages.transporter.transporter(MANDATORY_ANSWERS.transporter.display).check(),
+    enterValidAnswer: ({ pages }) => pages.transporter.transporter(germinalAnswers.transporter.display).check(),
     expectValidAnswerSaved: async ({ pages }) => {
-      await expect(pages.transporter.transporter(MANDATORY_ANSWERS.transporter.display)).toBeChecked();
+      await expect(pages.transporter.transporter(germinalAnswers.transporter.display)).toBeChecked();
     },
   },
   {
@@ -213,9 +213,9 @@ const pageCases: PageCase[] = [
         await expect(pages.accompanyingDocuments.addedDocumentRows).toHaveCount(0);
       },
     },
-    enterValidAnswer: ({ pages }) => pages.accompanyingDocuments.uploadDocumentAndWaitForScan(ITAHC_DOCUMENT),
+    enterValidAnswer: ({ pages }) => pages.accompanyingDocuments.uploadDocumentAndWaitForScan(germinalItahcDocument),
     expectValidAnswerSaved: async ({ pages }) => {
-      await expect(pages.accompanyingDocuments.documentRow(ITAHC_DOCUMENT.reference)).toBeVisible();
+      await expect(pages.accompanyingDocuments.documentRow(germinalItahcDocument.reference)).toBeVisible();
     },
     slow: true,
   },

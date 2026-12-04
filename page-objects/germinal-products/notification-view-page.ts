@@ -1,10 +1,3 @@
-import {
-  ADDITIONAL_DETAILS_CARD,
-  ARRIVAL_DETAILS_CARD,
-  CONSIGNMENT_ADDRESSES,
-  MAIN_IMPORT_REASON_CARD,
-  ORIGIN_OF_IMPORT_CARD,
-} from '@domain/animals/constants/consignment-addresses-page';
 import { type Locator, type Page } from '@playwright/test';
 import { pageLoadWait } from '@config/timeouts';
 import { commodityCardTitle, speciesBlockHeading, type CommodityLine } from '@domain/animals/constants/commodity-lines';
@@ -52,23 +45,23 @@ export class GerminalProductsNotificationViewPage extends NotificationPage {
   }
 
   get addressesCard(): Locator {
-    return this.summaryCard(CONSIGNMENT_ADDRESSES);
+    return this.summaryCard(GERMINAL_REVIEW.consignmentAddressesCard);
   }
 
   get originOfImportCard(): Locator {
-    return this.summaryCard(ORIGIN_OF_IMPORT_CARD);
+    return this.summaryCard(GERMINAL_REVIEW.originOfImportCard);
   }
 
   get mainImportReasonCard(): Locator {
-    return this.summaryCard(MAIN_IMPORT_REASON_CARD);
+    return this.summaryCard(GERMINAL_REVIEW.mainImportReasonCard);
   }
 
   get additionalDetailsCard(): Locator {
-    return this.summaryCard(ADDITIONAL_DETAILS_CARD);
+    return this.summaryCard(GERMINAL_REVIEW.additionalDetailsCard);
   }
 
   get arrivalDetailsCard(): Locator {
-    return this.summaryCard(ARRIVAL_DETAILS_CARD);
+    return this.summaryCard(GERMINAL_REVIEW.arrivalDetailsCard);
   }
 
   commodityCard(line: CommodityLine): Locator {

@@ -1,6 +1,5 @@
 import { test, expect } from '@fixtures';
-import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
-import { MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
+import { GERMINAL_OVERVIEW, germinalAnswers } from '@domain/animals/constants/germinal-products-pages';
 import { addressRoles, heldAsConsignor, rolesFieldOf } from '@domain/shared/constants/address-types';
 import { GerminalProductsAddressesPage, type PartyRole } from '@page-objects/germinal-products/addresses-page';
 import { newHandshakeAddress, traderAddress } from '@domain/ins/constants/trader-address';
@@ -12,11 +11,11 @@ import { skipUnlessNonStubStackEnvironment } from '@utils/playwright/environment
 const PARTY_ROLES_IN_PAGE_ORDER: readonly PartyRole[] = ['Place of origin', 'Consignor', 'Consignee', 'Importer', 'Place of destination'];
 
 const NAMES_BY_ROLE: Record<PartyRole, string> = {
-  'Place of origin': MANDATORY_ANSWERS.parties.placeOfOrigin,
-  Consignor: MANDATORY_ANSWERS.parties.consignor,
-  Consignee: MANDATORY_ANSWERS.parties.consignee,
-  Importer: MANDATORY_ANSWERS.parties.importer,
-  'Place of destination': MANDATORY_ANSWERS.parties.placeOfDestination,
+  'Place of origin': germinalAnswers.parties.placeOfOrigin,
+  Consignor: germinalAnswers.parties.consignor,
+  Consignee: germinalAnswers.parties.consignee,
+  Importer: germinalAnswers.parties.importer,
+  'Place of destination': germinalAnswers.parties.placeOfDestination,
 };
 
 test.describe('Germinal products consignment addresses', () => {
@@ -92,8 +91,8 @@ test.describe('Germinal products consignment addresses', () => {
       '4. Documents',
       '5. Addresses',
     ]);
-    await expect(overview.taskHint(CONSIGNMENT_ADDRESSES)).toHaveText(CONSIGNMENT_ADDRESSES_HINT);
-    await expect(overview.taskStatus(CONSIGNMENT_ADDRESSES)).toHaveText('Complete');
+    await expect(overview.taskHint(GERMINAL_OVERVIEW.consignmentAddressesTask)).toHaveText(CONSIGNMENT_ADDRESSES_HINT);
+    await expect(overview.taskStatus(GERMINAL_OVERVIEW.consignmentAddressesTask)).toHaveText('Complete');
   });
 
   test('marks the Consignment addresses task To do while a party is missing', async ({
@@ -105,7 +104,7 @@ test.describe('Germinal products consignment addresses', () => {
     await germinalProductsJourney.addParties([['Consignor', NAMES_BY_ROLE.Consignor]]);
     await overview.open(referenceNumber);
 
-    await expect(overview.taskStatus(CONSIGNMENT_ADDRESSES)).toHaveText('To do');
+    await expect(overview.taskStatus(GERMINAL_OVERVIEW.consignmentAddressesTask)).toHaveText('To do');
   });
 
   test('links each picker row to its address in the address book', async ({

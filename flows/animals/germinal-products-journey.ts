@@ -1,6 +1,10 @@
 import { pageLoadWait } from '@config/timeouts';
-import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
 import {
+  GERMINAL_OVERVIEW,
+  type GerminalDocumentAnswer,
+  type GerminalOriginAnswers,
+  type GerminalPartyAnswers,
+  germinalAnswers,
   germinalCattleLine,
   germinalCommodityAnswers,
   germinalIdentificationAnswers,
@@ -10,32 +14,35 @@ import { internalMarketPurposes } from '@domain/animals/constants/internal-marke
 import { type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { type MeansOfTransport, meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { type PointOfEntry } from '@domain/animals/constants/point-of-entries';
-import { DEFAULT_REGION_CODE } from '@domain/animals/constants/origin-page';
-import { ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
-import {
-  type AccompanyingDocumentAnswer,
-  MANDATORY_ANSWERS,
-  type OriginOptions,
-  type PartyAnswers,
-} from '@domain/animals/constants/journey-options';
 import { GERMINAL_PRODUCTS } from '@domain/ins/constants/notification-types';
-import { chooseTypeOnInsQuestion } from '@flows/animals/ins-type-question-steps';
-import { fillArrivalDetailsPage } from '@flows/animals/arrival-answers';
-import { uploadDocumentOnOpenPage } from '@flows/animals/transport-and-document-answers';
-import {
-  addPartiesThroughPickers,
-  fivePartyAnswers,
-  openInsAddAddressFromPicker,
-  openPartyPickerFromAddresses,
-  type PartyAnswer,
-} from '@flows/animals/party-answers';
 import type { JourneyContext } from '@flows/shared/journey-context';
 import type { GerminalProductsPages } from '@page-objects';
 import type { PartyRole } from '@page-objects/germinal-products/addresses-page';
+import type { GerminalProductsPartyPickerPage } from '@page-objects/germinal-products/party-picker-page';
 import type { InsAddressBookAddPage } from '@page-objects/ins/address-book/add-page';
 import type { InsNotificationTypePage } from '@page-objects/ins/notification-type-page';
 
 type GerminalLineAnswers = ReadonlyArray<{ readonly line: CommodityLine; readonly quantity: string }>;
+
+type ArrivalDetailsAnswer = {
+  date?: string;
+  means?: string;
+  port?: string;
+  transportId?: string;
+  documentReference?: string;
+};
+
+type PartyAnswer = [role: PartyRole, name: string];
+
+type PartyPickerKey = 'consignorSelection' | 'destinationSelection' | 'placeOfOriginSelection' | 'consigneeSelection' | 'importerSelection';
+
+const PARTY_PICKER_KEYS: Record<PartyRole, PartyPickerKey> = {
+  Consignor: 'consignorSelection',
+  'Place of destination': 'destinationSelection',
+  'Place of origin': 'placeOfOriginSelection',
+  Consignee: 'consigneeSelection',
+  Importer: 'importerSelection',
+};
 
 export class GerminalProductsJourney {
   constructor(
@@ -62,7 +69,8 @@ export class GerminalProductsJourney {
 
   /** Chooses Germinal products on the INS question, lands on the germinal products origin page it hands over to and returns the new notification's reference. */
   async startGerminalProductsNotificationFromInsTypeQuestion(notificationTypePage: InsNotificationTypePage): Promise<string> {
-    await chooseTypeOnInsQuestion(notificationTypePage, GERMINAL_PRODUCTS);
+    await notificationTypePage.open();
+    await notificationTypePage.chooseNotificationType(GERMINAL_PRODUCTS);
     return this.recordReferenceOfOriginPage();
   }
 
@@ -100,13 +108,13 @@ export class GerminalProductsJourney {
   }
 
   /** Answers the origin page's questions, from the mandatory answers unless `options` say otherwise, and leaves the page unsaved. */
-  async fillOriginOfImport(options: OriginOptions = {}): Promise<void> {
+  async fillOriginOfImport(options: GerminalOriginAnswers = {}): Promise<void> {
     const originOfImport = this.germinalProductsPages.originOfImport;
-    await originOfImport.country.choose((options.countryCode ?? MANDATORY_ANSWERS.countryCode).display);
-    const requiresRegionCode = options.requiresRegionCode ?? MANDATORY_ANSWERS.requiresRegionCode;
+    await originOfImport.country.choose((options.countryCode ?? germinalAnswers.countryCode).display);
+    const requiresRegionCode = options.requiresRegionCode ?? germinalAnswers.requiresRegionCode;
     await originOfImport.radioRequiresOriginCode(requiresRegionCode).check();
     if (requiresRegionCode === 'Yes') {
-      await originOfImport.regionCode.fill(options.regionCode ?? DEFAULT_REGION_CODE);
+      await originOfImport.regionCode.fill(options.regionCode ?? germinalAnswers.regionCode);
     }
     if (options.internalReference) {
       await originOfImport.internalReference.fill(options.internalReference);
@@ -118,19 +126,19 @@ export class GerminalProductsJourney {
   }
 
   /** Answers and saves origin on the open page. */
-  async answerOrigin(options: OriginOptions = {}): Promise<void> {
+  async answerOrigin(options: GerminalOriginAnswers = {}): Promise<void> {
     await this.fillOriginOfImport(options);
     await this.saveOriginOfImport();
   }
 
   /** Answers and saves origin, then waits for the browser to leave the origin page. */
-  async answerOriginAndWaitForNextPage(options: OriginOptions = {}): Promise<void> {
+  async answerOriginAndWaitForNextPage(options: GerminalOriginAnswers = {}): Promise<void> {
     await this.answerOrigin(options);
     await this.germinalProductsPages.originOfImport.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
   }
 
   /** Starts from the list, answers origin and opens the overview. */
-  async toOverview(options: OriginOptions = {}): Promise<string> {
+  async toOverview(options: GerminalOriginAnswers = {}): Promise<string> {
     const referenceNumber = await this.toOriginFromList();
     await this.answerOriginAndWaitForNextPage(options);
     await this.germinalProductsPages.overview.open(referenceNumber);
@@ -234,12 +242,28 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
+  /** Answers the open arrival page's five questions, from the germinal answers unless `answer` says otherwise, and leaves the page unsaved. */
+  async fillArrivalDetails({
+    date = germinalAnswers.arrivalDate,
+    means = germinalAnswers.meansOfTransport.display,
+    port = germinalAnswers.pointOfEntry.display,
+    transportId = germinalAnswers.transportIdentification,
+    documentReference = germinalAnswers.transportDocumentReference,
+  }: ArrivalDetailsAnswer = {}): Promise<void> {
+    const arrivalDetails = this.germinalProductsPages.arrivalDetails;
+    await arrivalDetails.fillArrivalDate(date);
+    await arrivalDetails.portOfEntry.choose(port);
+    await arrivalDetails.chooseMeansOfTransport(means);
+    await arrivalDetails.transportIdentification.fill(transportId);
+    await arrivalDetails.transportDocumentReference.fill(documentReference);
+  }
+
   /** Fills arrival details by the means given, saves with Save and continue and returns once the browser leaves the page. */
   async answerArrivalDetails(
     means: MeansOfTransport = meansOfTransport.airplane,
-    port: PointOfEntry = MANDATORY_ANSWERS.pointOfEntry,
+    port: PointOfEntry = germinalAnswers.pointOfEntry,
   ): Promise<void> {
-    await fillArrivalDetailsPage(this.germinalProductsPages.arrivalDetails, { means: means.display, port: port.display });
+    await this.fillArrivalDetails({ means: means.display, port: port.display });
     await this.germinalProductsPages.arrivalDetails.saveAndContinue.click();
     await this.germinalProductsPages.arrivalDetails.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
   }
@@ -262,7 +286,7 @@ export class GerminalProductsJourney {
 
   /** Chooses the transporter every walk uses and waits for Upload documents. */
   async answerTransporter(): Promise<void> {
-    await this.germinalProductsPages.transporter.transporter(MANDATORY_ANSWERS.transporter.display).check();
+    await this.germinalProductsPages.transporter.transporter(germinalAnswers.transporter.display).check();
     await this.germinalProductsPages.transporter.saveAndContinue.click();
     await this.germinalProductsPages.accompanyingDocuments.heading.waitFor(pageLoadWait);
   }
@@ -287,23 +311,24 @@ export class GerminalProductsJourney {
   }
 
   /** Answers arrival details by air, the transporter and, when one is given, a document, then waits for the consignment addresses page. */
-  async answerTransportAndDocuments(document?: AccompanyingDocumentAnswer): Promise<void> {
+  async answerTransportAndDocuments(document?: GerminalDocumentAnswer): Promise<void> {
     await this.answerArrivalDetails(meansOfTransport.airplane);
     await this.germinalProductsPages.transporter.heading.waitFor(pageLoadWait);
     await this.answerTransporter();
     if (document) {
-      await uploadDocumentOnOpenPage(this.germinalProductsPages.accompanyingDocuments, document);
+      await this.germinalProductsPages.accompanyingDocuments.heading.waitFor(pageLoadWait);
+      await this.germinalProductsPages.accompanyingDocuments.uploadDocumentAndWaitForScan(document);
     }
     await this.passDocuments();
   }
 
   async openOriginFromOverview(): Promise<void> {
-    await this.germinalProductsPages.overview.task(ORIGIN_TASK).click();
+    await this.germinalProductsPages.overview.task(GERMINAL_OVERVIEW.originTask).click();
     await this.germinalProductsPages.originOfImport.heading.waitFor(pageLoadWait);
   }
 
   async openConsignmentAddressesFromOverview(): Promise<void> {
-    await this.germinalProductsPages.overview.task(CONSIGNMENT_ADDRESSES).click();
+    await this.germinalProductsPages.overview.task(GERMINAL_OVERVIEW.consignmentAddressesTask).click();
     await this.germinalProductsPages.addresses.heading.waitFor(pageLoadWait);
   }
 
@@ -313,8 +338,13 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
+  partyPicker(role: PartyRole): GerminalProductsPartyPickerPage {
+    return this.germinalProductsPages[PARTY_PICKER_KEYS[role]];
+  }
+
   async openPartyPicker(role: PartyRole): Promise<void> {
-    await openPartyPickerFromAddresses(this.germinalProductsPages, role);
+    await this.germinalProductsPages.addresses.addParty(role).click();
+    await this.partyPicker(role).heading.waitFor(pageLoadWait);
   }
 
   async toPartyPicker(role: PartyRole): Promise<string> {
@@ -323,17 +353,32 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
-  async addFiveParties(names: PartyAnswers = MANDATORY_ANSWERS.parties): Promise<void> {
-    await this.addParties(fivePartyAnswers(names));
+  async addFiveParties(names: GerminalPartyAnswers = germinalAnswers.parties): Promise<void> {
+    await this.addParties([
+      ['Consignor', names.consignor],
+      ['Place of destination', names.placeOfDestination],
+      ['Place of origin', names.placeOfOrigin],
+      ['Consignee', names.consignee],
+      ['Importer', names.importer],
+    ]);
   }
 
+  /** Chooses each party through its picker, from the open addresses page, saving back to the addresses page each time. */
   async addParties(parties: PartyAnswer[]): Promise<void> {
-    await addPartiesThroughPickers(this.germinalProductsPages, parties);
+    for (const [role, name] of parties) {
+      const picker = this.partyPicker(role);
+      await this.germinalProductsPages.addresses.addParty(role).click();
+      await picker.select(name);
+      await picker.saveAndContinue.click();
+      await this.germinalProductsPages.addresses.heading.waitFor(pageLoadWait);
+    }
   }
 
   async toInsAddAddressFromPicker(addressBookAdd: InsAddressBookAddPage, role: PartyRole): Promise<string> {
     const referenceNumber = await this.toPartyPicker(role);
-    await openInsAddAddressFromPicker(this.germinalProductsPages, addressBookAdd, role);
+    await this.partyPicker(role).addNewAddress.click();
+    await addressBookAdd.completeSignInIfRequested();
+    await addressBookAdd.heading.waitFor(pageLoadWait);
     return referenceNumber;
   }
 

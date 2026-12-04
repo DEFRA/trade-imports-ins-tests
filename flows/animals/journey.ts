@@ -31,18 +31,7 @@ import { internalMarketPurposes } from '@domain/animals/constants/internal-marke
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
 import { COMMODITY_TASK, ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
-import { chooseTypeOnInsQuestionAndWaitForOrigin } from '@flows/animals/ins-type-question-steps';
-import { type ArrivalDetailsAnswer, fillArrivalDetailsPage } from '@flows/animals/arrival-answers';
-import { answerOriginOfImportPage, fillOriginOfImportPage, saveOriginOfImportPage } from '@flows/animals/origin-answers';
-import { uploadDocumentOnOpenPage } from '@flows/animals/transport-and-document-answers';
-import {
-  addPartiesThroughPickers,
-  fivePartyAnswers,
-  openInsAddAddressFromPicker,
-  openPartyPickerFromAddresses,
-  partyPickerOf,
-  type PartyAnswer,
-} from '@flows/animals/party-answers';
+import { DEFAULT_REGION_CODE } from '@domain/animals/constants/origin-page';
 import { pointOfEntries } from '@domain/animals/constants/point-of-entries';
 import { fileUploadPaths } from '@resources/file-upload/paths';
 import { getRelativeAppDateText } from '@utils/date-utils';
@@ -52,6 +41,26 @@ import { countryCodes } from '@domain/animals/constants/country-codes';
 import { commodityLines, type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { importReasons } from '@domain/animals/constants/import-reasons';
 import { yesNoValues } from '@domain/shared/constants/yes-no-values';
+
+export type ArrivalDetailsAnswer = {
+  date?: string;
+  means?: string;
+  port?: string;
+  transportId?: string;
+  documentReference?: string;
+};
+
+type PartyPickerKey = 'consignorSelection' | 'destinationSelection' | 'placeOfOriginSelection' | 'consigneeSelection' | 'importerSelection';
+
+type PartyAnswer = [role: PartyRole, name: string];
+
+const PARTY_PICKER_KEYS: Record<PartyRole, PartyPickerKey> = {
+  Consignor: 'consignorSelection',
+  'Place of destination': 'destinationSelection',
+  'Place of origin': 'placeOfOriginSelection',
+  Consignee: 'consigneeSelection',
+  Importer: 'importerSelection',
+};
 
 type AnimalIdentifiers = Pick<
   CommodityLineAnswer,
@@ -168,7 +177,9 @@ export class AnimalsJourney {
   }
 
   async startNotificationFromInsTypeQuestion(notificationTypePage: InsNotificationTypePage, type: NotificationTypeOption): Promise<string> {
-    await chooseTypeOnInsQuestionAndWaitForOrigin(this.animalsPages.originOfImport, notificationTypePage, type);
+    await notificationTypePage.open();
+    await notificationTypePage.chooseNotificationType(type);
+    await this.animalsPages.originOfImport.heading.waitFor(pageLoadWait);
     return this.recordReferenceNumberFromUrl();
   }
 
@@ -207,15 +218,24 @@ export class AnimalsJourney {
   }
 
   async fillOriginOfImport(options: OriginOptions = {}): Promise<void> {
-    await fillOriginOfImportPage(this.animalsPages.originOfImport, options);
+    await this.animalsPages.originOfImport.country.choose((options.countryCode ?? MANDATORY_ANSWERS.countryCode).display);
+    const requiresRegionCode = options.requiresRegionCode ?? MANDATORY_ANSWERS.requiresRegionCode;
+    await this.animalsPages.originOfImport.radioRequiresOriginCode(requiresRegionCode).check();
+    if (requiresRegionCode === 'Yes') {
+      await this.animalsPages.originOfImport.regionCode.fill(options.regionCode ?? DEFAULT_REGION_CODE);
+    }
+    if (options.internalReference) {
+      await this.animalsPages.originOfImport.internalReference.fill(options.internalReference);
+    }
   }
 
   async saveOriginOfImport(): Promise<void> {
-    await saveOriginOfImportPage(this.animalsPages.originOfImport);
+    await this.animalsPages.originOfImport.saveAndContinue.click();
   }
 
   async answerOriginOfImport(options: OriginOptions = {}): Promise<void> {
-    await answerOriginOfImportPage(this.animalsPages.originOfImport, options);
+    await this.fillOriginOfImport(options);
+    await this.saveOriginOfImport();
   }
 
   async fillAndSaveOriginWithRegionCode(regionCode: string, options: OriginOptions = {}): Promise<void> {
@@ -354,16 +374,27 @@ export class AnimalsJourney {
   }
 
   async addFiveParties(names: PartyAnswers = MANDATORY_ANSWERS.parties): Promise<void> {
-    await this.addParties(fivePartyAnswers(names));
+    await this.addParties([['Consignor', names.consignor]]);
+    await this.addRemainingParties(names);
   }
 
   async addRemainingParties(names: PartyAnswers = MANDATORY_ANSWERS.parties): Promise<void> {
-    const remainingParties = fivePartyAnswers(names).filter(([role]) => role !== 'Consignor');
-    await this.addParties(remainingParties);
+    await this.addParties([
+      ['Place of destination', names.placeOfDestination],
+      ['Place of origin', names.placeOfOrigin],
+      ['Consignee', names.consignee],
+      ['Importer', names.importer],
+    ]);
   }
 
   private async addParties(parties: PartyAnswer[]): Promise<void> {
-    await addPartiesThroughPickers(this.animalsPages, parties);
+    for (const [role, name] of parties) {
+      const picker = this.partyPicker(role);
+      await this.animalsPages.addresses.addParty(role).click();
+      await picker.select(name);
+      await picker.saveAndContinue.click();
+      await this.animalsPages.addresses.heading.waitFor(pageLoadWait);
+    }
   }
 
   async fillAddressesAndOpenCph(): Promise<void> {
@@ -392,8 +423,18 @@ export class AnimalsJourney {
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
   }
 
-  async fillArrivalDetails(answer: ArrivalDetailsAnswer = {}): Promise<void> {
-    await fillArrivalDetailsPage(this.animalsPages.arrivalDetails, answer);
+  async fillArrivalDetails({
+    date = MANDATORY_ANSWERS.arrivalDate,
+    means = MANDATORY_ANSWERS.meansOfTransport.display,
+    port = MANDATORY_ANSWERS.pointOfEntry.display,
+    transportId = MANDATORY_ANSWERS.transportIdentification,
+    documentReference = MANDATORY_ANSWERS.transportDocumentReference,
+  }: ArrivalDetailsAnswer = {}): Promise<void> {
+    await this.animalsPages.arrivalDetails.fillArrivalDate(date);
+    await this.animalsPages.arrivalDetails.portOfEntry.choose(port);
+    await this.animalsPages.arrivalDetails.chooseMeansOfTransport(means);
+    await this.animalsPages.arrivalDetails.transportIdentification.fill(transportId);
+    await this.animalsPages.arrivalDetails.transportDocumentReference.fill(documentReference);
   }
 
   async uploadScannedDocument(): Promise<Locator> {
@@ -459,7 +500,8 @@ export class AnimalsJourney {
   async answerAccompanyingDocument(answers: NotificationAnswers = MANDATORY_ANSWERS): Promise<void> {
     if (!answers.accompanyingDocument) return;
     await this.animalsPages.overview.task('Upload documents').click();
-    await uploadDocumentOnOpenPage(this.animalsPages.accompanyingDocuments, answers.accompanyingDocument);
+    await this.animalsPages.accompanyingDocuments.heading.waitFor(pageLoadWait);
+    await this.animalsPages.accompanyingDocuments.uploadDocumentAndWaitForScan(answers.accompanyingDocument);
     await this.openCurrentOverview();
   }
 
@@ -706,18 +748,21 @@ export class AnimalsJourney {
   }
 
   partyPicker(role: PartyRole): AnimalsPartyPickerPage {
-    return partyPickerOf(this.animalsPages, role);
+    return this.animalsPages[PARTY_PICKER_KEYS[role]];
   }
 
   async toPartyPicker(role: PartyRole): Promise<void> {
     await this.startNotification();
     await this.answerCommodity();
     await this.animalsPages.overview.task(CONSIGNMENT_ADDRESSES).click();
-    await openPartyPickerFromAddresses(this.animalsPages, role);
+    await this.animalsPages.addresses.addParty(role).click();
+    await this.partyPicker(role).heading.waitFor(pageLoadWait);
   }
 
   async openInsAddAddressFromPicker(addressBookAdd: InsAddressBookAddPage, role: PartyRole): Promise<void> {
-    await openInsAddAddressFromPicker(this.animalsPages, addressBookAdd, role);
+    await this.partyPicker(role).addNewAddress.click();
+    await addressBookAdd.completeSignInIfRequested();
+    await addressBookAdd.heading.waitFor(pageLoadWait);
   }
 
   async toInsAddAddressFromPicker(addressBookAdd: InsAddressBookAddPage, role: PartyRole): Promise<void> {
@@ -808,7 +853,8 @@ export class AnimalsJourney {
     await pages.transporter.transporter(transporter).check();
     await pages.transporter.saveAndContinue.click();
 
-    await uploadDocumentOnOpenPage(pages.accompanyingDocuments, document);
+    await pages.accompanyingDocuments.heading.waitFor(pageLoadWait);
+    await pages.accompanyingDocuments.uploadDocumentAndWaitForScan(document);
     await pages.accompanyingDocuments.continueButton.click();
 
     await pages.addresses.heading.waitFor(pageLoadWait);

@@ -1,6 +1,6 @@
 import { test, expect } from '@fixtures';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
-import { TRANSIT_COUNTRY_SELECT_TEXT } from '@domain/animals/constants/transit-countries-page';
+import { GERMINAL_TRANSIT_COUNTRY_SELECT_TEXT } from '@domain/animals/constants/germinal-products-pages';
 import { countryAndSubdivisionNamesWithCountry } from '@resources/reference-data/reference-data';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 
@@ -69,7 +69,7 @@ test.describe('Germinal products transit countries', () => {
     await germinalProductsJourney.toTransitCountries();
 
     await expect(germinalProductsPages.transitedCountries.country.options).toHaveText([
-      TRANSIT_COUNTRY_SELECT_TEXT,
+      GERMINAL_TRANSIT_COUNTRY_SELECT_TEXT,
       ...countryAndSubdivisionNamesWithCountry(),
     ]);
   });

@@ -1,5 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
-import { CONFIRMATION_HEADINGS } from '@domain/animals/constants/confirmation-page';
+import { GERMINAL_CONFIRMATION } from '@domain/animals/constants/germinal-products-pages';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
@@ -29,11 +29,15 @@ export class GerminalProductsConfirmationPage extends NotificationPage {
   }
 
   get outstandingItems(): Locator {
-    return this.page.getByRole('heading', { name: CONFIRMATION_HEADINGS.outstanding }).locator('~ ul').first().getByRole('listitem');
+    return this.page
+      .getByRole('heading', { name: GERMINAL_CONFIRMATION.headings.outstanding })
+      .locator('~ ul')
+      .first()
+      .getByRole('listitem');
   }
 
   get viewOrChangeSentence(): Locator {
-    return this.page.getByRole('heading', { name: CONFIRMATION_HEADINGS.viewOrAmend }).locator('~ p').first();
+    return this.page.getByRole('heading', { name: GERMINAL_CONFIRMATION.headings.viewOrAmend }).locator('~ p').first();
   }
 
   get dashboardLink(): Locator {
@@ -41,11 +45,15 @@ export class GerminalProductsConfirmationPage extends NotificationPage {
   }
 
   private get transportingParagraphs(): Locator {
-    return this.page.getByRole('heading', { name: CONFIRMATION_HEADINGS.transporting }).locator('~ p');
+    return this.page.getByRole('heading', { name: GERMINAL_CONFIRMATION.headings.transporting }).locator('~ p');
   }
 
   get transportingBullets(): Locator {
-    return this.page.getByRole('heading', { name: CONFIRMATION_HEADINGS.transporting }).locator('~ ul').first().getByRole('listitem');
+    return this.page
+      .getByRole('heading', { name: GERMINAL_CONFIRMATION.headings.transporting })
+      .locator('~ ul')
+      .first()
+      .getByRole('listitem');
   }
 
   transportingParagraph(text: string): Locator {

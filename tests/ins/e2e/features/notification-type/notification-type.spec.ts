@@ -1,5 +1,5 @@
 import { MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
-import { ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
+import { GERMINAL_OVERVIEW, germinalAnswers } from '@domain/animals/constants/germinal-products-pages';
 import { WHOLE_REFERENCE_NUMBER_PATTERN as ANIMALS_REFERENCE } from '@domain/animals/constants/reference-number-patterns';
 import { expectLiveAnimalsNotificationUnchanged } from '@flows/animals/live-animals-notification-checks';
 import { WHOLE_REFERENCE_NUMBER_PATTERN as PLANTS_REFERENCE } from '@domain/plants/constants/reference-number-patterns';
@@ -366,7 +366,7 @@ test.describe('Germinal products notification started from the INS question', { 
     await expect(germinalProductsPages.originOfImport.heading).toBeVisible();
     await expect(germinalProductsPages.originOfImport.statusTag).toHaveText('Draft');
     await expect(germinalProductsPages.originOfImport.notificationReference).toContainText(reference);
-    await expect(germinalProductsPages.originOfImport.country.field).toHaveValue(MANDATORY_ANSWERS.countryCode.display);
+    await expect(germinalProductsPages.originOfImport.country.field).toHaveValue(germinalAnswers.countryCode.display);
     expect(animalsNavigations).toEqual([germinalProductsPages.originOfImport.expectedUrl(reference)]);
     await germinalProductsJourney.toNotificationList();
     expect((await germinalProductsPages.dashboard.getResultsRange())?.total).toBe(draftsBefore);
@@ -396,8 +396,8 @@ test.describe('Germinal products notification started from the INS question', { 
     await expect(germinalProductsPages.dashboard.notificationCard(germinalReference)).toBeVisible();
     await expect(germinalProductsPages.dashboard.cardStatusTag(germinalReference)).toHaveText('Draft');
     await germinalProductsPages.overview.open(germinalReference);
-    await expect(germinalProductsPages.overview.taskStatus(ORIGIN_TASK)).toHaveText('Complete');
+    await expect(germinalProductsPages.overview.taskStatus(GERMINAL_OVERVIEW.originTask)).toHaveText('Complete');
     await germinalProductsPages.originOfImport.open(germinalReference);
-    await expect(germinalProductsPages.originOfImport.country.field).toHaveValue(MANDATORY_ANSWERS.countryCode.display);
+    await expect(germinalProductsPages.originOfImport.country.field).toHaveValue(germinalAnswers.countryCode.display);
   });
 });

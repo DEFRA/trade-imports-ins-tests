@@ -1,17 +1,16 @@
 import type { Page } from '@playwright/test';
 import type { GerminalProductsPages } from '@page-objects';
 import { test, expect } from '@fixtures';
-import { ADDITIONAL_DETAILS_CARD } from '@domain/animals/constants/consignment-addresses-page';
 import {
   GERMINAL_ACTION_SUMMARY,
   GERMINAL_REVIEW,
   GERMINAL_STATUS,
   GERMINAL_UNKNOWN_REFERENCE,
+  germinalAnswers,
   germinalCattleLine,
   germinalCommodityAnswers,
   germinalTwoLineAnswers,
 } from '@domain/animals/constants/germinal-products-pages';
-import { MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
 
 const TWO_LINE_QUANTITY_TOTAL = String(germinalTwoLineAnswers.reduce((total, { quantity }) => total + Number(quantity), 0));
@@ -53,7 +52,7 @@ test.describe('Germinal products notification actions', () => {
     await expect(amend.summaryRow(GERMINAL_ACTION_SUMMARY.referenceKey)).toContainText(referenceNumber);
     await expect(amend.summaryRow(GERMINAL_ACTION_SUMMARY.commodityKey)).toContainText(germinalCattleLine.commodityCode);
     await expect(amend.summaryRow(GERMINAL_ACTION_SUMMARY.numberKey)).toContainText(TWO_LINE_QUANTITY_TOTAL);
-    await expect(amend.summaryRow(GERMINAL_ACTION_SUMMARY.originKey)).toContainText(MANDATORY_ANSWERS.countryCode.display);
+    await expect(amend.summaryRow(GERMINAL_ACTION_SUMMARY.originKey)).toContainText(germinalAnswers.countryCode.display);
     await expect(amend.journeyStrip).toHaveCount(0);
 
     await amend.cancelLink.click();
@@ -99,7 +98,7 @@ test.describe('Germinal products notification actions', () => {
 
     await germinalProductsJourney.openReviewFromOverview(copyReference);
     await expect(
-      germinalProductsPages.notificationView.summaryCard(ADDITIONAL_DETAILS_CARD).locator('.govuk-summary-list__value'),
+      germinalProductsPages.notificationView.summaryCard(GERMINAL_REVIEW.additionalDetailsCard).locator('.govuk-summary-list__value'),
     ).toHaveText(GERMINAL_REVIEW.certifiedFor);
 
     await germinalProductsPages.consignmentDetails.open(copyReference);
@@ -118,7 +117,7 @@ test.describe('Germinal products notification actions', () => {
 
     await expect(confirmation.summaryRow(GERMINAL_ACTION_SUMMARY.commodityKey)).toContainText(germinalCattleLine.commodityCode);
     await expect(confirmation.summaryRow(GERMINAL_ACTION_SUMMARY.numberKey)).toContainText(TWO_LINE_QUANTITY_TOTAL);
-    await expect(confirmation.summaryRow(GERMINAL_ACTION_SUMMARY.originKey)).toContainText(MANDATORY_ANSWERS.countryCode.display);
+    await expect(confirmation.summaryRow(GERMINAL_ACTION_SUMMARY.originKey)).toContainText(germinalAnswers.countryCode.display);
 
     await confirmation.confirmDelete.click();
 

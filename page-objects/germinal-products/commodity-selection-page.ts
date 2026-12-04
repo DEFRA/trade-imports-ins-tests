@@ -3,8 +3,11 @@ import { NotificationPage } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 import { speciesLabel, type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { resultsGroupCommodityNames } from '@domain/animals/constants/commodity-names';
-import { COMMODITY_SEARCH_LABEL, COMMODITY_SELECTION_HEADING } from '@domain/animals/constants/commodity-selection-page';
-import { GERMINAL_COMMODITY_INSET, GERMINAL_SEARCH_HINT } from '@domain/animals/constants/germinal-products-pages';
+import {
+  GERMINAL_COMMODITY_INSET,
+  GERMINAL_COMMODITY_SELECTION,
+  GERMINAL_SEARCH_HINT,
+} from '@domain/animals/constants/germinal-products-pages';
 
 export class GerminalProductsCommoditySelectionPage extends NotificationPage {
   constructor(page: Page) {
@@ -16,7 +19,7 @@ export class GerminalProductsCommoditySelectionPage extends NotificationPage {
   }
 
   get heading(): Locator {
-    return this.page.getByRole('heading', { level: 1, name: COMMODITY_SELECTION_HEADING });
+    return this.page.getByRole('heading', { level: 1, name: GERMINAL_COMMODITY_SELECTION.heading });
   }
 
   get itahcInset(): Locator {
@@ -31,7 +34,7 @@ export class GerminalProductsCommoditySelectionPage extends NotificationPage {
   }
 
   get searchBox(): Locator {
-    return this.page.getByLabel(COMMODITY_SEARCH_LABEL);
+    return this.page.getByLabel(GERMINAL_COMMODITY_SELECTION.searchLabel);
   }
 
   get searchHint(): Locator {

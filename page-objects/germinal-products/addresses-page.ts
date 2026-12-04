@@ -1,4 +1,4 @@
-import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
+import { GERMINAL_ADDRESSES_HEADING } from '@domain/animals/constants/germinal-products-pages';
 import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
@@ -61,7 +61,7 @@ export class GerminalProductsAddressesPage extends NotificationPage {
   }
 
   get heading(): Locator {
-    return this.page.getByRole('heading', { level: 1, name: CONSIGNMENT_ADDRESSES });
+    return this.page.getByRole('heading', { level: 1, name: GERMINAL_ADDRESSES_HEADING });
   }
 
   get intro(): Locator {

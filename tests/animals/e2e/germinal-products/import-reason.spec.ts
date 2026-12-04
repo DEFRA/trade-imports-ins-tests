@@ -2,9 +2,9 @@ import { test, expect } from '@fixtures';
 import { countryCodes } from '@domain/animals/constants/country-codes';
 import { importReasons } from '@domain/animals/constants/import-reasons';
 import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
-import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
 import {
   GERMINAL_DESTINATION_COUNTRY_ERROR,
+  GERMINAL_OVERVIEW,
   GERMINAL_PORT_OF_EXIT_ERROR,
   GERMINAL_PURPOSE_ERROR,
   germinalPurposes,
@@ -118,7 +118,7 @@ test.describe('Germinal products Main import reason', () => {
 
     await expect(germinalProductsPages.consignmentDetails.heading).toBeVisible();
     await germinalProductsPages.overview.open(journeyContext.referenceNumber ?? '');
-    await expect(germinalProductsPages.overview.taskStatus(IMPORT_REASON_TASK)).toHaveText('Complete');
+    await expect(germinalProductsPages.overview.taskStatus(GERMINAL_OVERVIEW.importReasonTask)).toHaveText('Complete');
     await germinalProductsPages.importReason.open(journeyContext.referenceNumber ?? '');
     await expect(germinalProductsPages.importReason.reason(importReasons.internalMarket.display)).toBeChecked();
     await expect(germinalProductsPages.importReason.purpose(internalMarketPurposes.breeding.display)).toBeChecked();

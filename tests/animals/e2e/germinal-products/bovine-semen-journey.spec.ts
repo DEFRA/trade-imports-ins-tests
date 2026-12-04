@@ -4,12 +4,12 @@ import {
   GERMINAL_IDENTIFICATION,
   GERMINAL_OVERVIEW,
   GERMINAL_REVIEW,
+  germinalAnswers,
   germinalBovineSemenWalk,
   germinalCattleLine,
 } from '@domain/animals/constants/germinal-products-pages';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { pointOfEntries } from '@domain/animals/constants/point-of-entries';
-import { MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
 
 const walk = germinalBovineSemenWalk;
 
@@ -83,7 +83,7 @@ test.describe('Germinal products bovine semen journey', () => {
     await expect(view.summaryValue(arrival, 'Countries that the consignment will travel through')).toHaveText(
       countryCodes.eu.belgium.display,
     );
-    await expect(view.addressesCard).toContainText(MANDATORY_ANSWERS.parties.consignee);
+    await expect(view.addressesCard).toContainText(germinalAnswers.parties.consignee);
 
     await germinalProductsJourney.continueFromReviewToDeclaration();
     await germinalProductsJourney.confirmDeclaration();

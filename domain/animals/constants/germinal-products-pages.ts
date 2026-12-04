@@ -1,4 +1,99 @@
 import type { CommodityLine } from '@domain/animals/constants/commodity-lines';
+import { type CountryCode, countryCodes } from '@domain/animals/constants/country-codes';
+import { documentTypes } from '@domain/animals/constants/document-types';
+import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
+import { pointOfEntries } from '@domain/animals/constants/point-of-entries';
+import { transporters } from '@domain/animals/constants/transporters';
+import {
+  CONSIGNEE_NAME,
+  CONSIGNOR_NAME,
+  DESTINATION_NAME,
+  IMPORTER_NAME,
+  PLACE_OF_ORIGIN_NAME,
+} from '@domain/shared/constants/journey-party-names';
+import { type YesNoValue, yesNoValues } from '@domain/shared/constants/yes-no-values';
+import { fileUploadPaths } from '@resources/file-upload/paths';
+import { getRelativeAppDateText } from '@utils/date-utils';
+
+export type GerminalPartyAnswers = {
+  consignor: string;
+  placeOfDestination: string;
+  placeOfOrigin: string;
+  consignee: string;
+  importer: string;
+};
+
+export type GerminalOriginAnswers = {
+  countryCode?: CountryCode;
+  requiresRegionCode?: YesNoValue;
+  regionCode?: string;
+  internalReference?: string;
+};
+
+export type GerminalDocumentAnswer = {
+  reference: string;
+  /** As typed into the date field, d/m/yyyy. */
+  issueDate: string;
+  filePath: string;
+  /** The document-type code the select submits, e.g. ITAHC. */
+  type: string;
+};
+
+/** What a user says about a germinal products notification on the pages outside the description of the goods. */
+export const germinalAnswers = {
+  countryCode: countryCodes.eu.france,
+  requiresRegionCode: yesNoValues.no,
+  regionCode: '75',
+  parties: {
+    consignor: CONSIGNOR_NAME,
+    placeOfDestination: DESTINATION_NAME,
+    placeOfOrigin: PLACE_OF_ORIGIN_NAME,
+    consignee: CONSIGNEE_NAME,
+    importer: IMPORTER_NAME,
+  } satisfies GerminalPartyAnswers,
+  arrivalDate: getRelativeAppDateText({ monthOffset: 1 }),
+  pointOfEntry: pointOfEntries.aberdeenHarbour,
+  meansOfTransport: meansOfTransport.roadVehicle,
+  transportIdentification: 'FR-892-LK',
+  transportDocumentReference: 'CMR-2026-884721',
+  transporter: transporters.garciaLivestockTransport,
+} as const;
+
+export const germinalItahcDocument: GerminalDocumentAnswer = {
+  reference: 'GBHC1234567890',
+  issueDate: '03/01/2026',
+  filePath: fileUploadPaths.safeFile1kbPdf,
+  type: documentTypes.itahc,
+};
+
+export const GERMINAL_COMMODITY_SELECTION = {
+  heading: 'What are you importing?',
+  searchLabel: 'Search for a commodity',
+  noCommoditySelectedError: 'Select a commodity',
+} as const;
+
+export const GERMINAL_TRANSIT_COUNTRY_SELECT_TEXT = 'Select a country';
+
+export const GERMINAL_DOCUMENTS = {
+  typeSelectText: 'Select one',
+  offeredTypeLabels: [
+    'ITAHC (Intra Trade Animal Health Certificate)',
+    'Other veterinary certificate / veterinary declaration',
+    'Self-declaration',
+    'Journey log',
+    'Import permit / authorisation',
+    'CITES permit/certificate',
+    'Air waybill',
+    'Sea waybill',
+    'Rail waybill',
+    'Bill of lading',
+    'Commercial invoice',
+    'Packing list / species list',
+    'Other supporting documents',
+  ],
+} as const;
+
+export const GERMINAL_ADDRESSES_HEADING = 'Consignment addresses';
 
 export const GERMINAL_COMMODITY_INSET =
   'You must submit a separate notification for every single health certificate. You must also submit a notification for goods that do not need an health certificate.';
@@ -137,6 +232,10 @@ export const GERMINAL_OVERVIEW = {
   ],
   descriptionOfTheGoodsSection: '2. Description of the goods',
   transportAndArrivalSection: '3. Transport and arrival',
+  originTask: 'Where is this consignment coming from?',
+  commodityTask: 'What are you importing?',
+  importReasonTask: 'Main import reason',
+  consignmentAddressesTask: 'Consignment addresses',
   commodityDetailsTask: 'Commodity details',
   identificationDetailsTask: 'Identification details',
   consignmentTasks: ['Commodity details', 'Identification details'],
@@ -146,6 +245,11 @@ export const GERMINAL_OVERVIEW = {
 } as const;
 
 export const GERMINAL_REVIEW = {
+  originOfImportCard: 'Origin of import',
+  mainImportReasonCard: 'Main import reason',
+  additionalDetailsCard: 'Additional details',
+  arrivalDetailsCard: 'Arrival details',
+  consignmentAddressesCard: 'Consignment addresses',
   commodityDetailsCard: 'Commodity details',
   temperatureKey: 'Temperature',
   certifiedFor: 'Germinal products',
@@ -159,6 +263,12 @@ export const GERMINAL_REVIEW = {
 } as const;
 
 export const GERMINAL_CONFIRMATION = {
+  headings: {
+    outstanding: 'Before the consignment is imported',
+    transporting: 'Transporting the consignment',
+    viewOrAmend: 'How to view or amend this notification',
+    help: 'Getting help',
+  },
   transportParagraphs: [
     'Tell the transporter that this consignment must go directly to the place of destination on entry to Great Britain.',
     'The animals or consignment may need to be inspected.',

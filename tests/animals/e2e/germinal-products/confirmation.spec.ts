@@ -1,5 +1,4 @@
 import { test, expect } from '@fixtures';
-import { CONFIRMATION_HEADINGS } from '@domain/animals/constants/confirmation-page';
 import { GERMINAL_CONFIRMATION } from '@domain/animals/constants/germinal-products-pages';
 
 test.describe('Germinal products confirmation', () => {
@@ -9,10 +8,10 @@ test.describe('Germinal products confirmation', () => {
 
   test('lists the outstanding, transporting, view or amend and help sections in that order', async ({ germinalProductsPages }) => {
     await expect(germinalProductsPages.confirmation.sectionHeadings).toHaveText([
-      CONFIRMATION_HEADINGS.outstanding,
-      CONFIRMATION_HEADINGS.transporting,
-      CONFIRMATION_HEADINGS.viewOrAmend,
-      CONFIRMATION_HEADINGS.help,
+      GERMINAL_CONFIRMATION.headings.outstanding,
+      GERMINAL_CONFIRMATION.headings.transporting,
+      GERMINAL_CONFIRMATION.headings.viewOrAmend,
+      GERMINAL_CONFIRMATION.headings.help,
     ]);
   });
 
