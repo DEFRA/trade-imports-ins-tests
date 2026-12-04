@@ -4,24 +4,16 @@ import { relative, sep } from 'node:path';
  * Each domain owns every spec under tests/<domain>/. Several domains may
  * share an app, and so a base URL.
  */
-export const DOMAINS = [
-  'animals',
-  'ins-administration',
-  'ins-administration-animals',
-  'ins-administration-animals-dlq',
-  'ins-administration-plants',
-  'ins',
-  'plants',
-] as const;
+export const DOMAINS = ['animals', 'admin', 'admin-animals', 'admin-animals-dlq', 'admin-plants', 'ins', 'plants'] as const;
 
 export type Domain = (typeof DOMAINS)[number];
 
 const DOMAIN_ENV_VARS: Record<Domain, string> = {
   animals: 'TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL',
-  'ins-administration': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
-  'ins-administration-animals': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
-  'ins-administration-animals-dlq': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
-  'ins-administration-plants': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
+  admin: 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
+  'admin-animals': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
+  'admin-animals-dlq': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
+  'admin-plants': 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL',
   ins: 'TRADE_IMPORTS_INS_FRONTEND_BASE_URL',
   plants: 'TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL',
 };

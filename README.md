@@ -98,15 +98,15 @@ domain also has its own scripts, named `test:docker-compose:<domain>[:<suite>]`
 to match the [CDP domain profiles](#running-tests-via-cdp-portal). They run
 the same suite as the all-domain script, limited to that domain's `tests/<domain>/` directory.
 
-| Domain                           | e2e                                                  | a11y                               | visual                               | security (ZAP passive)                                    | security:active (ZAP active, scoped)                                 |
-| -------------------------------- | ---------------------------------------------------- | ---------------------------------- | ------------------------------------ | --------------------------------------------------------- | -------------------------------------------------------------------- |
-| `animals`                        | `test:docker-compose:animals`                        | `test:docker-compose:animals:a11y` | `test:docker-compose:animals:visual` | `test:docker-compose:animals:security`                    | `test:docker-compose:animals:security:active`                        |
-| `ins-administration`             | `test:docker-compose:ins-administration`             | —                                  | —                                    | `test:docker-compose:ins-administration:security`         | `test:docker-compose:ins-administration:security:active`             |
-| `ins-administration-animals`     | `test:docker-compose:ins-administration-animals`     | —                                  | —                                    | `test:docker-compose:ins-administration-animals:security` | `test:docker-compose:ins-administration-animals:security:active`     |
-| `ins-administration-animals-dlq` | `test:docker-compose:ins-administration-animals-dlq` | —                                  | —                                    | —                                                         | `test:docker-compose:ins-administration-animals-dlq:security:active` |
-| `ins-administration-plants`      | `test:docker-compose:ins-administration-plants`      | —                                  | —                                    | —                                                         | —                                                                    |
-| `ins`                            | `test:docker-compose:ins`                            | —                                  | —                                    | `test:docker-compose:ins:security`                        | `test:docker-compose:ins:security:active`                            |
-| `plants`                         | `test:docker-compose:plants`                         | —                                  | `test:docker-compose:plants:visual`  | —                                                         | —                                                                    |
+| Domain              | e2e                                     | a11y                               | visual                               | security (ZAP passive)                       | security:active (ZAP active, scoped)                    |
+| ------------------- | --------------------------------------- | ---------------------------------- | ------------------------------------ | -------------------------------------------- | ------------------------------------------------------- |
+| `animals`           | `test:docker-compose:animals`           | `test:docker-compose:animals:a11y` | `test:docker-compose:animals:visual` | `test:docker-compose:animals:security`       | `test:docker-compose:animals:security:active`           |
+| `admin`             | `test:docker-compose:admin`             | —                                  | —                                    | `test:docker-compose:admin:security`         | `test:docker-compose:admin:security:active`             |
+| `admin-animals`     | `test:docker-compose:admin-animals`     | —                                  | —                                    | `test:docker-compose:admin-animals:security` | `test:docker-compose:admin-animals:security:active`     |
+| `admin-animals-dlq` | `test:docker-compose:admin-animals-dlq` | —                                  | —                                    | —                                            | `test:docker-compose:admin-animals-dlq:security:active` |
+| `admin-plants`      | `test:docker-compose:admin-plants`      | —                                  | —                                    | —                                            | —                                                       |
+| `ins`               | `test:docker-compose:ins`               | —                                  | —                                    | `test:docker-compose:ins:security`           | `test:docker-compose:ins:security:active`               |
+| `plants`            | `test:docker-compose:plants`            | —                                  | `test:docker-compose:plants:visual`  | —                                            | —                                                       |
 
 A dash means the domain has no specs of that test type yet.
 
@@ -276,7 +276,7 @@ Stored commodity names for the codes the specs drive live in
 commodity label uses the first GBN-AG trade line description (for example
 `Live bovine animals`).
 
-### DLQ specs in ins-administration-animals-dlq
+### DLQ specs in admin-animals-dlq
 
 The DLQ specs drive the admin portal's dead-letter queue page, which calls the
 dynamics gateway. They have a domain of their own so their stack is the admin
@@ -344,11 +344,10 @@ Tests are split into domains, each a functional area of the product. One
 or more services serve a domain: `animals` covers the animals frontend and
 backend, and `ins` covers the ins frontend, ins backend and address book.
 The admin app has several domains, which share its front end and base URL:
-`ins-administration` for what every journey shares,
-`ins-administration-animals` and `ins-administration-plants` for each
-journey's pages, and `ins-administration-animals-dlq`, whose specs reach a
-service (the dynamics gateway) the other admin specs do not. Their flows and page objects stay under
-`flows/ins-administration/` and `page-objects/ins-administration/`.
+`admin` for what every journey shares, `admin-animals` and `admin-plants`
+for each journey's pages, and `admin-animals-dlq`, whose specs reach a
+service (the dynamics gateway) the other admin specs do not. Their flows and
+page objects live under `flows/admin/` and `page-objects/admin/`.
 A domain's specs live under its own
 `tests/<domain>/` directory, and its base URL is resolved from the spec's
 directory. `DOMAINS` in
@@ -356,15 +355,15 @@ directory. `DOMAINS` in
 is the single source of this roster; every other list of domains in the repo
 is derived from it or kept in step with it by hand:
 
-| Domain                           | Front end                          | Directory                               |
-| -------------------------------- | ---------------------------------- | --------------------------------------- |
-| `animals`                        | `trade-imports-animals-frontend`   | `tests/animals/`                        |
-| `ins-administration`             | `trade-imports-ins-administration` | `tests/ins-administration/`             |
-| `ins-administration-animals`     | `trade-imports-ins-administration` | `tests/ins-administration-animals/`     |
-| `ins-administration-animals-dlq` | `trade-imports-ins-administration` | `tests/ins-administration-animals-dlq/` |
-| `ins-administration-plants`      | `trade-imports-ins-administration` | `tests/ins-administration-plants/`      |
-| `ins`                            | `trade-imports-ins-frontend`       | `tests/ins/`                            |
-| `plants`                         | `trade-imports-plants-frontend`    | `tests/plants/`                         |
+| Domain              | Front end                          | Directory                  |
+| ------------------- | ---------------------------------- | -------------------------- |
+| `animals`           | `trade-imports-animals-frontend`   | `tests/animals/`           |
+| `admin`             | `trade-imports-ins-administration` | `tests/admin/`             |
+| `admin-animals`     | `trade-imports-ins-administration` | `tests/admin-animals/`     |
+| `admin-animals-dlq` | `trade-imports-ins-administration` | `tests/admin-animals-dlq/` |
+| `admin-plants`      | `trade-imports-ins-administration` | `tests/admin-plants/`      |
+| `ins`               | `trade-imports-ins-frontend`       | `tests/ins/`               |
+| `plants`            | `trade-imports-plants-frontend`    | `tests/plants/`            |
 
 A test suite is a group of specs you run together: a domain's directory, or one
 test type within it such as `tests/animals/e2e/`. Select one or several by path:
@@ -374,9 +373,8 @@ npm run test:docker-compose -- tests/animals/ tests/ins/e2e/
 ```
 
 Always end a directory with `/`. Playwright reads the path as a regex, so
-`tests/animals` would also run `tests/ins-administration/`, and
-`tests/ins-administration-animals` would also run
-`tests/ins-administration-animals-dlq/`.
+`tests/admin` would also run `tests/admin-animals/`, and
+`tests/admin-animals` would also run `tests/admin-animals-dlq/`.
 
 A Playwright project is browser config only. Both configs have `chromium`, which
 runs every domain, plus opt-in `firefox`, `webkit`, `mobile-webkit` and `mobile-chromium` projects for the
@@ -575,8 +573,8 @@ suite with its domain name as `<domain>:<suite>`:
 | `<domain>:security`        | that domain's security suite (ZAP passive scan)                                                     |
 | `<domain>:security:active` | **not supported on CDP**, as `security:active`                                                      |
 
-`<domain>` is one of `animals`, `ins-administration`, `ins-administration-animals`,
-`ins-administration-animals-dlq`, `ins-administration-plants`, `ins` or `plants`, e.g.
+`<domain>` is one of `animals`, `admin`, `admin-animals`,
+`admin-animals-dlq`, `admin-plants`, `ins` or `plants`, e.g.
 `animals:a11y` or `plants:e2e`. A domain with no specs of a test type (for example
 `plants:a11y` today) fails with Playwright's "No tests found".
 

@@ -14,12 +14,11 @@
 #                         runs against the disposable docker-compose stack
 #
 # Or scoped to one domain's test directory (tests/<domain>/), as <domain>:<suite>:
-#   domain — animals, ins-administration, ins-administration-animals, ins-administration-animals-dlq,
-#            ins-administration-plants, ins, plants
+#   domain — animals, admin, admin-animals, admin-animals-dlq, admin-plants, ins, plants
 #   suite  — e2e, a11y, cross-browser, browserstack, security, security:active, dynamics (same behaviour as above)
 # e.g. animals:a11y, ins:security, plants:e2e, animals:dynamics, animals:cross-browser, ins:browserstack
 
-DOMAINS="animals ins-administration ins-administration-animals ins-administration-animals-dlq ins-administration-plants ins plants"
+DOMAINS="animals admin admin-animals admin-animals-dlq admin-plants ins plants"
 
 echo "run_id: $RUN_ID"
 
@@ -30,7 +29,7 @@ SUITE_PATH=""
 case " $DOMAINS " in
   *" $domain "*)
     # The trailing slash matters: Playwright treats the path as a regex, so
-    # tests/animals would also select tests/ins-administration.
+    # tests/admin would also select tests/admin-animals.
     SUITE_PATH="tests/$domain/"
     if [ ! -d "$SUITE_PATH" ]; then
       echo "no test directory '$SUITE_PATH' for PROFILE '${requested_profile}'"

@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { test as base, expect, type APIRequestContext, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
 import {
-  createInsAdministrationPages,
+  createAdminPages,
   createAnimalsPages,
   createInsPages,
   createPlantsPages,
   createSharedPages,
-  type InsAdministrationPages,
+  type AdminPages,
   type AnimalsPages,
   type InsPages,
   type PlantsPages,
@@ -16,7 +16,7 @@ import { JourneyContext } from '@flows/shared/journey-context';
 import { AnimalsJourney } from '@flows/animals/journey';
 import { AnimalsNotificationActions } from '@flows/animals/notification-actions';
 import { AnimalsSeededJourney } from '@flows/animals/seeded-journey';
-import { InsAdministrationNavigation } from '@flows/ins-administration/navigation';
+import { AdminNavigation } from '@flows/admin/navigation';
 import { InsJourney } from '@flows/ins/journey';
 import { PlantsJourney } from '@flows/plants/journey';
 import { PlantsNotificationActions } from '@flows/plants/notification-actions';
@@ -56,14 +56,14 @@ export interface FreshSessionOnDraft<DomainPages> {
 export interface PageFixtures {
   pages: SharedPages;
   animalsPages: AnimalsPages;
-  insAdministrationPages: InsAdministrationPages;
+  adminPages: AdminPages;
   insPages: InsPages;
   plantsPages: PlantsPages;
   journeyContext: JourneyContext;
   animalsJourney: AnimalsJourney;
   animalsSeededJourney: AnimalsSeededJourney;
   animalsNotificationActions: AnimalsNotificationActions;
-  insAdministrationNavigation: InsAdministrationNavigation;
+  adminNavigation: AdminNavigation;
   insJourney: InsJourney;
   plantsJourney: PlantsJourney;
   plantsNotificationActions: PlantsNotificationActions;
@@ -118,8 +118,8 @@ export const test = base.extend<PageFixtures, AuthWorkerFixtures>({
   animalsPages: async ({ page }, use) => {
     await use(createAnimalsPages(page));
   },
-  insAdministrationPages: async ({ page }, use) => {
-    await use(createInsAdministrationPages(page));
+  adminPages: async ({ page }, use) => {
+    await use(createAdminPages(page));
   },
   insPages: async ({ page }, use) => {
     await use(createInsPages(page));
@@ -141,8 +141,8 @@ export const test = base.extend<PageFixtures, AuthWorkerFixtures>({
   animalsNotificationActions: async ({ animalsPages, pages, journeyContext }, use) => {
     await use(new AnimalsNotificationActions(animalsPages, pages, journeyContext));
   },
-  insAdministrationNavigation: async ({ insAdministrationPages }, use) => {
-    await use(new InsAdministrationNavigation(insAdministrationPages));
+  adminNavigation: async ({ adminPages }, use) => {
+    await use(new AdminNavigation(adminPages));
   },
   insJourney: async ({ insPages }, use) => {
     await use(new InsJourney(insPages));
