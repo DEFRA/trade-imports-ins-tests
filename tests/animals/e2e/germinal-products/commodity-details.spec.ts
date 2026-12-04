@@ -119,7 +119,7 @@ test.describe('Germinal products Commodity details', () => {
     await details.saveAndContinue.click();
 
     await expect(details.errorSummaryLinks).toHaveText([errors.quantityAboveMax]);
-    await expect(details.inlineError(errors.quantityAboveMax)).toBeVisible();
+    await expect(details.errorMessages.filter({ hasText: errors.quantityAboveMax })).toBeVisible();
 
     await details.fillQuantityFor(germinalCattleLine, '1000');
     await details.saveAndContinue.click();
@@ -160,8 +160,10 @@ test.describe('Germinal products Commodity details', () => {
 
     for (const { field, entered, message } of cases) {
       const fieldId = await field.getAttribute('id');
-      await expect(details.errorLink(message)).toHaveAttribute('href', `#${fieldId}`);
-      await expect(details.inlineError(message)).toHaveText(`${GERMINAL_COMMODITY_DETAILS.inlineErrorPrefix} ${message}`);
+      await expect(details.errorSummaryLink(message)).toHaveAttribute('href', `#${fieldId}`);
+      await expect(details.errorMessages.filter({ hasText: message })).toHaveText(
+        `${GERMINAL_COMMODITY_DETAILS.inlineErrorPrefix} ${message}`,
+      );
       await expect(field).toHaveValue(entered);
     }
   });

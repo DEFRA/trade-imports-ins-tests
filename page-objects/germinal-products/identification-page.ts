@@ -1,14 +1,14 @@
 import { expect, type Locator } from '@playwright/test';
 import { speciesLabel, type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { GERMINAL_IDENTIFICATION } from '@domain/animals/constants/germinal-products-pages';
-import { SelectedCommoditiesTable } from '@page-objects/animals/selected-commodities-table';
+import { GerminalProductsSelectedCommoditiesTable } from '@page-objects/germinal-products/selected-commodities-table';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
 type IdentificationAnswers = { donor: string; collectionDate: string; productionDate: string; identificationMark: string };
 
 export class GerminalProductsIdentificationPage extends NotificationPage {
-  readonly selectedCommodities = new SelectedCommoditiesTable(this.page);
+  readonly selectedCommodities = new GerminalProductsSelectedCommoditiesTable(this.page);
 
   constructor(page: ConstructorParameters<typeof NotificationPage>[0]) {
     super(page, 'commodities/identification');

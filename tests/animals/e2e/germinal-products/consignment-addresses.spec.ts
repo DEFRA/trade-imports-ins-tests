@@ -2,7 +2,7 @@ import { test, expect } from '@fixtures';
 import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
 import { MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
 import { addressRoles, heldAsConsignor, rolesFieldOf } from '@domain/shared/constants/address-types';
-import { AnimalsAddressesPage, type PartyRole } from '@page-objects/animals/addresses-page';
+import { GerminalProductsAddressesPage, type PartyRole } from '@page-objects/germinal-products/addresses-page';
 import { newHandshakeAddress, traderAddress } from '@domain/ins/constants/trader-address';
 import { escapeRegex } from '@page-objects/shared/escape-regex';
 import { originOf } from '@page-objects/shared/base-page';
@@ -38,7 +38,7 @@ test.describe('Germinal products consignment addresses', () => {
     await expect(addresses.partySectionHeadings).toHaveText(PARTY_ROLES_IN_PAGE_ORDER);
     for (const role of PARTY_ROLES_IN_PAGE_ORDER) {
       await expect(addresses.partySection(role).getByText(PARTY_HINTS[role], { exact: true })).toBeVisible();
-      await expect(addresses.partyLinks(role)).toHaveText([AnimalsAddressesPage.addLinkName(role)]);
+      await expect(addresses.partyLinks(role)).toHaveText([GerminalProductsAddressesPage.addLinkName(role)]);
     }
   });
 
@@ -172,7 +172,7 @@ test.describe('Add an address from the germinal journey via INS', () => {
       await expect(addresses.heading).toBeVisible();
       await expect(pages.page).toHaveURL(addresses.expectedUrlPattern(referenceNumber));
       await expect(addresses.successBanner.getByText(`${details.name} address added to your address book`, { exact: true })).toBeVisible();
-      await expect(addresses.partyAddressLines('Consignor')).toHaveText(AnimalsAddressesPage.expectedAddressText(details), {
+      await expect(addresses.partyAddressLines('Consignor')).toHaveText(GerminalProductsAddressesPage.expectedAddressText(details), {
         useInnerText: true,
       });
       const saved = await addressBookApi.findByName(details.name);

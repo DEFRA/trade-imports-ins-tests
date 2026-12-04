@@ -77,4 +77,7 @@ Why the animals flows and page objects are written the way they are. The code ca
 ## The germinal products set (`tests/animals/*/germinal-products`, `page-objects/germinal-products`)
 
 - The animals project holds the germinal products specs in `germinal-products` folders under `e2e`, `a11y` and `security`, beside the live animals ones. No separate project exists for them.
-- The germinal page objects extend the animals page objects and override `setBase` (or `expectedUrl` for the list), and `GerminalProductsJourney` in `flows/animals/germinal-products-journey.ts` reaches them. `fillOriginOfImportPage` in `flows/animals/origin-answers.ts` answers origin for both sets.
+- Each set has its own page objects, flows, answers and constants. A germinal products page object in `page-objects/germinal-products` is a full copy of the page it drives: it extends the set-neutral `NotificationPage` (or `BasePage` for the list) in `page-objects/shared/base-page.ts`, never a live animals page object, and sets `setBase` (or `expectedUrl` for the list) to the germinal products base. It keeps its own copy even where the live animals page object is the same, so one set's page can change without touching the other's.
+- Only set-neutral helpers stay shared: the base pages and the components under `page-objects/shared`, such as the type-ahead, the date picker and the summary list.
+- `GerminalProductsJourney` in `flows/animals/germinal-products-journey.ts` reaches the germinal products pages and answers them itself, origin included.
+- A germinal products page object reads errors through the base page's `errorSummary`, `errorSummaryLink` and `errorMessages`, not a second set of its own.

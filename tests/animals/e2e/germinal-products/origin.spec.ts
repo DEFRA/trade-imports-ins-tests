@@ -5,6 +5,7 @@ import { DEFAULT_REGION_CODE } from '@domain/animals/constants/origin-page';
 import { ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import { SET_BASES } from '@page-objects/shared/sets';
 import type { AnimalsOriginOfImportPage } from '@page-objects/animals/origin-of-import-page';
+import type { GerminalProductsOriginOfImportPage } from '@page-objects/germinal-products/origin-of-import-page';
 
 const FRANCE = countryCodes.eu.france;
 const OVER_LENGTH_REGION_CODE = 'ABCDEF';
@@ -18,7 +19,7 @@ type OriginQuestions = {
   radioLabels: string[];
 };
 
-async function questionsOn(page: Page, origin: AnimalsOriginOfImportPage): Promise<OriginQuestions> {
+async function questionsOn(page: Page, origin: AnimalsOriginOfImportPage | GerminalProductsOriginOfImportPage): Promise<OriginQuestions> {
   const main = page.getByRole('main');
   return {
     headings: await main.getByRole('heading').allTextContents(),
@@ -29,7 +30,7 @@ async function questionsOn(page: Page, origin: AnimalsOriginOfImportPage): Promi
   };
 }
 
-async function errorsRaisedBy(origin: AnimalsOriginOfImportPage): Promise<string[][]> {
+async function errorsRaisedBy(origin: AnimalsOriginOfImportPage | GerminalProductsOriginOfImportPage): Promise<string[][]> {
   const raised: string[][] = [];
   const submitAndRead = async () => {
     await origin.saveAndContinue.click();

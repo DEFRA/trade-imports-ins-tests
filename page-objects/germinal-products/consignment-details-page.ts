@@ -1,12 +1,12 @@
 import { type Locator } from '@playwright/test';
 import { speciesLabel, type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { GERMINAL_COMMODITY_DETAILS } from '@domain/animals/constants/germinal-products-pages';
-import { SelectedCommoditiesTable } from '@page-objects/animals/selected-commodities-table';
+import { GerminalProductsSelectedCommoditiesTable } from '@page-objects/germinal-products/selected-commodities-table';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
 export class GerminalProductsConsignmentDetailsPage extends NotificationPage {
-  readonly selectedCommodities = new SelectedCommoditiesTable(this.page);
+  readonly selectedCommodities = new GerminalProductsSelectedCommoditiesTable(this.page);
 
   constructor(page: ConstructorParameters<typeof NotificationPage>[0]) {
     super(page, 'consignment-details');
@@ -30,10 +30,6 @@ export class GerminalProductsConsignmentDetailsPage extends NotificationPage {
 
   get weightSuffixes(): Locator {
     return this.page.locator('.govuk-input__suffix', { hasText: GERMINAL_COMMODITY_DETAILS.weightSuffix });
-  }
-
-  inlineError(message: string): Locator {
-    return this.page.locator('.govuk-error-message', { hasText: message });
   }
 
   get quantities(): Locator {
@@ -86,10 +82,6 @@ export class GerminalProductsConsignmentDetailsPage extends NotificationPage {
 
   async fillWeightFor(species: CommodityLine, weight: string): Promise<void> {
     await (await this.weightFor(species)).fill(weight);
-  }
-
-  errorLink(message: string): Locator {
-    return this.errorSummary.getByRole('link', { name: message, exact: true });
   }
 
   private async speciesPosition(species: CommodityLine): Promise<number> {

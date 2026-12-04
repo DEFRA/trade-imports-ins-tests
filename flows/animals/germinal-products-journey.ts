@@ -10,6 +10,7 @@ import { internalMarketPurposes } from '@domain/animals/constants/internal-marke
 import { type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { type MeansOfTransport, meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { type PointOfEntry } from '@domain/animals/constants/point-of-entries';
+import { DEFAULT_REGION_CODE } from '@domain/animals/constants/origin-page';
 import { ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import {
   type AccompanyingDocumentAnswer,
@@ -18,9 +19,8 @@ import {
   type PartyAnswers,
 } from '@domain/animals/constants/journey-options';
 import { GERMINAL_PRODUCTS } from '@domain/ins/constants/notification-types';
-import { chooseTypeOnInsQuestionAndWaitForOrigin } from '@flows/animals/ins-type-question-steps';
+import { chooseTypeOnInsQuestion } from '@flows/animals/ins-type-question-steps';
 import { fillArrivalDetailsPage } from '@flows/animals/arrival-answers';
-import { answerOriginOfImportPage, fillOriginOfImportPage, saveOriginOfImportPage } from '@flows/animals/origin-answers';
 import { uploadDocumentOnOpenPage } from '@flows/animals/transport-and-document-answers';
 import {
   addPartiesThroughPickers,
@@ -31,7 +31,7 @@ import {
 } from '@flows/animals/party-answers';
 import type { JourneyContext } from '@flows/shared/journey-context';
 import type { GerminalProductsPages } from '@page-objects';
-import type { PartyRole } from '@page-objects/animals/addresses-page';
+import type { PartyRole } from '@page-objects/germinal-products/addresses-page';
 import type { InsAddressBookAddPage } from '@page-objects/ins/address-book/add-page';
 import type { InsNotificationTypePage } from '@page-objects/ins/notification-type-page';
 
@@ -62,7 +62,7 @@ export class GerminalProductsJourney {
 
   /** Chooses Germinal products on the INS question, lands on the germinal products origin page it hands over to and returns the new notification's reference. */
   async startGerminalProductsNotificationFromInsTypeQuestion(notificationTypePage: InsNotificationTypePage): Promise<string> {
-    await chooseTypeOnInsQuestionAndWaitForOrigin(this.germinalProductsPages.originOfImport, notificationTypePage, GERMINAL_PRODUCTS);
+    await chooseTypeOnInsQuestion(notificationTypePage, GERMINAL_PRODUCTS);
     return this.recordReferenceOfOriginPage();
   }
 
@@ -99,17 +99,28 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
+  /** Answers the origin page's questions, from the mandatory answers unless `options` say otherwise, and leaves the page unsaved. */
   async fillOriginOfImport(options: OriginOptions = {}): Promise<void> {
-    await fillOriginOfImportPage(this.germinalProductsPages.originOfImport, options);
+    const originOfImport = this.germinalProductsPages.originOfImport;
+    await originOfImport.country.choose((options.countryCode ?? MANDATORY_ANSWERS.countryCode).display);
+    const requiresRegionCode = options.requiresRegionCode ?? MANDATORY_ANSWERS.requiresRegionCode;
+    await originOfImport.radioRequiresOriginCode(requiresRegionCode).check();
+    if (requiresRegionCode === 'Yes') {
+      await originOfImport.regionCode.fill(options.regionCode ?? DEFAULT_REGION_CODE);
+    }
+    if (options.internalReference) {
+      await originOfImport.internalReference.fill(options.internalReference);
+    }
   }
 
   async saveOriginOfImport(): Promise<void> {
-    await saveOriginOfImportPage(this.germinalProductsPages.originOfImport);
+    await this.germinalProductsPages.originOfImport.saveAndContinue.click();
   }
 
   /** Answers and saves origin on the open page. */
   async answerOrigin(options: OriginOptions = {}): Promise<void> {
-    await answerOriginOfImportPage(this.germinalProductsPages.originOfImport, options);
+    await this.fillOriginOfImport(options);
+    await this.saveOriginOfImport();
   }
 
   /** Answers and saves origin, then waits for the browser to leave the origin page. */
