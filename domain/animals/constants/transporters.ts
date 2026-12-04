@@ -55,3 +55,5 @@ export const addressBookCommercialTransporter: Omit<TransporterRequest, 'name'> 
   type: transporterTypes.commercial,
   approvalNumber: 'NI/TA/CROSS/0001',
 };
+
+export const TRANSPORTERS_A_PAGE = 8;

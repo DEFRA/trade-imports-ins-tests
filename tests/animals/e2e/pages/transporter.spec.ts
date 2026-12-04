@@ -1,9 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect } from '@fixtures';
 import type { AddressBookApiClient } from '@adapters/http/address-book-api-client';
-import { addressBookCommercialTransporter, SELECT_TRANSPORTER_ERROR } from '@domain/animals/constants/transporters';
+import { addressBookCommercialTransporter, SELECT_TRANSPORTER_ERROR, TRANSPORTERS_A_PAGE } from '@domain/animals/constants/transporters';
 import { notApplicableApprovalNumber } from '@domain/ins/constants/transporter-types';
-import { TRANSPORTERS_A_PAGE } from '@page-objects/animals/transporter-page';
 
 const COMMERCIAL_TRANSPORTER = 'García Livestock Transport SL';
 const PRIVATE_TRANSPORTER = 'Aberdeen Livestock Ltd';
