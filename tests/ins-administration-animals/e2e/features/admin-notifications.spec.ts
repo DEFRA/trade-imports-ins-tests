@@ -4,7 +4,11 @@ import { defaultUser } from '@config/users';
 import { MongoDbClient } from '@adapters/db/mongodb-client';
 import { ObjectId } from 'mongodb';
 import { isComposeEnvironment, skipIfCdpEnvironment } from '@utils/playwright/environment';
-import { expectDeleteAllNeedsTheTypedWordThenClearsTheList } from '@page-objects/shared/delete-all-checks';
+import {
+  expectCancelKeepsEveryNotification,
+  expectConfirmDeletesEveryNotification,
+  expectConfirmNeedsTheExactWord,
+} from '@page-objects/shared/delete-all-checks';
 
 const DELETE_SUCCESS_MESSAGE = 'Notifications deleted successfully. Redirecting in 3 seconds...';
 const DELETE_FAILURE_MESSAGE = 'There was a problem deleting the notifications. Please try again.';
@@ -117,8 +121,22 @@ test.describe('Notification delete all (admin)', () => {
       const { notifications } = insAdministrationPages;
 
       await insAdministrationNavigation.toAnimalNotifications();
+      const { deleteAll, successBanner } = notifications;
+      const listedCount = await deleteAll.resultsCountText();
 
-      await expectDeleteAllNeedsTheTypedWordThenClearsTheList(notifications.deleteAll, notifications.successBanner);
+      await test.step('confirm is refused until the confirmation word is typed exactly', async () => {
+        await deleteAll.openDialog();
+        await expectConfirmNeedsTheExactWord(deleteAll);
+      });
+
+      await test.step('cancelling leaves every notification listed', async () => {
+        await expectCancelKeepsEveryNotification(deleteAll, listedCount);
+      });
+
+      await test.step('confirming deletes every notification and says how many', async () => {
+        await deleteAll.openDialog();
+        await expectConfirmDeletesEveryNotification(deleteAll, successBanner, listedCount);
+      });
     },
   );
 });

@@ -31,6 +31,11 @@ export class DeleteAllNotifications {
     return this.page.getByText('There are no notifications.');
   }
 
+  async resultsCountText(): Promise<string> {
+    await this.resultsCount.waitFor();
+    return (await this.resultsCount.innerText()).trim();
+  }
+
   async openDialog(): Promise<void> {
     await this.page.waitForLoadState('networkidle');
     await this.btnDeleteAll.click();
