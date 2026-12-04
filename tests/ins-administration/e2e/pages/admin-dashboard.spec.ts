@@ -9,10 +9,4 @@ test.describe('Admin service', () => {
     await expect(pages.page).toHaveURL(insAdministrationPages.dashboard.expectedUrl);
     await expect(insAdministrationPages.dashboard.heading).toBeVisible();
   });
-
-  test('allows navigating to notifications area', async ({ pages, insAdministrationPages }) => {
-    await insAdministrationPages.dashboard.btnAnimalNotifications.click();
-    await expect(pages.page).toHaveURL(insAdministrationPages.notifications.expectedUrl);
-    await expect(insAdministrationPages.notifications.heading).toBeVisible();
-  });
 });

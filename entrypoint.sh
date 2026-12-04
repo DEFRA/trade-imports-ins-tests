@@ -14,11 +14,12 @@
 #                         runs against the disposable docker-compose stack
 #
 # Or scoped to one domain's test directory (tests/<domain>/), as <domain>:<suite>:
-#   domain — animals, ins-administration, animals-dlq, ins, plants
+#   domain — animals, ins-administration, ins-administration-animals, ins-administration-plants,
+#            animals-dlq, ins, plants
 #   suite  — e2e, a11y, cross-browser, browserstack, security, security:active, dynamics (same behaviour as above)
 # e.g. animals:a11y, ins:security, plants:e2e, animals:dynamics, animals:cross-browser, ins:browserstack
 
-DOMAINS="animals ins-administration animals-dlq ins plants"
+DOMAINS="animals ins-administration ins-administration-animals ins-administration-plants animals-dlq ins plants"
 
 echo "run_id: $RUN_ID"
 

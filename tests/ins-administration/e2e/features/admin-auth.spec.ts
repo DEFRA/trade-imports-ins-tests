@@ -5,8 +5,8 @@ import { COLD_START } from '@fixtures/auth-state';
 test.use({ storageState: COLD_START });
 
 test.describe('Authentication (admin)', { tag: '@auth' }, () => {
-  test.beforeEach(async ({ animalsJourney, insAdministrationPages }) => {
-    await animalsJourney.toSignIn((attemptSignIn) => insAdministrationPages.dashboard.open({ attemptSignIn }));
+  test.beforeEach(async ({ insAdministrationPages }) => {
+    await insAdministrationPages.dashboard.open({ attemptSignIn: false });
   });
 
   test('lands on the sign in page when opening the admin dashboard', async ({ pages }) => {
@@ -50,22 +50,5 @@ test.describe('Authentication (admin)', { tag: '@auth' }, () => {
     await insAdministrationPages.dashboard.open({ attemptSignIn: false });
     await expect(pages.page).toHaveURL(pages.signIn.expectedUrl);
     await expect(pages.signIn.heading).toBeVisible();
-  });
-
-  test.describe('Notifications (admin) (unauthenticated entry)', () => {
-    test.beforeEach(async ({ animalsJourney, insAdministrationPages }) => {
-      await animalsJourney.toSignIn((attemptSignIn) => insAdministrationPages.notifications.open({ attemptSignIn }));
-    });
-
-    test('lands on the sign in page when opening a page further in the journey', async ({ pages }) => {
-      await expect(pages.page).toHaveURL(pages.signIn.expectedUrl);
-      await expect(pages.signIn.heading).toBeVisible();
-    });
-
-    test('allows signing into a page further in the journey', async ({ pages, insAdministrationPages }) => {
-      await pages.signIn.signIn();
-      await expect(pages.page).toHaveURL(insAdministrationPages.notifications.expectedUrl);
-      await expect(insAdministrationPages.notifications.heading).toBeVisible();
-    });
   });
 });
