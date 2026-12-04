@@ -1,9 +1,14 @@
 import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage, originOf } from '@page-objects/shared/base-page';
 import { pickerSearchBox, pickerSearchButton } from '@page-objects/shared/address-picker-results';
-import { govukPagination, govukPaginationNext, govukPaginationPrevious } from '@page-objects/shared/govuk-pagination';
+
+type MarkedWindow = Window & { __noReloadMarker?: boolean };
 
 export class AnimalsTransporterPage extends NotificationPage {
+  protected override nextPageLinkName = 'Next';
+
+  protected override previousPageLinkName = 'Previous';
+
   constructor(page: Page) {
     super(page, 'transporters');
   }
@@ -62,16 +67,14 @@ export class AnimalsTransporterPage extends NotificationPage {
     return this.listedTransporters.locator('td:nth-child(2)');
   }
 
-  override get pagination(): Locator {
-    return govukPagination(this.page);
+  async markDocument(): Promise<void> {
+    await this.page.evaluate(() => {
+      (window as MarkedWindow).__noReloadMarker = true;
+    });
   }
 
-  override get nextPageLink(): Locator {
-    return govukPaginationNext(this.page);
-  }
-
-  override get previousPageLink(): Locator {
-    return govukPaginationPrevious(this.page);
+  async documentIsUnchanged(): Promise<boolean> {
+    return this.page.evaluate(() => (window as MarkedWindow).__noReloadMarker === true);
   }
 
   get addTransporter(): Locator {
