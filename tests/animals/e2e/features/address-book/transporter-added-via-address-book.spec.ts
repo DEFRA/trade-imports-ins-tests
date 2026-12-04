@@ -13,6 +13,7 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     await animalsJourney.startNotification();
     await animalsJourney.answerCommodity();
     await animalsJourney.reachTransporterFromHub();
+    await animalsPages.transporter.searchBox.fill(name);
 
     await expect(animalsPages.transporter.transporter(name)).toBeVisible();
     await expect(animalsPages.transporter.approvalNumberCell(name)).toHaveText(created.approvalNumber ?? '');
@@ -41,6 +42,7 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     await animalsJourney.answerCommodity();
     await animalsJourney.reachTransporterFromHub();
     const listUrl = pages.page.url();
+    await animalsPages.transporter.searchBox.fill(name);
 
     await animalsPages.transporter.viewDetails(name);
 
