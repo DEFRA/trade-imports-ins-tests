@@ -13,6 +13,8 @@ applyDomainBaseUrls(
   {
     animals: `https://trade-imports-animals-frontend.${environment}.cdp-int.defra.cloud`,
     'ins-administration': `https://trade-imports-ins-administration.${environment}.cdp-int.defra.cloud`,
+    'ins-administration-animals': `https://trade-imports-ins-administration.${environment}.cdp-int.defra.cloud`,
+    'ins-administration-plants': `https://trade-imports-ins-administration.${environment}.cdp-int.defra.cloud`,
     'animals-dlq': `https://trade-imports-ins-administration.${environment}.cdp-int.defra.cloud`,
     ins: `https://trade-imports-ins-frontend.${environment}.cdp-int.defra.cloud`,
     plants: `https://trade-imports-plants-frontend.${environment}.cdp-int.defra.cloud`,

@@ -1,9 +1,14 @@
 import { Locator } from '@playwright/test';
 import { BasePage } from '@page-objects/shared/base-page';
 import { opensAtExpectedUrl } from '@page-objects/shared/opens-at-expected-url';
+import { DeleteAllNotifications } from '@page-objects/shared/delete-all-notifications';
 
 export class InsAdministrationPlantNotificationsPage extends opensAtExpectedUrl(BasePage) {
   readonly expectedUrl = '/plants/notifications';
+
+  get deleteAll(): DeleteAllNotifications {
+    return new DeleteAllNotifications(this.page);
+  }
 
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'Plant notifications' });

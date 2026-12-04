@@ -9,6 +9,8 @@ applyDomainBaseUrls(
   {
     animals: 'http://localhost:3000',
     'ins-administration': 'http://localhost:3005',
+    'ins-administration-animals': 'http://localhost:3005',
+    'ins-administration-plants': 'http://localhost:3005',
     'animals-dlq': 'http://localhost:3005',
     ins: 'http://localhost:3002',
     plants: 'http://localhost:3003',

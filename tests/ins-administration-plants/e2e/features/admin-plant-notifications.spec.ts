@@ -1,8 +1,28 @@
 import { test, expect } from '@fixtures';
 import { timeouts } from '@config/timeouts';
+import { skipIfCdpEnvironment } from '@utils/playwright/environment';
+import { expectDeleteAllNeedsTheTypedWordThenClearsTheList } from '@page-objects/shared/delete-all-checks';
 
 const DELETE_SUCCESS_MESSAGE = 'Notifications deleted successfully. Redirecting in 3 seconds...';
 const DELETE_FAILURE_MESSAGE = 'There was a problem deleting the notifications. Please try again.';
+
+test.describe('Plant notification delete all (admin)', () => {
+  test(
+    'delete all needs the typed word, keeps every plant notification when cancelled, and clears them all when confirmed',
+    { tag: '@compose', lock: '-exclusive-' },
+    async ({ plantsNotificationApi, insAdministrationNavigation, insAdministrationPages }) => {
+      skipIfCdpEnvironment('Compose/local only: destructive (deletes every plant notification).');
+      test.slow();
+      await plantsNotificationApi.createNotification();
+      await plantsNotificationApi.createNotification();
+      const { plantNotifications } = insAdministrationPages;
+
+      await insAdministrationNavigation.toPlantNotifications();
+
+      await expectDeleteAllNeedsTheTypedWordThenClearsTheList(plantNotifications.deleteAll, plantNotifications.successBanner);
+    },
+  );
+});
 
 test.describe('Plant notifications (admin)', () => {
   test.describe.configure({ mode: 'default' });
