@@ -30,6 +30,14 @@ export class GerminalProductsOriginOfImportPage extends NotificationPage {
     return this.page.getByRole('heading', { level: 1, name: GERMINAL_ORIGIN.heading });
   }
 
+  get labelsAndLegends(): Locator {
+    return this.page.getByRole('main').locator('label.govuk-label, legend');
+  }
+
+  get hints(): Locator {
+    return this.page.getByRole('main').locator('.govuk-hint');
+  }
+
   radioRequiresOriginCode(value: YesNoValue): Locator {
     return this.page.getByRole('radio', { name: value, exact: true });
   }

@@ -20,10 +20,6 @@ export class GerminalProductsOverviewPage extends NotificationPage {
     return this.region('Your commodities');
   }
 
-  get animalsTotalRegion(): Locator {
-    return this.region('Animals summary');
-  }
-
   get quantityTotalRegion(): Locator {
     return this.region(GERMINAL_OVERVIEW.quantityRegion);
   }

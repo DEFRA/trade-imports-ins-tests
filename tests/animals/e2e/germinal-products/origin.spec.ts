@@ -2,6 +2,8 @@ import { test, expect } from '@fixtures';
 import { countryCodes } from '@domain/animals/constants/country-codes';
 import { GERMINAL_ORIGIN, GERMINAL_OVERVIEW, germinalAnswers } from '@domain/animals/constants/germinal-products-pages';
 import { SET_BASES } from '@page-objects/shared/sets';
+import { countryAndSubdivisionNamesWithCountry } from '@resources/reference-data/reference-data';
+import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 
 const FRANCE = countryCodes.eu.france;
 
@@ -14,9 +16,21 @@ test.describe('Germinal products origin of the import', () => {
     const origin = germinalProductsPages.originOfImport;
 
     await expect(origin.mainHeadings).toHaveText([GERMINAL_ORIGIN.heading]);
+    await expect(origin.labelsAndLegends).toHaveText([
+      GERMINAL_ORIGIN.countryLabel,
+      GERMINAL_ORIGIN.regionRequirementLegend,
+      'Yes',
+      GERMINAL_ORIGIN.regionCodeLabel,
+      'No',
+      GERMINAL_ORIGIN.internalReferenceLabel,
+    ]);
+    await expect(origin.hints).toHaveText([
+      GERMINAL_ORIGIN.regionRequirementHint,
+      GERMINAL_ORIGIN.regionCodeHint,
+      GERMINAL_ORIGIN.internalReferenceHint,
+    ]);
     await expect(origin.country.field).toHaveAccessibleName(GERMINAL_ORIGIN.countryLabel);
     await expect(origin.country.options.first()).toHaveText(GERMINAL_ORIGIN.countrySelectText);
-    await expect(origin.country.options.filter({ hasText: new RegExp(`^${FRANCE.display}$`) })).toHaveCount(1);
     await expect(origin.regionRequirementGroup).toHaveAccessibleDescription(GERMINAL_ORIGIN.regionRequirementHint);
     await expect(origin.regionRequirementGroup.getByRole('radio')).toHaveCount(GERMINAL_ORIGIN.regionRequirementOptions.length);
     for (const option of GERMINAL_ORIGIN.regionRequirementOptions) {
@@ -29,6 +43,19 @@ test.describe('Germinal products origin of the import', () => {
 
     await expect(origin.regionCode).toHaveAccessibleName(GERMINAL_ORIGIN.regionCodeLabel);
     await expect(origin.regionCode).toHaveAccessibleDescription(GERMINAL_ORIGIN.regionCodeHint);
+  });
+
+  test('offers every captured origin country and territory, each territory named with its country', async ({
+    germinalProductsJourney,
+    germinalProductsPages,
+  }) => {
+    skipUnlessComposeEnvironment("the list is the stub's MDM fixture, which only the compose stack is sure to serve");
+    await germinalProductsJourney.toOriginFromList();
+
+    await expect(germinalProductsPages.originOfImport.country.options).toHaveText([
+      GERMINAL_ORIGIN.countrySelectText,
+      ...countryAndSubdivisionNamesWithCountry(),
+    ]);
   });
 
   test('refuses a missing country, a missing region of origin code, an over-length region code and an over-length internal reference, naming each in the error summary', async ({

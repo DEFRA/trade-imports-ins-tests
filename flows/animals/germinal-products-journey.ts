@@ -107,7 +107,7 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
-  /** Answers the origin page's questions, from the mandatory answers unless `options` say otherwise, and leaves the page unsaved. */
+  /** Answers the origin page's questions, from the germinal answers unless `options` say otherwise, and leaves the page unsaved. */
   async fillOriginOfImport(options: GerminalOriginAnswers = {}): Promise<void> {
     const originOfImport = this.germinalProductsPages.originOfImport;
     await originOfImport.country.choose((options.countryCode ?? germinalAnswers.countryCode).display);
