@@ -29,6 +29,7 @@ import {
 import { certificationPurposes } from '@domain/animals/constants/certification-purposes';
 import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
+import { COMMODITY_TASK, ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { DEFAULT_REGION_CODE } from '@domain/animals/constants/origin-page';
 import { pointOfEntries } from '@domain/animals/constants/point-of-entries';
@@ -72,8 +73,8 @@ export type SpeciesAnimalCount = {
 };
 
 export const AIR_OR_SEA_OVERVIEW_TASKS = [
-  'Where is this consignment coming from?',
-  'What are you importing?',
+  ORIGIN_TASK,
+  COMMODITY_TASK,
   IMPORT_REASON_TASK,
   'Commodity details',
   'Identification details',
@@ -85,8 +86,8 @@ export const AIR_OR_SEA_OVERVIEW_TASKS = [
 ] as const;
 
 export const OVERLAND_OVERVIEW_TASKS = [
-  'Where is this consignment coming from?',
-  'What are you importing?',
+  ORIGIN_TASK,
+  COMMODITY_TASK,
   IMPORT_REASON_TASK,
   'Commodity details',
   'Identification details',
@@ -161,16 +162,14 @@ export class AnimalsJourney {
 
   async saveOrigin(): Promise<string> {
     const referenceNumber = await this.createNotificationAtOrigin();
-    await this.fillOriginOfImport();
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport();
     await this.animalsPages.commoditySelection.heading.waitFor();
     return referenceNumber;
   }
 
   async startNotification(): Promise<string> {
     const referenceNumber = await this.createNotificationAtOrigin();
-    await this.fillOriginOfImport();
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport();
     await this.animalsPages.originOfImport.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
     await this.animalsPages.overview.open(referenceNumber);
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
@@ -195,14 +194,20 @@ export class AnimalsJourney {
     return reference;
   }
 
-  async backToInsTypeQuestionAndChoose(notificationTypePage: InsNotificationTypePage, type: NotificationTypeOption): Promise<void> {
+  /** Starts a live animals draft from the INS question, answers origin and species, reopens origin, follows Back to the question and returns the draft's reference. */
+  async toInsTypeQuestionFromAnsweredLiveAnimalsNotification(
+    notificationTypePage: InsNotificationTypePage,
+    selectedSpecies: CommodityLine[],
+  ): Promise<string> {
+    const reference = await this.startNotificationFromInsTypeQuestion(notificationTypePage, LIVE_ANIMALS);
+    await this.answerOriginAndSelectSpecies(selectedSpecies);
+    await this.animalsPages.originOfImport.openOnTrail(reference, ['ins']);
     await this.backToInsTypeQuestion();
-    await notificationTypePage.chooseNotificationType(type);
+    return reference;
   }
 
   async answerOriginAndSelectSpecies(speciesList: CommodityLine[], options: OriginOptions = {}): Promise<void> {
-    await this.fillOriginOfImport(options);
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport(options);
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
     await this.checkSpeciesAndSave(speciesList);
     await this.animalsPages.commoditySelection.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
@@ -228,13 +233,17 @@ export class AnimalsJourney {
     await this.animalsPages.originOfImport.saveAndContinue.click();
   }
 
-  async fillAndSaveOriginWithRegionCode(regionCode: string, options: OriginOptions = {}): Promise<void> {
-    await this.fillOriginOfImport({ ...options, requiresRegionCode: 'Yes', regionCode });
+  async answerOriginOfImport(options: OriginOptions = {}): Promise<void> {
+    await this.fillOriginOfImport(options);
     await this.saveOriginOfImport();
   }
 
+  async fillAndSaveOriginWithRegionCode(regionCode: string, options: OriginOptions = {}): Promise<void> {
+    await this.answerOriginOfImport({ ...options, requiresRegionCode: 'Yes', regionCode });
+  }
+
   async openOriginFromOverview(): Promise<void> {
-    await this.animalsPages.overview.task('Where is this consignment coming from?').click();
+    await this.animalsPages.overview.task(ORIGIN_TASK).click();
     await this.animalsPages.originOfImport.heading.waitFor(pageLoadWait);
   }
 
@@ -245,8 +254,7 @@ export class AnimalsJourney {
 
   async answerOrigin(answers: NotificationAnswers = MANDATORY_ANSWERS): Promise<void> {
     await this.openOriginFromOverview();
-    await this.fillOriginOfImport(answers);
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport(answers);
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
     await this.openCurrentOverview();
   }
@@ -317,7 +325,7 @@ export class AnimalsJourney {
 
   async answerCommodity(answers: NotificationAnswers = MANDATORY_ANSWERS): Promise<void> {
     const { commodityLines: lines } = answers;
-    await this.animalsPages.overview.task('What are you importing?').click();
+    await this.animalsPages.overview.task(COMMODITY_TASK).click();
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
     await this.chooseSpeciesAndOpenDetails(lines.map((line) => line.species));
     for (const line of lines) {
@@ -510,7 +518,7 @@ export class AnimalsJourney {
 
   async toCommoditySelection(): Promise<void> {
     await this.startNotification();
-    await this.animalsPages.overview.task('What are you importing?').click();
+    await this.animalsPages.overview.task(COMMODITY_TASK).click();
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
   }
 
@@ -533,7 +541,7 @@ export class AnimalsJourney {
 
   async addCommodityToCurrentNotificationAndFillEveryAnimalCountToOne(line: CommodityLine): Promise<void> {
     await this.openCurrentOverview();
-    await this.animalsPages.overview.task('What are you importing?').click();
+    await this.animalsPages.overview.task(COMMODITY_TASK).click();
     await this.chooseSpeciesAndOpenDetails([line]);
     await this.animalsPages.consignmentDetails.fillEveryAnimalCount('1');
     await this.saveCountsAndReturnToOverview();
@@ -846,7 +854,7 @@ export class AnimalsJourney {
     await pages.transporter.saveAndContinue.click();
 
     await pages.accompanyingDocuments.heading.waitFor(pageLoadWait);
-    await this.animalsPages.accompanyingDocuments.uploadDocumentAndWaitForScan(document);
+    await pages.accompanyingDocuments.uploadDocumentAndWaitForScan(document);
     await pages.accompanyingDocuments.continueButton.click();
 
     await pages.addresses.heading.waitFor(pageLoadWait);

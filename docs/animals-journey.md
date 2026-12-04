@@ -73,3 +73,12 @@ Why the animals flows and page objects are written the way they are. The code ca
 ## The transit port of exit (`page-objects/animals/import-reason-page.ts`)
 
 - `selectTransitPortOfExit` chooses the transit port of exit by its code, beside the by-position `selectTransitPortOfExitByIndex` that remains for a spec that only needs any port, so an assertion naming a particular port does not depend on the port list's order.
+
+## The germinal products set (`tests/animals/*/germinal-products`, `page-objects/germinal-products`)
+
+- The animals project holds the germinal products specs in `germinal-products` folders under `e2e`, `a11y` and `security`, beside the live animals ones. No separate project exists for them.
+- Each set has its own page objects, flows, answers and constants. A germinal products page object in `page-objects/germinal-products` is a full copy of the page it drives: it extends the set-neutral `NotificationPage` (or `BasePage` for the list) in `page-objects/shared/base-page.ts`, never a live animals page object, and sets `setBase` (or `expectedUrl` for the list) to the germinal products base. It keeps its own copy even where the live animals page object is the same, so one set's page can change without touching the other's.
+- Only set-neutral helpers stay shared: the base pages and the components under `page-objects/shared`, such as the type-ahead, the date picker and the summary list.
+- `GerminalProductsJourney` in `flows/animals/germinal-products-journey.ts` reaches the germinal products pages and answers every one of them itself: origin, arrival details, the transporter, documents and the party pickers included. It calls no live animals step, and `AnimalsJourney` calls no germinal products one.
+- Germinal products answers, task names and page copy live in `domain/animals/constants/germinal-products-pages.ts`, copied where they match live animals, never read from `journey-options.ts` or a live animals page's constants. Reference data, such as countries, ports, means of transport and import reasons, stays shared.
+- A germinal products page object reads errors through the base page's `errorSummary`, `errorSummaryLink` and `errorMessages`, not a second set of its own.

@@ -1,3 +1,5 @@
+import { MANDATORY_COMMODITY_LINES } from '@domain/animals/constants/journey-commodity-line-answers';
+import { storedNotification } from '@flows/animals/stored-notification';
 import { notificationStatuses } from '@domain/animals/models/api/notification-status';
 import { test, expect } from '@fixtures';
 import { ALL_ANSWERS as answers, CPH_NUMBER, MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
@@ -108,6 +110,26 @@ test.describe('Notification outbox event', { tag: '@mongodb' }, () => {
     expect(statusChanges[1].status).toBe(notificationStatuses.submitted);
     expect(statusChanges[1].dateChanged).toEqual(expect.any(Date));
     expect(actorWithNullableFields(statusChanges[1].actor)).toEqual(EXPECTED_ACTOR);
+  });
+
+  test('stores a species line of 3,000,000,000 animals as entered and publishes that count as the trade line quantity', async ({
+    animalsJourney,
+    journeyContext,
+  }) => {
+    test.slow();
+    const animalCount = 3_000_000_000;
+    await animalsJourney.submitNotification({
+      ...MANDATORY_ANSWERS,
+      commodityLines: [{ ...MANDATORY_COMMODITY_LINES.cattle, noOfAnimals: animalCount }],
+    });
+    const referenceNumber = journeyContext.referenceNumber;
+
+    const doc = await withOutbox((outbox) => outbox.singleEventOf(referenceNumber, NOTIFICATION_SUBMITTED));
+    const [tradeLine] = doc.data.specifiedConsignment.includedConsignmentItem?.[0].includedTradeLineItem ?? [];
+    expect(tradeLine.specifiedLineTradeDelivery?.[0].productUnitQuantity.content).toBe(animalCount);
+
+    const document = await storedNotification(referenceNumber);
+    expect(document.notification.commodities[0].species[0].noOfAnimals).toBe(animalCount);
   });
 
   test('carries a country subdivision and the region of origin code separately on the NotificationSubmitted event', async ({

@@ -35,7 +35,7 @@ export class SelectedCommoditiesTable {
     return row.getByRole('cell').nth(1);
   }
 
-  animalCountCell(row: Locator): Locator {
+  countCell(row: Locator): Locator {
     return row.getByRole('cell').nth(2);
   }
 }
