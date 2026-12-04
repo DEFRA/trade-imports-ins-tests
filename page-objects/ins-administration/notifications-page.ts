@@ -1,9 +1,14 @@
 import { Locator } from '@playwright/test';
 import { BasePage } from '@page-objects/shared/base-page';
 import { opensAtExpectedUrl } from '@page-objects/shared/opens-at-expected-url';
+import { DeleteAllNotifications } from '@page-objects/shared/delete-all-notifications';
 
 export class InsAdministrationNotificationsPage extends opensAtExpectedUrl(BasePage) {
   readonly expectedUrl = '/animals/notifications';
+
+  get deleteAll(): DeleteAllNotifications {
+    return new DeleteAllNotifications(this.page);
+  }
 
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'Notifications' });
@@ -19,6 +24,18 @@ export class InsAdministrationNotificationsPage extends opensAtExpectedUrl(BaseP
 
   get checkBoxSelectAll(): Locator {
     return this.page.getByRole('checkbox', { name: 'Select all notifications', exact: true });
+  }
+
+  get rowCheckboxes(): Locator {
+    return this.page.getByRole('checkbox', { name: /^Select notification / });
+  }
+
+  get tickedRowCheckboxes(): Locator {
+    return this.page.getByRole('checkbox', { name: /^Select notification /, checked: true });
+  }
+
+  async currentPageReferences(): Promise<string[]> {
+    return this.rowCheckboxes.evaluateAll((checkboxes) => (checkboxes as HTMLInputElement[]).map((checkbox) => checkbox.value));
   }
 
   get tableRows(): Locator {

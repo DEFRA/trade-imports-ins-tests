@@ -88,7 +88,7 @@ test.describe('Notification copy', () => {
 
   test(
     'refuses a copy pressed on a notification list card after the notification changed in another tab, returning to the list with the updated-notification banner and exactly one card for it',
-    { lock: '-exclusive-' },
+    { tag: '@compose', lock: '-exclusive-' },
     async ({ animalsSeededJourney, animalsNotificationActions, animalsPages }) => {
       const referenceNumber = await animalsSeededJourney.createDraftNotification();
       await animalsPages.dashboard.open();

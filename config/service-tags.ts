@@ -8,9 +8,9 @@ export const SERVICE_TAG_DOMAINS: Record<string, string[]> = {
   '@address-book': ['ins'],
   '@ins-backend': ['ins'],
   '@ins-frontend': ['ins'],
-  '@ins-administration': ['ins-administration', 'animals-dlq'],
-  '@animals-backend': ['animals', 'ins-administration', 'animals-dlq'],
+  '@ins-administration': ['ins-administration', 'ins-administration-animals', 'ins-administration-plants', 'animals-dlq'],
+  '@animals-backend': ['animals', 'ins-administration-animals', 'animals-dlq'],
   '@animals-frontend': ['animals'],
-  '@plants-backend': ['plants', 'ins-administration'],
+  '@plants-backend': ['plants', 'ins-administration-plants'],
   '@plants-frontend': ['plants'],
 };

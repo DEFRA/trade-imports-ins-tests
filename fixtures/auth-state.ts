@@ -26,6 +26,8 @@ const COMPOSE_AUTH_COOKIE_NAMES: Record<string, string> = {
   ins: 'ins-sid',
   plants: 'plants-sid',
   'ins-administration': 'ins-administration-sid',
+  'ins-administration-animals': 'ins-administration-sid',
+  'ins-administration-plants': 'ins-administration-sid',
   'animals-dlq': 'ins-administration-sid',
 };
 
@@ -64,12 +66,19 @@ export type AuthTarget = {
   landingHeading: (page: Page) => Locator;
 };
 
+const insAdministrationTarget: AuthTarget = {
+  landingPath: '/',
+  landingHeading: (page) => new InsAdministrationDashboardPage(page).heading,
+};
+
 // The sign-in failure page also has an h1, so each target asserts its own landing
 // heading — a bare level-1 check would save an unauthenticated state file.
 export const AUTH_TARGETS: Record<string, AuthTarget> = {
   animals: { landingPath: '/', landingHeading: (page) => new AnimalsDashboardPage(page).heading },
-  'ins-administration': { landingPath: '/', landingHeading: (page) => new InsAdministrationDashboardPage(page).heading },
-  'animals-dlq': { landingPath: '/', landingHeading: (page) => new InsAdministrationDashboardPage(page).heading },
+  'ins-administration': insAdministrationTarget,
+  'ins-administration-animals': insAdministrationTarget,
+  'ins-administration-plants': insAdministrationTarget,
+  'animals-dlq': insAdministrationTarget,
   ins: {
     landingPath: '/address-book',
     landingHeading: (page) => new InsAddressBookListPage(page).heading,
