@@ -11,14 +11,14 @@ test.describe('Admin visibility of animals notifications', () => {
   test(
     'a notification submitted in the animals journey is listed in the admin app',
     { tag: '@ins-administration' },
-    async ({ animalsSeededJourney, insAdministrationNavigation, insAdministrationPages }) => {
+    async ({ animalsSeededJourney, adminNavigation, adminPages }) => {
       test.slow();
       const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
-      await insAdministrationNavigation.toAnimalNotifications();
-      await insAdministrationPages.notifications.openPageShowingNotification(referenceNumber);
+      await adminNavigation.toAnimalNotifications();
+      await adminPages.notifications.openPageShowingNotification(referenceNumber);
 
-      await expect(insAdministrationPages.notifications.tableRowByReference(referenceNumber)).toBeVisible();
+      await expect(adminPages.notifications.tableRowByReference(referenceNumber)).toBeVisible();
     },
   );
 });
