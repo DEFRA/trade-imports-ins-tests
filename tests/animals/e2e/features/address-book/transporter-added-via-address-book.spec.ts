@@ -1,5 +1,8 @@
 import { test, expect } from '@fixtures';
-import { addressBookCommercialTransporter } from '@domain/animals/constants/transporters';
+import {
+  ADDRESS_BOOK_COMMERCIAL_APPROVAL_NUMBER,
+  addressBookCommercialTransporterRequest,
+} from '@domain/ins/constants/address-book-transporters';
 
 test.describe('A transporter added through the INS address book', { tag: ['@address-book', '@ins-frontend'] }, () => {
   test("is on the transporter list of the organisation's next notification, tagged New, with its approval number, and can be picked and saved", async ({
@@ -8,7 +11,7 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     addressBookApi,
   }) => {
     const name = `Cross Service Haulage Ltd ${Date.now()}`;
-    const created = await addressBookApi.createTransporter({ ...addressBookCommercialTransporter, name });
+    await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(name));
 
     await animalsJourney.startNotification();
     await animalsJourney.answerCommodity();
@@ -16,7 +19,7 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     await animalsPages.transporter.searchBox.fill(name);
 
     await expect(animalsPages.transporter.transporter(name)).toBeVisible();
-    await expect(animalsPages.transporter.approvalNumberCell(name)).toHaveText(created.approvalNumber ?? '');
+    await expect(animalsPages.transporter.approvalNumberCell(name)).toHaveText(ADDRESS_BOOK_COMMERCIAL_APPROVAL_NUMBER);
     await expect(animalsPages.transporter.rowStatusTag(name)).toHaveText('New');
 
     await animalsPages.transporter.transporter(name).check();
@@ -36,7 +39,7 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     addressBookApi,
   }) => {
     const name = `Returning Haulage Ltd ${Date.now()}`;
-    await addressBookApi.createTransporter({ ...addressBookCommercialTransporter, name });
+    await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(name));
 
     await animalsJourney.startNotification();
     await animalsJourney.answerCommodity();

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect } from '@fixtures';
 import type { AddressBookApiClient } from '@adapters/http/address-book-api-client';
-import { addressBookCommercialTransporter, SELECT_TRANSPORTER_ERROR, TRANSPORTERS_A_PAGE } from '@domain/animals/constants/transporters';
+import { SELECT_TRANSPORTER_ERROR, TRANSPORTERS_A_PAGE } from '@domain/animals/constants/transporters';
+import { addressBookCommercialTransporterRequest } from '@domain/ins/constants/address-book-transporters';
 import { notApplicableApprovalNumber } from '@domain/ins/constants/transporter-types';
 import type { AnimalsTransporterPage } from '@page-objects/animals/transporter-page';
 
@@ -9,12 +10,10 @@ const COMMERCIAL_TRANSPORTER = 'García Livestock Transport SL';
 const PRIVATE_TRANSPORTER = 'Aberdeen Livestock Ltd';
 const LAST_SHIPPED_TRANSPORTER = 'Finnish Livestock Oy';
 
-type MarkedWindow = Window & { __noReloadMarker?: boolean };
-
 async function addTransportersPastOnePage(addressBookApi: AddressBookApiClient): Promise<string> {
   const token = `Paged${randomUUID().slice(0, 8)}`;
   for (let position = 1; position <= TRANSPORTERS_A_PAGE + 1; position += 1) {
-    await addressBookApi.createTransporter({ ...addressBookCommercialTransporter, name: `Paged Haulage ${position} ${token}` });
+    await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(`Paged Haulage ${position} ${token}`));
   }
   return token;
 }
@@ -89,19 +88,17 @@ test.describe('Transporter list page', { tag: '@duplicated-in-frontend' }, () =>
     await expect(animalsPages.transporter.errorSummaryLinks).toHaveText([SELECT_TRANSPORTER_ERROR]);
   });
 
-  test('narrows the listed transporters to the match as the trader types, with no new page', async ({ pages, animalsPages }) => {
-    await pages.page.evaluate(() => {
-      (window as MarkedWindow).__noReloadMarker = true;
-    });
+  test('narrows the listed transporters to the match as the trader types, with no new page', async ({ animalsPages }) => {
+    await animalsPages.transporter.markDocument();
 
     await animalsPages.transporter.searchBox.fill('garcia');
 
     await expect(animalsPages.transporter.listedTransporters).toHaveCount(1);
     await expect(animalsPages.transporter.transporter(COMMERCIAL_TRANSPORTER)).toBeVisible();
-    expect(await pages.page.evaluate(() => (window as MarkedWindow).__noReloadMarker)).toBe(true);
+    expect(await animalsPages.transporter.documentIsUnchanged()).toBe(true);
   });
 
-  test('saves a transporter ticked before the list was filtered to hide it', async ({ animalsPages }) => {
+  test('saves a transporter ticked before a search left it off the list', async ({ animalsPages }) => {
     await animalsPages.transporter.searchBox.fill(COMMERCIAL_TRANSPORTER);
     await animalsPages.transporter.transporter(COMMERCIAL_TRANSPORTER).check();
 
@@ -142,14 +139,11 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     addressBookApi,
     animalsJourney,
     animalsPages,
-    pages,
   }) => {
     const { transporter } = animalsPages;
     const token = await addTransportersPastOnePage(addressBookApi);
     await animalsJourney.toTransporter();
-    await pages.page.evaluate(() => {
-      (window as MarkedWindow).__noReloadMarker = true;
-    });
+    await transporter.markDocument();
 
     await searchForTokenAndWaitForItsRows(transporter, token);
 
@@ -162,7 +156,7 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     await expect(transporter.listedTransporters).toHaveCount(1);
     await expect(transporter.previousPageLink).toBeVisible();
     await expect(transporter.nextPageLink).toHaveCount(0);
-    expect(await pages.page.evaluate(() => (window as MarkedWindow).__noReloadMarker)).toBe(true);
+    expect(await transporter.documentIsUnchanged()).toBe(true);
 
     await transporter.previousPageLink.click();
 

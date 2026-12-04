@@ -1,7 +1,6 @@
 import { type Locator } from '@playwright/test';
 import type { SortByValue } from '@domain/animals/constants/sort-by-values';
 import { BasePage, type OpenOptions } from '@page-objects/shared/base-page';
-import { govukPagination, govukPaginationNext, govukPaginationPrevious } from '@page-objects/shared/govuk-pagination';
 import { SET_BASES } from '@page-objects/shared/sets';
 
 export type ResultsRange = {
@@ -11,6 +10,10 @@ export type ResultsRange = {
 };
 
 export class AnimalsDashboardPage extends BasePage {
+  protected override nextPageLinkName = 'Next';
+
+  protected override previousPageLinkName = 'Previous';
+
   readonly expectedUrl = SET_BASES.liveAnimals;
 
   get heading(): Locator {
@@ -125,18 +128,6 @@ export class AnimalsDashboardPage extends BasePage {
     if (total === 1) return 'Showing 1 Result';
     if (start === end) return `Showing ${start} of ${total} Results`;
     return `Showing ${start} to ${end} of ${total} Results`;
-  }
-
-  override get pagination(): Locator {
-    return govukPagination(this.page);
-  }
-
-  override get nextPageLink(): Locator {
-    return govukPaginationNext(this.page);
-  }
-
-  override get previousPageLink(): Locator {
-    return govukPaginationPrevious(this.page);
   }
 
   async getPaginationTotalPages(): Promise<number> {
