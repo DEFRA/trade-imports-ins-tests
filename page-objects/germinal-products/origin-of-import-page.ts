@@ -3,6 +3,7 @@ import { NotificationPage, originOf } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 import { TypeAhead } from '@page-objects/shared/type-ahead';
 import type { YesNoValue } from '@domain/shared/constants/yes-no-values';
+import { GERMINAL_ORIGIN } from '@domain/animals/constants/germinal-products-pages';
 
 export class GerminalProductsOriginOfImportPage extends NotificationPage {
   public readonly country: TypeAhead;
@@ -26,7 +27,7 @@ export class GerminalProductsOriginOfImportPage extends NotificationPage {
   }
 
   get heading(): Locator {
-    return this.page.getByRole('heading', { level: 1, name: 'Origin of the import' });
+    return this.page.getByRole('heading', { level: 1, name: GERMINAL_ORIGIN.heading });
   }
 
   radioRequiresOriginCode(value: YesNoValue): Locator {
@@ -34,7 +35,7 @@ export class GerminalProductsOriginOfImportPage extends NotificationPage {
   }
 
   get regionCode(): Locator {
-    return this.page.getByLabel('Enter the region of origin code', { exact: true });
+    return this.page.getByLabel(GERMINAL_ORIGIN.regionCodeLabel, { exact: true });
   }
 
   private get regionCodeConditional(): Locator {
@@ -46,7 +47,7 @@ export class GerminalProductsOriginOfImportPage extends NotificationPage {
   }
 
   get regionRequirementGroup(): Locator {
-    return this.page.getByRole('group', { name: 'Does the consignment have a region of origin code?' });
+    return this.page.getByRole('group', { name: GERMINAL_ORIGIN.regionRequirementLegend });
   }
 
   async removeRegionCodeMaxlength(): Promise<void> {
@@ -54,7 +55,7 @@ export class GerminalProductsOriginOfImportPage extends NotificationPage {
   }
 
   get internalReference(): Locator {
-    return this.page.getByLabel('Your internal reference for this consignment (optional)');
+    return this.page.getByLabel(GERMINAL_ORIGIN.internalReferenceLabel);
   }
 
   /** Follows Back out of the animals service, then completes any sign-in the INS asks for. */

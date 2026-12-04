@@ -1,6 +1,7 @@
 import { test, expect } from '@fixtures';
 import { SET_BASES } from '@page-objects/shared/sets';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
+import { GERMINAL_SERVICE_NAVIGATION } from '@domain/animals/constants/germinal-products-pages';
 
 const GERMINAL_REFERENCE = /^GBN-AG-\d{2}-[0-9A-HJKMNP-TV-Z]{6}$/;
 const ORIGIN_PAGE_TITLE = 'Origin of the import - Import notification service - GOV.UK';
@@ -18,24 +19,20 @@ test.describe('The germinal products set', () => {
     await expect(germinalProductsPages.originOfImport.notificationReference).toHaveText(`Germinal products - ${reference}`);
   });
 
-  test('every germinal page shows the service navigation in the live animals order, with Dashboard current', async ({
-    animalsPages,
+  test('the germinal list, origin and overview pages show the service navigation Dashboard, Address book, Manage account and Log out, with Dashboard current', async ({
     germinalProductsJourney,
     germinalProductsPages,
   }) => {
-    await animalsPages.dashboard.open();
-    const liveItems = await animalsPages.dashboard.navigationLinks.allTextContents();
-
     await germinalProductsJourney.toNotificationList();
-    await expect(germinalProductsPages.dashboard.navigationLinks).toHaveText(liveItems);
+    await expect(germinalProductsPages.dashboard.navigationLinks).toHaveText(GERMINAL_SERVICE_NAVIGATION);
     await expect(germinalProductsPages.dashboard.currentNavigationLink).toHaveText('Dashboard');
 
     await germinalProductsJourney.toOriginFromList();
-    await expect(germinalProductsPages.originOfImport.navigationLinks).toHaveText(liveItems);
+    await expect(germinalProductsPages.originOfImport.navigationLinks).toHaveText(GERMINAL_SERVICE_NAVIGATION);
     await expect(germinalProductsPages.originOfImport.currentNavigationLink).toHaveText('Dashboard');
 
     await germinalProductsJourney.toOverview();
-    await expect(germinalProductsPages.overview.navigationLinks).toHaveText(liveItems);
+    await expect(germinalProductsPages.overview.navigationLinks).toHaveText(GERMINAL_SERVICE_NAVIGATION);
     await expect(germinalProductsPages.overview.currentNavigationLink).toHaveText('Dashboard');
   });
 

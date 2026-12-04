@@ -66,6 +66,29 @@ export const germinalItahcDocument: GerminalDocumentAnswer = {
   type: documentTypes.itahc,
 };
 
+export const GERMINAL_SERVICE_NAVIGATION = ['Dashboard', 'Address book', 'Manage account', 'Log out'] as const;
+
+export const GERMINAL_ORIGIN = {
+  heading: 'Origin of the import',
+  caption: 'About the consignment',
+  countryLabel: 'Country of origin',
+  countrySelectText: 'Select a country',
+  regionRequirementLegend: 'Does the consignment have a region of origin code?',
+  regionRequirementHint:
+    'Check the health certificate for a region of origin code. You can add the code later if you do not have the certificate now.',
+  regionRequirementOptions: ['Yes', 'No'],
+  regionCodeLabel: 'Enter the region of origin code',
+  regionCodeHint: 'Enter up to 5 characters.',
+  internalReferenceLabel: 'Your internal reference for this consignment (optional)',
+  internalReferenceHint: 'Enter any internal reference you want to use to identify this consignment, or leave blank.',
+  errors: {
+    countryRequired: 'Select a country of origin',
+    regionCodeRequired: 'Enter the region of origin code',
+    regionCodeMaxLength: 'Region of origin code must be 5 characters or less',
+    internalReferenceMaxLength: 'Internal reference must be 58 characters or less',
+  },
+} as const;
+
 export const GERMINAL_COMMODITY_SELECTION = {
   heading: 'What are you importing?',
   searchLabel: 'Search for a commodity',

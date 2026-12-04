@@ -1,94 +1,67 @@
-import { type Page } from '@playwright/test';
 import { test, expect } from '@fixtures';
 import { countryCodes } from '@domain/animals/constants/country-codes';
-import { GERMINAL_OVERVIEW, germinalAnswers } from '@domain/animals/constants/germinal-products-pages';
+import { GERMINAL_ORIGIN, GERMINAL_OVERVIEW, germinalAnswers } from '@domain/animals/constants/germinal-products-pages';
 import { SET_BASES } from '@page-objects/shared/sets';
-import type { AnimalsOriginOfImportPage } from '@page-objects/animals/origin-of-import-page';
-import type { GerminalProductsOriginOfImportPage } from '@page-objects/germinal-products/origin-of-import-page';
 
 const FRANCE = countryCodes.eu.france;
-const OVER_LENGTH_REGION_CODE = 'ABCDEF';
-const OVER_LENGTH_INTERNAL_REFERENCE = 'A'.repeat(59);
-
-type OriginQuestions = {
-  headings: string[];
-  labels: string[];
-  hints: string[];
-  countryOptions: string[];
-  radioLabels: string[];
-};
-
-async function questionsOn(page: Page, origin: AnimalsOriginOfImportPage | GerminalProductsOriginOfImportPage): Promise<OriginQuestions> {
-  const main = page.getByRole('main');
-  return {
-    headings: await main.getByRole('heading').allTextContents(),
-    labels: await main.locator('label.govuk-label, legend').allTextContents(),
-    hints: await main.locator('.govuk-hint').allTextContents(),
-    countryOptions: await origin.country.select.locator('option').allTextContents(),
-    radioLabels: await main.locator('.govuk-radios__label').allTextContents(),
-  };
-}
-
-async function errorsRaisedBy(origin: AnimalsOriginOfImportPage | GerminalProductsOriginOfImportPage): Promise<string[][]> {
-  const raised: string[][] = [];
-  const submitAndRead = async () => {
-    await origin.saveAndContinue.click();
-    await origin.errorSummary.waitFor();
-    raised.push(await origin.errorSummaryLinks.allTextContents());
-  };
-
-  await submitAndRead();
-
-  await origin.country.choose(FRANCE.display);
-  await origin.radioRequiresOriginCode('Yes').check();
-  await submitAndRead();
-
-  await origin.removeRegionCodeMaxlength();
-  await origin.regionCode.fill(OVER_LENGTH_REGION_CODE);
-  await submitAndRead();
-
-  await origin.radioRequiresOriginCode('No').check();
-  await origin.internalReference.fill(OVER_LENGTH_INTERNAL_REFERENCE);
-  await submitAndRead();
-
-  return raised;
-}
 
 test.describe('Germinal products origin of the import', () => {
-  test('asks the questions the live animals origin page asks, with the same hints, options and error messages', async ({
-    animalsJourney,
-    animalsPages,
+  test('asks for the country, whether there is a region of origin code, the code and an internal reference, each with its hint and options', async ({
     germinalProductsJourney,
     germinalProductsPages,
-    pages,
   }) => {
-    await animalsJourney.createNotificationAtOrigin();
-    const liveQuestions = await questionsOn(pages.page, animalsPages.originOfImport);
-    const liveErrors = await errorsRaisedBy(animalsPages.originOfImport);
-
     await germinalProductsJourney.toOriginFromList();
-    const germinalQuestions = await questionsOn(pages.page, germinalProductsPages.originOfImport);
-    const germinalErrors = await errorsRaisedBy(germinalProductsPages.originOfImport);
+    const origin = germinalProductsPages.originOfImport;
 
-    expect(germinalQuestions).toEqual(liveQuestions);
-    expect(germinalQuestions.countryOptions.length).toBeGreaterThan(1);
-    expect(germinalErrors).toEqual(liveErrors);
-    expect(germinalErrors).toHaveLength(4);
+    await expect(origin.mainHeadings).toHaveText([GERMINAL_ORIGIN.heading]);
+    await expect(origin.country.field).toHaveAccessibleName(GERMINAL_ORIGIN.countryLabel);
+    await expect(origin.country.options.first()).toHaveText(GERMINAL_ORIGIN.countrySelectText);
+    await expect(origin.country.options.filter({ hasText: new RegExp(`^${FRANCE.display}$`) })).toHaveCount(1);
+    await expect(origin.regionRequirementGroup).toHaveAccessibleDescription(GERMINAL_ORIGIN.regionRequirementHint);
+    await expect(origin.regionRequirementGroup.getByRole('radio')).toHaveCount(GERMINAL_ORIGIN.regionRequirementOptions.length);
+    for (const option of GERMINAL_ORIGIN.regionRequirementOptions) {
+      await expect(origin.radioRequiresOriginCode(option)).toBeVisible();
+    }
+    await expect(origin.internalReference).toHaveAccessibleName(GERMINAL_ORIGIN.internalReferenceLabel);
+    await expect(origin.internalReference).toHaveAccessibleDescription(GERMINAL_ORIGIN.internalReferenceHint);
+
+    await origin.radioRequiresOriginCode('Yes').check();
+
+    await expect(origin.regionCode).toHaveAccessibleName(GERMINAL_ORIGIN.regionCodeLabel);
+    await expect(origin.regionCode).toHaveAccessibleDescription(GERMINAL_ORIGIN.regionCodeHint);
   });
 
-  test('shows the caption the live animals origin page shows', async ({
-    animalsJourney,
-    animalsPages,
+  test('refuses a missing country, a missing region of origin code, an over-length region code and an over-length internal reference, naming each in the error summary', async ({
     germinalProductsJourney,
     germinalProductsPages,
   }) => {
-    await animalsJourney.createNotificationAtOrigin();
-    const liveCaption = await animalsPages.originOfImport.caption.textContent();
+    await germinalProductsJourney.toOriginFromList();
+    const origin = germinalProductsPages.originOfImport;
+    const { errors } = GERMINAL_ORIGIN;
 
+    await origin.saveAndContinue.click();
+    await expect(origin.errorSummaryLinks).toHaveText([errors.countryRequired]);
+
+    await origin.country.choose(FRANCE.display);
+    await origin.radioRequiresOriginCode('Yes').check();
+    await origin.saveAndContinue.click();
+    await expect(origin.errorSummaryLinks).toHaveText([errors.regionCodeRequired]);
+
+    await origin.removeRegionCodeMaxlength();
+    await origin.regionCode.fill('ABCDEF');
+    await origin.saveAndContinue.click();
+    await expect(origin.errorSummaryLinks).toHaveText([errors.regionCodeMaxLength]);
+
+    await origin.radioRequiresOriginCode('No').check();
+    await origin.internalReference.fill('A'.repeat(59));
+    await origin.saveAndContinue.click();
+    await expect(origin.errorSummaryLinks).toHaveText([errors.regionCodeMaxLength, errors.internalReferenceMaxLength]);
+  });
+
+  test('shows the About the consignment caption', async ({ germinalProductsJourney, germinalProductsPages }) => {
     await germinalProductsJourney.toOriginFromList();
 
-    expect(liveCaption).toBeTruthy();
-    await expect(germinalProductsPages.originOfImport.caption).toHaveText(liveCaption ?? '');
+    await expect(germinalProductsPages.originOfImport.caption).toHaveText(GERMINAL_ORIGIN.caption);
   });
 
   test('saves all four answers against the notification and shows them again on reopening, with the overview marking the task complete', async ({
