@@ -1,6 +1,6 @@
 # trade-imports-ins-tests
 
-End-to-end, accessibility and security tests for the trade imports services — the animals frontend and its admin portal, the high-risk plants frontend, and the Import Notification Service front door (including the address book). Tests are split by domain so each service's deploy can run only its own suite.
+End-to-end, accessibility and security tests for the trade imports services — the animals frontend, the high-risk plants frontend, the Import Notification Service front door (including the address book), and the administration service that serves every journey. Tests are split by domain so each service's deploy can run only its own suite.
 
 ## Contents
 
