@@ -16,4 +16,4 @@ check() {
 
 check "frontend" "${TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL:-http://localhost:3000}"
 check "backend" "${TRADE_IMPORTS_ANIMALS_BACKEND_URL:-http://localhost:8085}"
-check "admin" "${ADMIN_FRONTEND_URL:-http://localhost:3001}"
+check "ins-administration" "${TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL:-http://localhost:3005}"

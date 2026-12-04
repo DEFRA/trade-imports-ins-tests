@@ -52,7 +52,7 @@ ZAP runs as part of the shared workspace stack (`docker/stack/security.compose.y
 | Service                            | Local port | ZAP context       |
 | ---------------------------------- | ---------- | ----------------- |
 | `trade-imports-animals-frontend`   | 3000       | `frontend`        |
-| `trade-imports-ins-administration` | 3001       | `admin`           |
+| `trade-imports-ins-administration` | 3005       | `admin`           |
 | `trade-imports-ins-frontend`       | 3002       | `ins`             |
 | `trade-imports-animals-backend`    | 8085       | `animals-backend` |
 | `trade-imports-plants-backend`     | 8091       | `plants-backend`  |
