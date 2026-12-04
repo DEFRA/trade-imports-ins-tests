@@ -11,7 +11,7 @@ import {
 } from '@playwright/test';
 import { SignInPage } from '@page-objects/shared/auth/sign-in-page';
 import { AnimalsDashboardPage } from '@page-objects/animals/dashboard-page';
-import { InsAdministrationDashboardPage } from '@page-objects/ins-administration/dashboard-page';
+import { AdminDashboardPage } from '@page-objects/admin/dashboard-page';
 import { InsAddressBookListPage } from '@page-objects/ins/address-book/list-page';
 import { PlantsDashboardPage } from '@page-objects/plants/dashboard-page';
 import { baseUrlForDomain, type Domain } from '@utils/playwright/domain-base-urls';
@@ -25,8 +25,10 @@ const LOCAL_STACK_HOSTS = ['localhost', '127.0.0.1', 'cdp-docker.test'];
 const COMPOSE_AUTH_COOKIE_NAMES: Record<string, string> = {
   ins: 'ins-sid',
   plants: 'plants-sid',
-  'ins-administration': 'ins-administration-sid',
-  'animals-dlq': 'ins-administration-sid',
+  admin: 'ins-administration-sid',
+  'admin-animals': 'ins-administration-sid',
+  'admin-animals-dlq': 'ins-administration-sid',
+  'admin-plants': 'ins-administration-sid',
 };
 
 const isLocalStackUrl = (baseURL: string): boolean => {
@@ -64,12 +66,19 @@ export type AuthTarget = {
   landingHeading: (page: Page) => Locator;
 };
 
+const adminTarget: AuthTarget = {
+  landingPath: '/',
+  landingHeading: (page) => new AdminDashboardPage(page).heading,
+};
+
 // The sign-in failure page also has an h1, so each target asserts its own landing
 // heading — a bare level-1 check would save an unauthenticated state file.
 export const AUTH_TARGETS: Record<string, AuthTarget> = {
   animals: { landingPath: '/', landingHeading: (page) => new AnimalsDashboardPage(page).heading },
-  'ins-administration': { landingPath: '/', landingHeading: (page) => new InsAdministrationDashboardPage(page).heading },
-  'animals-dlq': { landingPath: '/', landingHeading: (page) => new InsAdministrationDashboardPage(page).heading },
+  admin: adminTarget,
+  'admin-animals': adminTarget,
+  'admin-animals-dlq': adminTarget,
+  'admin-plants': adminTarget,
   ins: {
     landingPath: '/address-book',
     landingHeading: (page) => new InsAddressBookListPage(page).heading,

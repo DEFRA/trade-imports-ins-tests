@@ -32,8 +32,8 @@ The GitHub Action runs at 01:00 UTC on weekdays, and on manual dispatch. Its rep
 1. From the [workspace root](https://github.com/DEFRA/trade-imports-workspace), start the app stack: `tim docker up`
 2. Bring up ZAP too — additive, and waits for healthchecks so it returns only once ZAP is accepting requests: `tim docker up --profile security`
 3. Run a profile: `npm run test:docker-compose:security` or `npm run test:docker-compose:security:active`
-   - Per domain (passive or active): `test:docker-compose:animals:security[:active]`, `…:ins-administration:…`, `…:ins:…`. Plants has no security specs yet.
-     `animals-dlq` has only `test:docker-compose:animals-dlq:security:active`, no passive profile.
+   - Per domain (passive or active): `test:docker-compose:animals:security[:active]`, `…:admin:…`, `…:admin-animals:…`, `…:ins:…`. Plants has no security specs yet.
+     `admin-animals-dlq` has only `test:docker-compose:admin-animals-dlq:security:active`, no passive profile.
    - Full `security:active` is the authoritative clean bill of health. Per-domain active sets `ZAP_SCOPE` so the no-traffic gate only covers that domain's contexts; the report is labelled as scoped.
 4. Leave ZAP running between runs, or `docker stop trade-imports-zap-1`
 
@@ -52,7 +52,7 @@ ZAP runs as part of the shared workspace stack (`docker/stack/security.compose.y
 | Service                            | Local port | ZAP context       |
 | ---------------------------------- | ---------- | ----------------- |
 | `trade-imports-animals-frontend`   | 3000       | `frontend`        |
-| `trade-imports-ins-administration` | 3001       | `admin`           |
+| `trade-imports-ins-administration` | 3005       | `admin`           |
 | `trade-imports-ins-frontend`       | 3002       | `ins`             |
 | `trade-imports-animals-backend`    | 8085       | `animals-backend` |
 | `trade-imports-plants-backend`     | 8091       | `plants-backend`  |
