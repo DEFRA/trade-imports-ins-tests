@@ -32,7 +32,7 @@ const findAuditRecords = async (filter: Record<string, unknown>) => {
 test.describe('Notification selection (admin)', () => {
   test(
     'select all ticks every row, shows partly selected when one row is ticked, and unticking it clears every row',
-    { lock: '-exclusive-' },
+    { tag: '@compose', lock: '-exclusive-' },
     async ({ animalsSeededJourney, insAdministrationNavigation, insAdministrationPages }) => {
       test.slow();
       await animalsSeededJourney.createDraftNotification();
