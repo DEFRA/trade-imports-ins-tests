@@ -311,8 +311,8 @@ service and proves load-balanced replicas honour a session minted against
 another. Re-run it before relying on reuse against a different CDP
 environment.
 
-The `docker-compose` config targets `localhost:3000` / `localhost:3001` /
-`localhost:3002` / `localhost:3003`, so start the workspace stack first. CI
+The `docker-compose` config targets `localhost:3000` / `localhost:3002` /
+`localhost:3003` / `localhost:3005`, so start the workspace stack first. CI
 runs `npm run test:docker-compose:ci` against that stack via the workspace
 reusable workflow.
 
@@ -403,8 +403,8 @@ should also run the spec, whatever test type or domain the spec is in (see
    [Running one domain](#running-one-domain)).
 
 `npm run test:docker-compose` targets the stack animals frontend on :3000, the
-admin service on :3001, the ins frontend on :3002 and the high-risk plants
-frontend on :3003.
+ins frontend on :3002, the high-risk plants frontend on :3003 and the
+administration service on :3005.
 
 To debug, append Playwright flags, e.g.
 `npm run test:docker-compose -- --headed --workers=1`.
