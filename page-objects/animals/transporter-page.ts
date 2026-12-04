@@ -1,8 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage, originOf } from '@page-objects/shared/base-page';
 import { pickerSearchBox, pickerSearchButton } from '@page-objects/shared/address-picker-results';
-
-export const TRANSPORTERS_A_PAGE = 8;
+import { govukPagination, govukPaginationNext, govukPaginationPrevious } from '@page-objects/shared/govuk-pagination';
 
 export class AnimalsTransporterPage extends NotificationPage {
   constructor(page: Page) {
@@ -64,15 +63,15 @@ export class AnimalsTransporterPage extends NotificationPage {
   }
 
   override get pagination(): Locator {
-    return this.page.locator('.govuk-pagination');
+    return govukPagination(this.page);
   }
 
   override get nextPageLink(): Locator {
-    return this.pagination.getByRole('link', { name: 'Next', exact: true });
+    return govukPaginationNext(this.page);
   }
 
   override get previousPageLink(): Locator {
-    return this.pagination.getByRole('link', { name: 'Previous', exact: true });
+    return govukPaginationPrevious(this.page);
   }
 
   get addTransporter(): Locator {
