@@ -6,7 +6,7 @@ import {
   deleteNotificationHeading,
   deleteNotificationSentence,
   deleteNotificationWarning,
-} from '@page-objects/shared/delete-notification';
+} from '@page-objects/plants/delete-notification';
 import { rowByKey } from '@page-objects/shared/summary-list';
 
 export class PlantsDeleteNotificationPage extends PlantsNotificationPage {

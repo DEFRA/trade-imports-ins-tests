@@ -13,7 +13,7 @@ import type { PlantsPages, SharedPages } from '@page-objects';
 import { checkYourAnswersHeadingText } from '@page-objects/plants/notification-view-page';
 import { TRAIL_START } from '@page-objects/shared/base-page';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
-import { expectImportReferencesAsText, expectNothingAboveReference } from '@page-objects/shared/view-header';
+import { expectImportReferencesAsText, expectNothingAboveReference } from '@page-objects/plants/view-header';
 import { expectOpenFromReview, expectSaveAndContinueWalk, expectSaveControlsLayout } from '@page-objects/shared/journey-checks';
 import { todayOrTomorrowServiceDisplayDatePattern, todayOrYesterdayServiceDisplayDatePattern } from '@utils/date-utils';
 

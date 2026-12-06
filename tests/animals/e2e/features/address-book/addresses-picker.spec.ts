@@ -2,7 +2,8 @@ import { test, expect } from '@fixtures';
 import { addressRoles, heldAsConsignee, heldAsConsignor, heldAsPlaceOfOrigin } from '@domain/shared/constants/address-types';
 import { addressWithLineTwoAndCounty } from '@domain/ins/constants/trader-address';
 import { AnimalsAddressesPage } from '@page-objects/animals/addresses-page';
-import { consignorFixture, frenchConsignorFixture, saveAddressThenExpectCountrySearchListsIt } from '@flows/shared/address-book-seed';
+import { saveAddressThenExpectCountrySearchListsIt } from '@flows/animals/address-picker-search';
+import { consignorFixture, frenchConsignorFixture } from '@flows/shared/address-book-seed';
 import {
   ADDRESSES_A_PAGE,
   expectChosenAddressNamedAboveResults,
