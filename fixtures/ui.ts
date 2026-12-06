@@ -18,7 +18,7 @@ import { JourneyContext } from '@flows/shared/journey-context';
 import { AnimalsJourney } from '@flows/animals/journey';
 import { AnimalsNotificationActions } from '@flows/animals/notification-actions';
 import { AnimalsSeededJourney } from '@flows/animals/seeded-journey';
-import { GerminalProductsJourney } from '@flows/animals/germinal-products-journey';
+import { GerminalProductsJourney } from '@flows/germinal-products/journey';
 import { AdminNavigation } from '@flows/admin/navigation';
 import { InsJourney } from '@flows/ins/journey';
 import { PlantsJourney } from '@flows/plants/journey';

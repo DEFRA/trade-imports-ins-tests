@@ -4,7 +4,7 @@ import {
   germinalBuffaloLine,
   germinalCattleLine,
   germinalCommodityAnswers,
-} from '@domain/animals/constants/germinal-products-pages';
+} from '@domain/germinal-products/constants/germinal-products-pages';
 import { storedNotification } from '@flows/animals/stored-notification';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 

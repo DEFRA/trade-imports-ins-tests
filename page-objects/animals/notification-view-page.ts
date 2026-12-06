@@ -9,7 +9,7 @@ import { type Locator, type Page } from '@playwright/test';
 import { pageLoadWait } from '@config/timeouts';
 import { commodityCardTitle, speciesBlockHeading, type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { NotificationPage, type OpenViewOptions } from '@page-objects/shared/base-page';
-import { NOTIFICATION_REFERENCE_PATTERN, ViewHeader } from '@page-objects/shared/view-header';
+import { NOTIFICATION_REFERENCE_PATTERN, ViewHeader } from '@page-objects/animals/view-header';
 import { rowByKey, valueOfTerm } from '@page-objects/shared/summary-list';
 
 const SPECIES_BLOCK_SELECTOR = '[id^="species-block-"]';

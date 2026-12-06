@@ -6,8 +6,8 @@ import {
   germinalCattleLine,
   germinalCommodityAnswers,
   germinalIdentificationAnswers,
-} from '@domain/animals/constants/germinal-products-pages';
-import { speciesBlockHeading } from '@domain/animals/constants/commodity-lines';
+} from '@domain/germinal-products/constants/germinal-products-pages';
+import { speciesBlockHeading } from '@domain/germinal-products/constants/commodity-lines';
 
 test.describe('Germinal products review', () => {
   test('reads every answer back, shows nothing unfinished and Continue opens the declaration', async ({

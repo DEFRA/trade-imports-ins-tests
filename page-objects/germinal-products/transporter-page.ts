@@ -1,6 +1,6 @@
 import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage, originOf } from '@page-objects/shared/base-page';
-import { pickerSearchBox, pickerSearchButton } from '@page-objects/shared/address-picker-results';
+import { pickerSearchBox, pickerSearchButton } from '@page-objects/germinal-products/address-picker-results';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
 export class GerminalProductsTransporterPage extends NotificationPage {

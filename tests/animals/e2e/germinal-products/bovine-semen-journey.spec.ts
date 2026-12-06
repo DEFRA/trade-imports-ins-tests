@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { countryCodes } from '@domain/animals/constants/country-codes';
+import { countryCodes } from '@domain/germinal-products/constants/country-codes';
 import {
   GERMINAL_IDENTIFICATION,
   GERMINAL_OVERVIEW,
@@ -7,9 +7,9 @@ import {
   germinalAnswers,
   germinalBovineSemenWalk,
   germinalCattleLine,
-} from '@domain/animals/constants/germinal-products-pages';
-import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
-import { pointOfEntries } from '@domain/animals/constants/point-of-entries';
+} from '@domain/germinal-products/constants/germinal-products-pages';
+import { meansOfTransport } from '@domain/germinal-products/constants/means-of-transport';
+import { pointOfEntries } from '@domain/germinal-products/constants/point-of-entries';
 
 const walk = germinalBovineSemenWalk;
 

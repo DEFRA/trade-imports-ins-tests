@@ -1,10 +1,10 @@
 import { type Locator, type Page } from '@playwright/test';
 import { pageLoadWait } from '@config/timeouts';
-import { commodityCardTitle, speciesBlockHeading, type CommodityLine } from '@domain/animals/constants/commodity-lines';
-import { GERMINAL_REVIEW } from '@domain/animals/constants/germinal-products-pages';
+import { commodityCardTitle, speciesBlockHeading, type CommodityLine } from '@domain/germinal-products/constants/commodity-lines';
+import { GERMINAL_REVIEW } from '@domain/germinal-products/constants/germinal-products-pages';
 import { NotificationPage, type OpenViewOptions } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
-import { NOTIFICATION_REFERENCE_PATTERN, ViewHeader } from '@page-objects/shared/view-header';
+import { NOTIFICATION_REFERENCE_PATTERN, ViewHeader } from '@page-objects/germinal-products/view-header';
 import { rowByKey, valueOfTerm } from '@page-objects/shared/summary-list';
 
 const SPECIES_BLOCK_SELECTOR = '[id^="species-block-"]';

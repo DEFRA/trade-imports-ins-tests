@@ -1,6 +1,6 @@
 import { test, expect } from '@fixtures';
 import { fileUploadPaths } from '@resources/file-upload/paths';
-import { DOCUMENT_ISSUE_DATE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE } from '@domain/animals/constants/file-upload';
 import { timeouts } from '@config/timeouts';
 
 for (const [mode, javaScriptEnabled] of [

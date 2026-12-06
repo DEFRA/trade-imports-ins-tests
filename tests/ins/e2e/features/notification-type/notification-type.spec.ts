@@ -1,5 +1,5 @@
 import { MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
-import { GERMINAL_OVERVIEW, germinalAnswers } from '@domain/animals/constants/germinal-products-pages';
+import { GERMINAL_OVERVIEW, germinalAnswers } from '@domain/germinal-products/constants/germinal-products-pages';
 import { WHOLE_REFERENCE_NUMBER_PATTERN as ANIMALS_REFERENCE } from '@domain/animals/constants/reference-number-patterns';
 import { expectLiveAnimalsNotificationUnchanged } from '@flows/animals/live-animals-notification-checks';
 import { WHOLE_REFERENCE_NUMBER_PATTERN as PLANTS_REFERENCE } from '@domain/plants/constants/reference-number-patterns';

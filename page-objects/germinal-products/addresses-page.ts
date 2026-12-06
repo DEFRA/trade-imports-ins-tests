@@ -1,4 +1,4 @@
-import { GERMINAL_ADDRESSES_HEADING } from '@domain/animals/constants/germinal-products-pages';
+import { GERMINAL_ADDRESSES_HEADING } from '@domain/germinal-products/constants/germinal-products-pages';
 import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';

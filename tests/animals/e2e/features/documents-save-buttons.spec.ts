@@ -2,7 +2,7 @@ import { test, expect } from '@fixtures';
 import type { AnimalsPages } from '@page-objects';
 import { EMPTY_DOCUMENT_LIST_CARD_TEXT } from '@page-objects/animals/accompanying-documents-page';
 import { fileUploadPaths } from '@resources/file-upload/paths';
-import { DOCUMENT_ISSUE_DATE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE } from '@domain/animals/constants/file-upload';
 
 const TYPE_REQUIRED_ERROR = 'Select a document type';
 const DATE_REQUIRED_ERROR = 'Enter a date of issue';

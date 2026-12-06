@@ -1,5 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
-import { speciesLabel, type CommodityLine } from '@domain/animals/constants/commodity-lines';
+import { speciesLabel, type CommodityLine } from '@domain/germinal-products/constants/commodity-lines';
 
 export class GerminalProductsSelectedCommoditiesTable {
   constructor(private readonly page: Page) {}

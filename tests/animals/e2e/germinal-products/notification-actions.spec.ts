@@ -10,7 +10,7 @@ import {
   germinalCattleLine,
   germinalCommodityAnswers,
   germinalTwoLineAnswers,
-} from '@domain/animals/constants/germinal-products-pages';
+} from '@domain/germinal-products/constants/germinal-products-pages';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
 
 const TWO_LINE_QUANTITY_TOTAL = String(germinalTwoLineAnswers.reduce((total, { quantity }) => total + Number(quantity), 0));

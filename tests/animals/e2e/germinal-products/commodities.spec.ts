@@ -5,7 +5,7 @@ import {
   GERMINAL_OVERVIEW,
   GERMINAL_SEARCH_TERM,
   germinalCattleLine,
-} from '@domain/animals/constants/germinal-products-pages';
+} from '@domain/germinal-products/constants/germinal-products-pages';
 
 test.describe('Germinal products What are you importing?', () => {
   test.beforeEach(async ({ germinalProductsJourney }) => {

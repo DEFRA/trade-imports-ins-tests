@@ -1,6 +1,6 @@
 import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage } from '@page-objects/shared/base-page';
-import { DeclarationContent } from '@page-objects/shared/declaration-content';
+import { DeclarationContent } from '@page-objects/germinal-products/declaration-content';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
 export class GerminalProductsDeclarationPage extends NotificationPage {

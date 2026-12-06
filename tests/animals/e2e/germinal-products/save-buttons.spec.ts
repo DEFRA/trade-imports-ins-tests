@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { countryCodes } from '@domain/animals/constants/country-codes';
+import { countryCodes } from '@domain/germinal-products/constants/country-codes';
 import {
   GERMINAL_COMMODITY_DETAILS,
   GERMINAL_IDENTIFICATION,
@@ -11,10 +11,10 @@ import {
   germinalIdentificationAnswers,
   germinalIdentificationChecks,
   germinalItahcDocument,
-} from '@domain/animals/constants/germinal-products-pages';
-import { importReasons } from '@domain/animals/constants/import-reasons';
-import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
-import type { GerminalProductsJourney } from '@flows/animals/germinal-products-journey';
+} from '@domain/germinal-products/constants/germinal-products-pages';
+import { importReasons } from '@domain/germinal-products/constants/import-reasons';
+import { internalMarketPurposes } from '@domain/germinal-products/constants/internal-market-purposes';
+import type { GerminalProductsJourney } from '@flows/germinal-products/journey';
 import type { GerminalProductsPages } from '@page-objects';
 import type { NotificationPage } from '@page-objects/shared/base-page';
 

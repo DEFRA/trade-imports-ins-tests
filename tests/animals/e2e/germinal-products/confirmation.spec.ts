@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { GERMINAL_CONFIRMATION } from '@domain/animals/constants/germinal-products-pages';
+import { GERMINAL_CONFIRMATION } from '@domain/germinal-products/constants/germinal-products-pages';
 
 test.describe('Germinal products confirmation', () => {
   test.beforeEach(async ({ germinalProductsJourney }) => {

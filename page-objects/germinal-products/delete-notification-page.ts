@@ -6,7 +6,7 @@ import {
   deleteNotificationHeading,
   deleteNotificationSentence,
   deleteNotificationWarning,
-} from '@page-objects/shared/delete-notification';
+} from '@page-objects/germinal-products/delete-notification';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 import { rowByKey } from '@page-objects/shared/summary-list';
 

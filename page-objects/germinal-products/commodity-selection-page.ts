@@ -1,13 +1,13 @@
 import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
-import { speciesLabel, type CommodityLine } from '@domain/animals/constants/commodity-lines';
-import { resultsGroupCommodityNames } from '@domain/animals/constants/commodity-names';
+import { speciesLabel, type CommodityLine } from '@domain/germinal-products/constants/commodity-lines';
+import { resultsGroupCommodityNames } from '@domain/germinal-products/constants/commodity-names';
 import {
   GERMINAL_COMMODITY_INSET,
   GERMINAL_COMMODITY_SELECTION,
   GERMINAL_SEARCH_HINT,
-} from '@domain/animals/constants/germinal-products-pages';
+} from '@domain/germinal-products/constants/germinal-products-pages';
 
 export class GerminalProductsCommoditySelectionPage extends NotificationPage {
   constructor(page: Page) {

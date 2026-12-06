@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
+import { meansOfTransport } from '@domain/germinal-products/constants/means-of-transport';
 import { SET_BASES } from '@page-objects/shared/sets';
 
 test.describe('Security scan (frontend, germinal products)', { tag: '@active' }, () => {

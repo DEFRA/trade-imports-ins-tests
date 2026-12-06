@@ -1,6 +1,6 @@
 import { test, expect } from '@fixtures';
-import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
-import { GERMINAL_TRANSIT_COUNTRY_SELECT_TEXT } from '@domain/animals/constants/germinal-products-pages';
+import { meansOfTransport } from '@domain/germinal-products/constants/means-of-transport';
+import { GERMINAL_TRANSIT_COUNTRY_SELECT_TEXT } from '@domain/germinal-products/constants/germinal-products-pages';
 import { countryAndSubdivisionNamesWithCountry } from '@resources/reference-data/reference-data';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 

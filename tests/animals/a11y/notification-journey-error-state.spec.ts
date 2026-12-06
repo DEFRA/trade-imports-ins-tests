@@ -6,11 +6,11 @@ import {
   govukConditionalRevealRadioOnOrigin,
   govukConditionalRevealRadiosOnReason,
   govukFileUploadButtonOnDocuments,
-} from '@utils/a11y-exclusions';
+} from '@page-objects/animals/a11y-exclusions';
 import { getRelativeDatePickerValue } from '@utils/date-utils';
 import { fileUploadPaths } from '@resources/file-upload/paths';
 import { writePaddedPdf } from '@resources/file-upload/padded-pdf';
-import { DOCUMENT_ISSUE_DATE, MAX_FILE_SIZE_BYTES, OVERSIZE_FILE_MESSAGE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE, MAX_FILE_SIZE_BYTES, OVERSIZE_FILE_MESSAGE } from '@domain/animals/constants/file-upload';
 
 const IDENTIFIER_MAX_LENGTH = 58;
 

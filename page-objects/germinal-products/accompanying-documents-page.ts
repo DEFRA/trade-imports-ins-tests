@@ -1,10 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { fileUploadTimeouts } from '@config/file-upload-timeouts';
-import type { GerminalDocumentAnswer } from '@domain/animals/constants/germinal-products-pages';
+import type { GerminalDocumentAnswer } from '@domain/germinal-products/constants/germinal-products-pages';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { DatePicker } from '@page-objects/shared/date-picker';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
-import { DOCUMENT_ISSUE_DATE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE } from '@domain/germinal-products/constants/file-upload';
 import { eicarPdfUpload } from '@utils/eicar-upload';
 import { timestampedReference } from '@utils/timestamped-reference';
 

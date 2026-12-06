@@ -1,6 +1,6 @@
 import { type Locator } from '@playwright/test';
-import { speciesLabel, type CommodityLine } from '@domain/animals/constants/commodity-lines';
-import { GERMINAL_COMMODITY_DETAILS } from '@domain/animals/constants/germinal-products-pages';
+import { speciesLabel, type CommodityLine } from '@domain/germinal-products/constants/commodity-lines';
+import { GERMINAL_COMMODITY_DETAILS } from '@domain/germinal-products/constants/germinal-products-pages';
 import { GerminalProductsSelectedCommoditiesTable } from '@page-objects/germinal-products/selected-commodities-table';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';

@@ -16,7 +16,7 @@ import {
   pickerSearchBox,
   pickerSearchButton,
   pickerSearchRow,
-} from '@page-objects/shared/address-picker-results';
+} from '@page-objects/germinal-products/address-picker-results';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
 export class GerminalProductsPartyPickerPage extends NotificationPage {

@@ -4,7 +4,7 @@ import {
   germinalBuffaloLine,
   germinalCattleLine,
   germinalIdentificationAnswers,
-} from '@domain/animals/constants/germinal-products-pages';
+} from '@domain/germinal-products/constants/germinal-products-pages';
 
 test.describe('Germinal products identified rule', () => {
   test('submits once the lone species has a donor', async ({ germinalProductsJourney, germinalProductsPages }) => {

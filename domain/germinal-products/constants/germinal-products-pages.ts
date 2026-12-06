@@ -1,9 +1,9 @@
-import type { CommodityLine } from '@domain/animals/constants/commodity-lines';
-import { type CountryCode, countryCodes } from '@domain/animals/constants/country-codes';
-import { documentTypes } from '@domain/animals/constants/document-types';
-import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
-import { pointOfEntries } from '@domain/animals/constants/point-of-entries';
-import { transporters } from '@domain/animals/constants/transporters';
+import type { CommodityLine } from '@domain/germinal-products/constants/commodity-lines';
+import { type CountryCode, countryCodes } from '@domain/germinal-products/constants/country-codes';
+import { documentTypes } from '@domain/germinal-products/constants/document-types';
+import { meansOfTransport } from '@domain/germinal-products/constants/means-of-transport';
+import { pointOfEntries } from '@domain/germinal-products/constants/point-of-entries';
+import { transporters } from '@domain/germinal-products/constants/transporters';
 import {
   CONSIGNEE_NAME,
   CONSIGNOR_NAME,

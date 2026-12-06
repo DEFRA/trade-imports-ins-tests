@@ -2,7 +2,7 @@ import { CONSIGNMENT_ADDRESSES_CHANGE_LINK } from '@domain/animals/constants/con
 import { test, expect } from '@fixtures';
 import { fileUploadPaths } from '@resources/file-upload/paths';
 import { expectOpenFromReview, expectSaveAndContinueWalk } from '@page-objects/shared/journey-checks';
-import { DOCUMENT_ISSUE_DATE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE } from '@domain/animals/constants/file-upload';
 import { HEALTH_CERTIFICATE_DOCUMENT_REFERENCE } from '@domain/animals/constants/journey-options';
 
 test.describe('Change from check your answers', { tag: '@duplicated-in-frontend' }, () => {

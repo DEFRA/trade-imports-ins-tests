@@ -1,7 +1,7 @@
 import { test, expect } from '@fixtures';
 import { SET_BASES } from '@page-objects/shared/sets';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
-import { GERMINAL_SERVICE_NAVIGATION } from '@domain/animals/constants/germinal-products-pages';
+import { GERMINAL_SERVICE_NAVIGATION } from '@domain/germinal-products/constants/germinal-products-pages';
 
 const GERMINAL_REFERENCE = /^GBN-AG-\d{2}-[0-9A-HJKMNP-TV-Z]{6}$/;
 const ORIGIN_PAGE_TITLE = 'Origin of the import - Import notification service - GOV.UK';

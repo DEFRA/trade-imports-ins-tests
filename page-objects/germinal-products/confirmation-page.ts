@@ -1,5 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
-import { GERMINAL_CONFIRMATION } from '@domain/animals/constants/germinal-products-pages';
+import { GERMINAL_CONFIRMATION } from '@domain/germinal-products/constants/germinal-products-pages';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 

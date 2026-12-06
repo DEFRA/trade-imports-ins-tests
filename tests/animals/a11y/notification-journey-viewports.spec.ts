@@ -1,5 +1,5 @@
 import { test, WCAG_STANDARD, scanViewports } from '@fixtures/a11y';
-import { govukFileUploadButtonOnDocuments } from '@utils/a11y-exclusions';
+import { govukFileUploadButtonOnDocuments } from '@page-objects/animals/a11y-exclusions';
 import { scanNarrowPage } from '@utils/narrow-page-scan';
 
 const narrowViewports = {

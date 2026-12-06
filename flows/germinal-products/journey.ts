@@ -8,12 +8,12 @@ import {
   germinalCattleLine,
   germinalCommodityAnswers,
   germinalIdentificationAnswers,
-} from '@domain/animals/constants/germinal-products-pages';
-import { importReasons } from '@domain/animals/constants/import-reasons';
-import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
-import { type CommodityLine } from '@domain/animals/constants/commodity-lines';
-import { type MeansOfTransport, meansOfTransport } from '@domain/animals/constants/means-of-transport';
-import { type PointOfEntry } from '@domain/animals/constants/point-of-entries';
+} from '@domain/germinal-products/constants/germinal-products-pages';
+import { importReasons } from '@domain/germinal-products/constants/import-reasons';
+import { internalMarketPurposes } from '@domain/germinal-products/constants/internal-market-purposes';
+import { type CommodityLine } from '@domain/germinal-products/constants/commodity-lines';
+import { type MeansOfTransport, meansOfTransport } from '@domain/germinal-products/constants/means-of-transport';
+import { type PointOfEntry } from '@domain/germinal-products/constants/point-of-entries';
 import { GERMINAL_PRODUCTS } from '@domain/ins/constants/notification-types';
 import type { JourneyContext } from '@flows/shared/journey-context';
 import type { GerminalProductsPages } from '@page-objects';

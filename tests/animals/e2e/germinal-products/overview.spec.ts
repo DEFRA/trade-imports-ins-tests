@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { GERMINAL_OVERVIEW, germinalBuffaloLine, germinalCattleLine } from '@domain/animals/constants/germinal-products-pages';
+import { GERMINAL_OVERVIEW, germinalBuffaloLine, germinalCattleLine } from '@domain/germinal-products/constants/germinal-products-pages';
 
 test.describe('Germinal products overview', () => {
   test('titles the page Overview', async ({ germinalProductsJourney, pages }) => {

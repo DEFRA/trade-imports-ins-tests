@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { GERMINAL_DOCUMENTS, germinalItahcDocument } from '@domain/animals/constants/germinal-products-pages';
+import { GERMINAL_DOCUMENTS, germinalItahcDocument } from '@domain/germinal-products/constants/germinal-products-pages';
 import { expectInVisualOrder } from '@page-objects/shared/layout-checks';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
 import { timestampedReference } from '@utils/timestamped-reference';

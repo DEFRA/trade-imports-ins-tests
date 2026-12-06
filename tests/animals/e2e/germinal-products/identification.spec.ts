@@ -5,7 +5,7 @@ import {
   germinalCommodityAnswers,
   germinalIdentificationAnswers,
   germinalIdentificationChecks,
-} from '@domain/animals/constants/germinal-products-pages';
+} from '@domain/germinal-products/constants/germinal-products-pages';
 import { NOTIFICATION_SUBMITTED } from '@domain/animals/models/db/outbox-event-document';
 import { withOutbox } from '@flows/animals/outbox';
 import { storedNotification } from '@flows/animals/stored-notification';

@@ -1,6 +1,6 @@
 import { test, expect } from '@fixtures';
-import { countryCodes } from '@domain/animals/constants/country-codes';
-import { GERMINAL_ORIGIN, GERMINAL_OVERVIEW, germinalAnswers } from '@domain/animals/constants/germinal-products-pages';
+import { countryCodes } from '@domain/germinal-products/constants/country-codes';
+import { GERMINAL_ORIGIN, GERMINAL_OVERVIEW, germinalAnswers } from '@domain/germinal-products/constants/germinal-products-pages';
 import { SET_BASES } from '@page-objects/shared/sets';
 import { countryAndSubdivisionNamesWithCountry } from '@resources/reference-data/reference-data';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';

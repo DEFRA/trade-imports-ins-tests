@@ -3,7 +3,7 @@ import { NotificationPage, originOf } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 import { TypeAhead } from '@page-objects/shared/type-ahead';
 import type { YesNoValue } from '@domain/shared/constants/yes-no-values';
-import { GERMINAL_ORIGIN } from '@domain/animals/constants/germinal-products-pages';
+import { GERMINAL_ORIGIN } from '@domain/germinal-products/constants/germinal-products-pages';
 
 export class GerminalProductsOriginOfImportPage extends NotificationPage {
   public readonly country: TypeAhead;

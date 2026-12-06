@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { GERMINAL_OVERVIEW, germinalAnswers } from '@domain/animals/constants/germinal-products-pages';
+import { GERMINAL_OVERVIEW, germinalAnswers } from '@domain/germinal-products/constants/germinal-products-pages';
 import { addressRoles, heldAsConsignor, rolesFieldOf } from '@domain/shared/constants/address-types';
 import { GerminalProductsAddressesPage, type PartyRole } from '@page-objects/germinal-products/addresses-page';
 import { newHandshakeAddress, traderAddress } from '@domain/ins/constants/trader-address';

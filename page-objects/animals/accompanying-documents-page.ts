@@ -3,7 +3,7 @@ import { fileUploadTimeouts } from '@config/file-upload-timeouts';
 import type { AccompanyingDocumentAnswer } from '@domain/animals/constants/journey-options';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { DatePicker } from '@page-objects/shared/date-picker';
-import { DOCUMENT_ISSUE_DATE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE } from '@domain/animals/constants/file-upload';
 import { eicarPdfUpload } from '@utils/eicar-upload';
 import { timestampedReference } from '@utils/timestamped-reference';
 

@@ -9,7 +9,7 @@ import {
   expectedPickerAddressCellText,
   pickerResultsCount,
   RESULTS_COUNT,
-} from '@page-objects/shared/address-picker-results';
+} from '@page-objects/animals/address-picker-results';
 
 test.describe('Addresses picker', { tag: ['@duplicated-in-frontend', '@address-book'] }, () => {
   test('lists only addresses saved for the role; a record saved for two roles is listed on both', async ({
