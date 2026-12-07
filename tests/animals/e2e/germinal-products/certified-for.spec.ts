@@ -1,7 +1,7 @@
 import { test, expect } from '@fixtures';
 import { GERMINAL_REVIEW } from '@domain/germinal-products/constants/germinal-products-pages';
 import { NOTIFICATION_SUBMITTED } from '@domain/animals/models/db/outbox-event-document';
-import { withOutbox } from '@flows/animals/outbox';
+import { withOutbox } from '@adapters/db/animals-backend-outbox';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 
 const GERMINAL_PRODUCTS_LABEL = 'Germinal products';

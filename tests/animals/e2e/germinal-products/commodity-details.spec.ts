@@ -5,7 +5,7 @@ import {
   germinalCattleLine,
   germinalCommodityAnswers,
 } from '@domain/germinal-products/constants/germinal-products-pages';
-import { storedNotification } from '@flows/animals/stored-notification';
+import { storedNotification } from '@adapters/db/animals-backend-notification';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 
 const BOTH_SPECIES = [germinalCattleLine, germinalBuffaloLine];

@@ -1,7 +1,7 @@
 import { test, expect } from '@fixtures';
 import { notificationStatuses } from '@domain/animals/models/api/notification-status';
 import { STORED_NOTIFICATION_KEYS } from '@domain/animals/models/db/notification-document';
-import { storedNotification } from '@flows/animals/stored-notification';
+import { storedNotification } from '@adapters/db/animals-backend-notification';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 import { ALL_ANSWERS as answers, CPH_NUMBER } from '@domain/animals/constants/journey-options';
 import { storedCommodityNames } from '@domain/animals/constants/commodity-names';

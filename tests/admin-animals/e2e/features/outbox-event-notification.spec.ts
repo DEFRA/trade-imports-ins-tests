@@ -1,11 +1,12 @@
 import { MANDATORY_COMMODITY_LINES } from '@domain/animals/constants/journey-commodity-line-answers';
-import { storedNotification } from '@flows/animals/stored-notification';
+import { storedNotification } from '@adapters/db/animals-backend-notification';
 import { notificationStatuses } from '@domain/animals/models/api/notification-status';
 import { test, expect } from '@fixtures';
 import { ALL_ANSWERS as answers, CPH_NUMBER, MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
 import { countryCodes } from '@domain/animals/constants/country-codes';
 import { aggregateIdFor, GBN_AG_EXCHANGED_DOCUMENT_KEYS, NOTIFICATION_SUBMITTED } from '@domain/animals/models/db/outbox-event-document';
-import { actorWithNullableFields, EXPECTED_ACTOR, withOutbox } from '@flows/animals/outbox';
+import { withOutbox } from '@adapters/db/animals-backend-outbox';
+import { actorWithNullableFields, EXPECTED_ACTOR } from '@flows/animals/outbox-actor';
 import { yesNoValues } from '@domain/shared/constants/yes-no-values';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 

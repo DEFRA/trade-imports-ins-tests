@@ -4,7 +4,7 @@ import { dynamicsBaseTestTimeoutMs } from '@config/dynamics';
 import { defaultUser } from '@config/users';
 import { ALL_ANSWERS, MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
 import { NOTIFICATION_SUBMITTED } from '@domain/animals/models/db/outbox-event-document';
-import { withOutbox } from '@flows/animals/outbox';
+import { withOutbox } from '@adapters/db/animals-backend-outbox';
 import type { AnimalsDynamicsImporterNotification } from '@domain/animals/models/dynamics/importer-notification';
 import { yesNoValues } from '@domain/shared/constants/yes-no-values';
 import { test, expect } from '@fixtures';
