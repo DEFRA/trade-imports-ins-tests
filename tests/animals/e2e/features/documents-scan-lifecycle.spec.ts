@@ -3,7 +3,7 @@ import { DOCUMENT_ISSUE_DATE } from '@domain/animals/constants/file-upload';
 import { fileUploadPaths } from '@resources/file-upload/paths';
 import { fileUploadTimeouts } from '@config/file-upload-timeouts';
 import { eicarPdfUpload } from '@utils/eicar-upload';
-import { firstScanStatus } from '@utils/scan-status';
+import { firstScanStatus } from '@flows/animals/scan-status';
 
 test.describe('Documents scan lifecycle', { tag: '@duplicated-in-frontend' }, () => {
   test.beforeEach(async ({ animalsJourney }) => {

@@ -7,7 +7,7 @@ import { certificationPurposes } from '@domain/animals/constants/certification-p
 import { CPH_NUMBER_DISPLAY, MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { AIR_OR_SEA_OVERVIEW_TASKS, certificateDocument } from '@flows/animals/journey';
-import { expectEmptyTransitList } from '@utils/transit-countries-assertions';
+import { expectEmptyTransitList } from '@flows/animals/transit-countries-assertions';
 import { test, expect } from '@fixtures';
 
 test.describe('Save and continue through a new notification', () => {
