@@ -484,7 +484,7 @@ export class AnimalsJourney {
     }
     await this.animalsPages.overview.task('Transport details').click();
     await this.animalsPages.transporter.heading.waitFor(pageLoadWait);
-    await this.animalsPages.transporter.transporter(answers.transporter.display).check();
+    await this.animalsPages.transporter.chooseTransporter(answers.transporter.display);
     await this.animalsPages.transporter.saveAndReturnToOverview.click();
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
   }
@@ -824,7 +824,7 @@ export class AnimalsJourney {
     await pages.arrivalDetails.saveAndContinue.click();
 
     await pages.transporter.heading.waitFor(pageLoadWait);
-    await pages.transporter.transporter(MANDATORY_ANSWERS.transporter.display).check();
+    await pages.transporter.chooseTransporter(MANDATORY_ANSWERS.transporter.display);
     await pages.transporter.saveAndContinue.click();
 
     await pages.accompanyingDocuments.heading.waitFor(pageLoadWait);
@@ -842,7 +842,7 @@ export class AnimalsJourney {
     const pages = this.animalsPages;
 
     await pages.transporter.heading.waitFor(pageLoadWait);
-    await pages.transporter.transporter(transporter).check();
+    await pages.transporter.chooseTransporter(transporter);
     await pages.transporter.saveAndContinue.click();
 
     await pages.accompanyingDocuments.heading.waitFor(pageLoadWait);

@@ -106,12 +106,16 @@ export class BasePage {
     return this.page.getByRole('navigation', { name: 'Pagination', exact: true });
   }
 
+  protected nextPageLinkName = 'Next page';
+
+  protected previousPageLinkName = 'Previous page';
+
   get nextPageLink(): Locator {
-    return this.pagination.getByRole('link', { name: 'Next page', exact: true });
+    return this.pagination.getByRole('link', { name: this.nextPageLinkName, exact: true });
   }
 
   get previousPageLink(): Locator {
-    return this.pagination.getByRole('link', { name: 'Previous page', exact: true });
+    return this.pagination.getByRole('link', { name: this.previousPageLinkName, exact: true });
   }
 
   paginationPageLink(pageNumber: number): Locator {

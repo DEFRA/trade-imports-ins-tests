@@ -41,3 +41,5 @@ export const uniquelyNamedCommercialTransporter = () => ({
 });
 
 export const uniquelyNamedPrivateTransporter = () => handTypedPrivateTransporter(`Jean Dupont ${randomUUID().slice(0, 8)}`);
+
+export const TRANSPORTERS_A_PAGE = 8;
