@@ -1,6 +1,10 @@
 import { test, expect } from '@fixtures';
 import type { TransporterRequest } from '@adapters/http/address-book-api-client';
-import { COMMERCIAL_TRANSPORTER_COUNTRY_CODE, transporterTypes } from '@domain/ins/constants/transporter-types';
+import {
+  ADDRESS_BOOK_COMMERCIAL_APPROVAL_NUMBER,
+  addressBookCommercialTransporterRequest,
+} from '@domain/ins/constants/address-book-transporters';
+import { transporterTypes } from '@domain/ins/constants/transporter-types';
 import { transporterTab } from '@domain/ins/constants/address-book-types';
 
 const privateTransporter = (name: string): TransporterRequest => ({
@@ -12,18 +16,6 @@ const privateTransporter = (name: string): TransporterRequest => ({
   phone: '+44 1463 234567',
   email: 'ops@highland.example',
   type: transporterTypes.private,
-});
-
-const commercialTransporter = (name: string): TransporterRequest => ({
-  name,
-  addressLine1: '7 Dockside Way',
-  townOrCity: 'Belfast',
-  postcode: 'BT1 1AA',
-  countryCode: COMMERCIAL_TRANSPORTER_COUNTRY_CODE,
-  phone: '+44 28 9000 1122',
-  email: 'ops@dockside.example',
-  type: transporterTypes.commercial,
-  approvalNumber: 'NI/TA/RECORD/0001',
 });
 
 test.describe("A transporter's own page", () => {
@@ -48,13 +40,15 @@ test.describe("A transporter's own page", () => {
     addressBookApi,
   }) => {
     const commercialName = `Record Commercial Ltd ${Date.now()}`;
-    const commercial = await addressBookApi.createTransporter(commercialTransporter(commercialName));
+    const commercial = await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(commercialName));
 
     await insPages.addressBookTransporterView.open(commercial.id);
 
     const keys = insPages.addressBookTransporterView.summaryListKeys;
     await expect(keys.filter({ hasText: 'Approval number' })).toBeVisible();
-    await expect(insPages.addressBookTransporterView.summaryListValues.filter({ hasText: 'NI/TA/RECORD/0001' })).toBeVisible();
+    await expect(
+      insPages.addressBookTransporterView.summaryListValues.filter({ hasText: ADDRESS_BOOK_COMMERCIAL_APPROVAL_NUMBER }),
+    ).toBeVisible();
     await expect(insPages.addressBookTransporterView.summaryListValues.filter({ hasText: 'Northern Ireland' })).toBeVisible();
 
     const privateName = `Record Private Ltd ${Date.now()}`;

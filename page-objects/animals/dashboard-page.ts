@@ -10,6 +10,10 @@ export type ResultsRange = {
 };
 
 export class AnimalsDashboardPage extends BasePage {
+  protected override nextPageLinkName = 'Next';
+
+  protected override previousPageLinkName = 'Previous';
+
   readonly expectedUrl = SET_BASES.liveAnimals;
 
   get heading(): Locator {
@@ -124,18 +128,6 @@ export class AnimalsDashboardPage extends BasePage {
     if (total === 1) return 'Showing 1 Result';
     if (start === end) return `Showing ${start} of ${total} Results`;
     return `Showing ${start} to ${end} of ${total} Results`;
-  }
-
-  override get pagination(): Locator {
-    return this.page.locator('.govuk-pagination');
-  }
-
-  override get nextPageLink(): Locator {
-    return this.pagination.getByRole('link', { name: 'Next', exact: true });
-  }
-
-  override get previousPageLink(): Locator {
-    return this.pagination.getByRole('link', { name: 'Previous', exact: true });
   }
 
   async getPaginationTotalPages(): Promise<number> {
