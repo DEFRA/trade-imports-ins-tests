@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { handTypedPrivateTransporter, transporters } from '@domain/animals/constants/transporters';
+import { handTypedPrivateTransporter, TRANSPORTERS_A_PAGE, transporters } from '@domain/animals/constants/transporters';
 
 test.describe('Saving and cancelling a transporter add form', () => {
   test('a complete save returns to the list with the new transporter first and checked, under a one-time success banner, and persists it for the organisation', async ({
@@ -20,8 +20,7 @@ test.describe('Saving and cancelling a transporter add form', () => {
     await expect(animalsPages.transporter.heading).toBeVisible();
     await expect(animalsPages.transporter.successBanner).toContainText(`${name} transporter added`);
     const namesAfterAdding = await animalsPages.transporter.listedTransporterNames.allTextContents();
-    expect(namesAfterAdding[0]).toBe(name);
-    expect(namesAfterAdding.slice(1)).toEqual(expect.arrayContaining(namesBeforeAdding));
+    expect(namesAfterAdding).toEqual([name, ...namesBeforeAdding].slice(0, TRANSPORTERS_A_PAGE));
     await expect(animalsPages.transporter.transporter(name)).toBeChecked();
 
     await animalsPages.transporter.open(referenceNumber);
@@ -37,7 +36,7 @@ test.describe('Saving and cancelling a transporter add form', () => {
     const typedName = `Abandoned Commercial Transporter ${Date.now()}`;
 
     await animalsJourney.toTransporter();
-    await animalsPages.transporter.transporter(chosen).check();
+    await animalsPages.transporter.chooseTransporter(chosen);
     await animalsPages.transporter.saveAndReturnToOverview.click();
     await expect(animalsPages.overview.heading).toBeVisible();
 

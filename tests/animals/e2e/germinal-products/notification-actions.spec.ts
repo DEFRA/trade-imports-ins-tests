@@ -12,6 +12,8 @@ import {
   germinalTwoLineAnswers,
 } from '@domain/germinal-products/constants/germinal-products-pages';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
+import { storedNotificationWithOutboxEvents } from '@adapters/db/animals-backend-notification';
+import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 
 const TWO_LINE_QUANTITY_TOTAL = String(germinalTwoLineAnswers.reduce((total, { quantity }) => total + Number(quantity), 0));
 
@@ -106,6 +108,32 @@ test.describe('Germinal products notification actions', () => {
 
     await animalsPages.overview.open(copyReference);
     await expectPageNotFound(pages.page);
+  });
+
+  test('submit, amend, cancel amend, copy as new and delete store each germinal notification and write no outbox event', async ({
+    germinalProductsJourney,
+    germinalProductsPages,
+  }) => {
+    skipUnlessComposeEnvironment('the stored records and outbox are read from Mongo directly, which only the compose stack exposes');
+    const sourceReference = await germinalProductsJourney.toCancelAmendConfirmation();
+    const view = germinalProductsPages.notificationView;
+    await germinalProductsPages.notificationCancelAmend.confirm.click();
+    await view.viewHeader.reference.waitFor();
+    await view.viewHeader.btnCopy.click();
+    await germinalProductsPages.overview.heading.waitFor();
+    const copyReference = germinalProductsPages.overview.referenceNumberFromUrl();
+    await view.open(sourceReference);
+    await view.viewHeader.btnDelete.click();
+    await germinalProductsPages.deleteNotification.confirmDelete.click();
+    await germinalProductsPages.dashboard.deletedBanner.waitFor();
+
+    const source = await storedNotificationWithOutboxEvents(sourceReference);
+    const copy = await storedNotificationWithOutboxEvents(copyReference);
+
+    expect(source.document).toMatchObject({ category: 'GERMINAL_PRODUCTS', status: 'DELETED' });
+    expect(copy.document).toMatchObject({ category: 'GERMINAL_PRODUCTS', status: 'DRAFT' });
+    expect(source.outboxEvents).toEqual([]);
+    expect(copy.outboxEvents).toEqual([]);
   });
 
   test('Delete asks first with the total quantity of two lines, and Yes, delete lands on the germinal list without the notification', async ({

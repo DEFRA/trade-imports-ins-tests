@@ -1,7 +1,6 @@
 import { test, expect } from '@fixtures';
 import { GERMINAL_REVIEW } from '@domain/germinal-products/constants/germinal-products-pages';
-import { NOTIFICATION_SUBMITTED } from '@domain/animals/models/db/outbox-event-document';
-import { withOutbox } from '@adapters/db/animals-backend-outbox';
+import { storedNotificationWithOutboxEvents } from '@adapters/db/animals-backend-notification';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 
 const GERMINAL_PRODUCTS_LABEL = 'Germinal products';
@@ -23,20 +22,21 @@ test.describe('Germinal products certified for', () => {
     await expect(card.getByRole('link')).toHaveCount(0);
   });
 
-  test('publishes Germinal products as the GOODS_CERTIFIED_AS clause of the submitted event', async ({
+  test('stores a submitted germinal products notification certified for germinal-products and writes no outbox event', async ({
     germinalProductsJourney,
     journeyContext,
   }) => {
     test.slow();
-    skipUnlessComposeEnvironment('outbox assertions read Mongo directly, which only the compose stack exposes');
+    skipUnlessComposeEnvironment('the stored record and outbox are read from Mongo directly, which only the compose stack exposes');
     await germinalProductsJourney.toConfirmation();
 
-    const doc = await withOutbox((outbox) => outbox.singleEventOf(journeyContext.referenceNumber, NOTIFICATION_SUBMITTED));
+    const { document, outboxEvents } = await storedNotificationWithOutboxEvents(journeyContext.referenceNumber);
 
-    expect(doc.data.exchangedDocument.firstSignatoryAuthentication?.includedClause).toContainEqual({
-      identifier: 'GOODS_CERTIFIED_AS',
-      content: 'GERMINAL_PRODUCTS',
-      urlId: 'https://refdata.tbc.defra.gov.uk/gbn-ag-goods-certified-as',
+    expect(document).toMatchObject({
+      category: 'GERMINAL_PRODUCTS',
+      status: 'SUBMITTED',
+      notification: { additionalDetails: { certifiedFor: 'germinal-products' } },
     });
+    expect(outboxEvents).toEqual([]);
   });
 });

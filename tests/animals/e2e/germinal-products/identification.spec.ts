@@ -6,9 +6,7 @@ import {
   germinalIdentificationAnswers,
   germinalIdentificationChecks,
 } from '@domain/germinal-products/constants/germinal-products-pages';
-import { NOTIFICATION_SUBMITTED } from '@domain/animals/models/db/outbox-event-document';
-import { withOutbox } from '@adapters/db/animals-backend-outbox';
-import { storedNotification } from '@adapters/db/animals-backend-notification';
+import { storedNotification, storedNotificationWithOutboxEvents } from '@adapters/db/animals-backend-notification';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 
 const answers = germinalIdentificationAnswers;
@@ -125,45 +123,33 @@ test.describe('Germinal products Identification details', () => {
     ]);
   });
 
-  test('publishes a species trade line holding exactly the profile fields, with none of the four answers', async ({
-    notificationApi,
-    journeyContext,
+  test('stores every answer the journey captures, the commodity code and temperature on the commodity and the rest on its species line, and writes no outbox event', async ({
+    germinalProductsJourney,
   }) => {
     test.slow();
-    skipUnlessComposeEnvironment('the published event is read from Mongo directly, which only the compose stack exposes');
-    const draft = await notificationApi.createNotification({
-      commodities: [
-        {
-          commodityCode: germinalCattleLine.commodityCode,
-          species: [
-            {
-              text: germinalCattleLine.latinName,
-              commonName: germinalCattleLine.commonName,
-              quantity: Number(germinalCommodityAnswers.quantity),
-              donorNameOrId: answers.donor,
-              collectionDate: answers.collectionDateIso,
-              productionDate: answers.productionDateIso,
-              identificationMark: answers.identificationMark,
-            },
-          ],
-        },
-      ],
+    skipUnlessComposeEnvironment('the stored record and outbox are read from Mongo directly, which only the compose stack exposes');
+    const referenceNumber = await germinalProductsJourney.toSubmittedView();
+
+    const { document, outboxEvents } = await storedNotificationWithOutboxEvents(referenceNumber);
+
+    expect(document.category).toBe('GERMINAL_PRODUCTS');
+    const [commodity] = document.notification.commodities;
+    expect(commodity).toMatchObject({
+      commodityCode: germinalCattleLine.commodityCode,
+      temperature: germinalCommodityAnswers.temperature.toLowerCase(),
     });
-    journeyContext.recordReferenceNumber(draft.referenceNumber);
-    await notificationApi.submitNotification(draft.referenceNumber, draft.concurrencyToken);
-
-    const event = await withOutbox((outbox) => outbox.singleEventOf(draft.referenceNumber, NOTIFICATION_SUBMITTED));
-
-    const [tradeLine] = event.data.specifiedConsignment.includedConsignmentItem?.[0].includedTradeLineItem ?? [];
-    expect(Object.keys(tradeLine).sort()).toEqual([
-      'applicableClassification',
-      'commonName',
-      'description',
-      'individualTradeProductInstance',
-      'physicalReferencedLogisticsPackage',
-      'scientificName',
-      'specifiedLineTradeDelivery',
-    ]);
+    expect(commodity.species).toHaveLength(1);
+    expect(commodity.species[0]).toMatchObject({
+      text: germinalCattleLine.latinName,
+      quantity: Number(germinalCommodityAnswers.quantity),
+      noOfPackages: Number(germinalCommodityAnswers.packages),
+      donorNameOrId: answers.donor,
+      collectionDate: answers.collectionDateIso,
+      productionDate: answers.productionDateIso,
+      identificationMark: answers.identificationMark,
+    });
+    expect(String(commodity.species[0].totalGrossWeight)).toBe(germinalCommodityAnswers.decimalWeight);
+    expect(outboxEvents).toEqual([]);
   });
 
   test('goes back to Commodity details', async ({ germinalProductsPages }) => {
