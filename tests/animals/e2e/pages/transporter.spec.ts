@@ -223,6 +223,7 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     const token = await addTransportersPastOnePage(addressBookApi);
     await animalsJourney.toTransporter();
     await searchForTokenAndWaitForItsRows(transporter, token);
+    await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
     await transporter.nextPageLink.click();
     await expect(transporter.listedTransporters).toHaveCount(1);
     const nameOnLaterPage = (await transporter.listedTransporterNames.first().innerText()).trim();
