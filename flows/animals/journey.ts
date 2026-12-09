@@ -67,6 +67,7 @@ type AnimalIdentifiers = Pick<
   | 'passportNumber'
   | 'microchip'
   | 'tattoo'
+  | 'identificationNumber'
   | 'flockId'
   | 'classification'
   | 'hatchingDate'
@@ -576,6 +577,9 @@ export class AnimalsJourney {
     }
     if (identifiers.tattoo) {
       await identification.cardTattoo(card).fill(identifiers.tattoo);
+    }
+    if (identifiers.identificationNumber) {
+      await identification.cardIdentificationNumber(card).fill(identifiers.identificationNumber);
     }
     if (identifiers.flockId) {
       await identification.cardFlockId(card).fill(identifiers.flockId);

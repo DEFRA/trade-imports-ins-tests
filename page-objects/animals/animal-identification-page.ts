@@ -8,6 +8,7 @@ const PASSPORT_LABEL = 'Passport';
 const MICROCHIP_LABEL = 'Microchip or transponder';
 const HORSE_NAME_LABEL = 'Horse name';
 const TATTOO_LABEL = 'Tattoo';
+const IDENTIFICATION_NUMBER_LABEL = 'Identification number';
 const FLOCK_ID_LABEL = 'Flock ID';
 const CLASSIFICATION_LABEL = 'Classification';
 const HATCHING_DATE_LABEL = 'Hatching date';
@@ -126,6 +127,10 @@ export class AnimalsAnimalIdentificationPage extends NotificationPage {
 
   cardDescription(card: Locator): Locator {
     return this.cardField(card, DESCRIPTION_LABEL);
+  }
+
+  cardIdentificationNumber(card: Locator): Locator {
+    return this.cardField(card, IDENTIFICATION_NUMBER_LABEL);
   }
 
   cardFlockId(card: Locator): Locator {

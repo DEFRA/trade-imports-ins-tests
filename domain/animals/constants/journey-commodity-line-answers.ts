@@ -9,6 +9,7 @@ export type CommodityLineAnswer = {
   passportNumber?: string;
   microchip?: string;
   tattoo?: string;
+  identificationNumber?: string;
   flockId?: string;
   /** The classification's stored code, as the dropdown's option value. */
   classification?: string;
@@ -82,6 +83,7 @@ export const ALL_COMMODITY_LINES = {
     ...MANDATORY_COMMODITY_LINES.cattle,
     noOfPackages: 5,
     passportNumber: 'PASSPORT-0001',
+    identificationNumber: 'ID-0001',
   },
   domesticCat: {
     ...MANDATORY_COMMODITY_LINES.domesticCat,
