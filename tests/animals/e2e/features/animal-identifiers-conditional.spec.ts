@@ -35,7 +35,7 @@ test.describe('Animal identifiers — conditional identifier surface', { tag: '@
     await expect(unitRow.getByRole('cell', { name: catLine.passportNumber, exact: true })).toBeVisible();
   });
 
-  test('a commodity asked for additional details asks for description then identification details after its own identifier, refuses an over-long identification details value, and shows both saved values when the notification is reopened, while a cattle line keeps its passport and ear tag', async ({
+  test('a commodity asked for additional details asks for description then identification details after its own identifiers and classification, refuses an over-long identification details value, and shows both saved values when the notification is reopened, while a cattle line keeps its passport and ear tag', async ({
     animalsJourney,
     animalsPages,
   }) => {
@@ -55,6 +55,10 @@ test.describe('Animal identifiers — conditional identifier surface', { tag: '@
     const ostrichCard = identification.speciesCard(ostrichLine.species);
     await expect(identification.cardEntryLabels(ostrichCard)).toHaveText([
       'Microchip or transponder',
+      'Leg ring or band',
+      'Mark or clip',
+      'Unique code',
+      'Classification',
       'Description',
       'Identification details',
     ]);
@@ -70,6 +74,10 @@ test.describe('Animal identifiers — conditional identifier surface', { tag: '@
     await expect(identification.cardColumnHeadings(ostrichCard)).toHaveText([
       'Animal',
       'Microchip or transponder',
+      'Leg ring or band',
+      'Mark or clip',
+      'Unique code',
+      'Classification',
       'Description',
       'Identification details',
       'Actions',
