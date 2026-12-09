@@ -41,7 +41,9 @@ test.describe('Save and continue through a new notification', () => {
       );
 
       const transportDetails = animalsPages.notificationView.summaryCard('Transport details');
-      await expect(animalsPages.notificationView.summaryValue(transportDetails, 'Name')).toContainText('García Livestock Transport SL');
+      await expect(animalsPages.notificationView.summaryValue(transportDetails, 'Name')).toContainText(
+        MANDATORY_ANSWERS.transporter.display,
+      );
 
       const documentCard = animalsPages.notificationView.documentCard(1);
       await expect(animalsPages.notificationView.summaryKeys(documentCard)).toHaveText([
