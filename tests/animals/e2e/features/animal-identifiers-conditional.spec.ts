@@ -117,6 +117,50 @@ test.describe('Animal identifiers — conditional identifier surface', { tag: '@
     await expect(savedRow.getByRole('cell', { name: donkeyLine.passportNumber, exact: true })).toBeVisible();
   });
 
+  test('a day-old-chick card asks for a flock ID, a classification dropdown of the six poultry values and a hatching date, and reads the classification back by its label and the date as d/m/yyyy text', async ({
+    animalsJourney,
+    animalsPages,
+  }) => {
+    const chickenLine = ALL_COMMODITY_LINES.chicken;
+    await animalsJourney.toAnimalIdentificationWithCounts([{ species: chickenLine.species, animalCount: 1 }]);
+    const identification = animalsPages.animalIdentification;
+    const referenceNumber = identification.referenceNumberFromUrl();
+    const chickenCard = identification.speciesCard(chickenLine.species);
+
+    await expect(identification.cardEntryLabels(chickenCard)).toHaveText([
+      'Flock ID',
+      'Classification',
+      'Description',
+      'Identification details',
+      'Hatching date',
+    ]);
+    await expect(identification.cardClassification(chickenCard).locator('option')).toHaveText([
+      'Select a classification',
+      'Broilers',
+      'Grandparent',
+      'Laying pullets',
+      'Parents',
+      'Pure line',
+      'Others',
+    ]);
+
+    await animalsJourney.saveAnimalIdentifiers(chickenCard, chickenLine);
+    await identification.open(referenceNumber);
+
+    await expect(identification.cardColumnHeadings(chickenCard)).toHaveText([
+      'Animal',
+      'Flock ID',
+      'Classification',
+      'Description',
+      'Identification details',
+      'Hatching date',
+      'Actions',
+    ]);
+    const chickenRow = identification.savedAnimalRow(chickenLine.species, 1);
+    await expect(chickenRow.getByRole('cell', { name: 'Laying pullets', exact: true })).toBeVisible();
+    await expect(chickenRow.getByRole('cell', { name: chickenLine.hatchingDate, exact: true })).toBeVisible();
+  });
+
   test('a notification with no commodity line that asks for the identification page is sent to commodity selection', async ({
     animalsJourney,
     animalsPages,
