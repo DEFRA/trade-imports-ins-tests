@@ -1,4 +1,5 @@
 import { commodityLines, speciesLabel } from '@domain/animals/constants/commodity-lines';
+import { MANDATORY_COMMODITY_LINES } from '@domain/animals/constants/journey-commodity-line-answers';
 import { test, expect } from '@fixtures';
 
 const EAR_TAG_ONE_OVER_LIMIT = 'X'.repeat(59);
@@ -215,5 +216,29 @@ test.describe('Animal identification sections and species cards', { tag: '@dupli
     await expect(animalsPages.animalIdentification.heading).toBeVisible();
     await expect(animalsPages.animalIdentification.selectedCommodities.bodyRows).toHaveCount(1);
     await expect(animalsPages.animalIdentification.selectedCommodities.rowFor(commodityLines.cattle)).toBeVisible();
+  });
+});
+
+test.describe('Identification details task on the overview with 3 cattle declared', { tag: '@duplicated-in-frontend' }, () => {
+  const { cattle } = MANDATORY_COMMODITY_LINES;
+
+  test('Identification details reads To do with 0 and 1 of 3 animals identified, and Complete once all 3 are identified', async ({
+    animalsSeededJourney,
+    animalsJourney,
+    animalsPages,
+    journeyContext,
+  }) => {
+    test.slow();
+    await animalsSeededJourney.createReadyDraftWithThreeUnidentifiedCattle();
+    await animalsPages.overview.open(journeyContext.referenceNumber);
+    await expect(animalsPages.overview.taskStatus('Identification details')).toHaveText('To do');
+
+    await animalsJourney.identifyAnimalsFromOverview(cattle.species, [{ earTag: 'UK123456789012' }]);
+
+    await expect(animalsPages.overview.taskStatus('Identification details')).toHaveText('To do');
+
+    await animalsJourney.identifyAnimalsFromOverview(cattle.species, [{ earTag: 'UK123456789013' }, { earTag: 'UK123456789014' }]);
+
+    await expect(animalsPages.overview.taskStatus('Identification details')).toHaveText('Complete');
   });
 });

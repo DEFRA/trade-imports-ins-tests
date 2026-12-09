@@ -275,7 +275,7 @@ test.describe('Hub groups and check-your-answers rows', { tag: '@duplicated-in-f
     }
   });
 
-  test('the review names each of two cattle species short of an identifier and links to its species block', async ({
+  test('names identification details once for two unidentified cattle species and links to Identification details', async ({
     animalsJourney,
     animalsPages,
   }) => {
@@ -286,13 +286,9 @@ test.describe('Hub groups and check-your-answers rows', { tag: '@duplicated-in-f
       { species: bison, animalCount: 1 },
     ]);
 
-    for (const species of [cattle, bison]) {
-      const heading = speciesBlockHeading(species);
-      await animalsPages.notificationView.errorSummary
-        .getByRole('link', { name: `Enter at least 1 animal identifier for ${species.latinName.toLowerCase()}` })
-        .click();
-      await expect(animalsPages.notificationView.speciesBlock(species)).toBeFocused();
-      await expect(animalsPages.notificationView.speciesBlock(species).getByRole('heading', { name: heading })).toBeVisible();
-    }
+    const identificationEntry = animalsPages.notificationView.errorSummary.getByRole('link', { name: 'Complete identification details' });
+    await expect(identificationEntry).toHaveCount(1);
+    await identificationEntry.click();
+    await expect(animalsPages.animalIdentification.heading).toBeVisible();
   });
 });

@@ -332,13 +332,31 @@ export class AnimalsJourney {
 
   async answerAnimalIdentification(answers: NotificationAnswers = MANDATORY_ANSWERS): Promise<void> {
     const { commodityLines: lines } = answers;
-    await this.animalsPages.overview.task('Identification details').click();
-    await this.animalsPages.animalIdentification.heading.waitFor(pageLoadWait);
     const { animalIdentification: identification } = this.animalsPages;
-    for (const line of lines) {
-      await this.fillAnimalIdentifiers(identification.speciesCard(line.species), line);
-    }
-    await identification.saveAndReturnToOverview.click();
+    await this.identifyFromOverview(async () => {
+      for (const line of lines) {
+        await this.fillAnimalIdentifiers(identification.speciesCard(line.species), line);
+      }
+    });
+  }
+
+  async identifyAnimalsFromOverview(species: CommodityLine, animals: AnimalIdentifiers[]): Promise<void> {
+    const { animalIdentification: identification } = this.animalsPages;
+    await this.identifyFromOverview(async () => {
+      const card = identification.speciesCard(species);
+      let savedCount = await identification.savedAnimalsRows(species).count();
+      for (const animal of animals) {
+        await this.saveAnimalIdentifiers(card, animal);
+        savedCount += 1;
+        await expect(identification.savedAnimalsRows(species)).toHaveCount(savedCount);
+      }
+    });
+  }
+
+  private async identifyFromOverview(identify: () => Promise<void>): Promise<void> {
+    await this.openIdentificationFromOverview();
+    await identify();
+    await this.animalsPages.animalIdentification.saveAndReturnToOverview.click();
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
   }
 

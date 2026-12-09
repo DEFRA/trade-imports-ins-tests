@@ -1,6 +1,7 @@
 import { CONSIGNMENT_ADDRESSES_INCOMPLETE, ADDRESSES_SECTION } from '@domain/animals/constants/consignment-addresses-page';
 import { commodityLines } from '@domain/animals/constants/commodity-lines';
 import { ITAHC_DOCUMENT_TYPE_LABEL } from '@domain/animals/constants/document-types';
+import { MANDATORY_COMMODITY_LINES } from '@domain/animals/constants/journey-commodity-line-answers';
 import { test, expect } from '@fixtures';
 import type { AnimalsSeededJourney } from '@flows/animals/seeded-journey';
 import type { AnimalsPages } from '@page-objects';
@@ -123,6 +124,68 @@ test.describe('Notification view states', { tag: '@duplicated-in-frontend' }, ()
 
     test('Continue moves on to the declaration', async ({ pages, animalsPages }) => {
       await animalsPages.notificationView.continueButton.click();
+      await expect(pages.page).toHaveURL(/\/declaration$/);
+      await expect(animalsPages.declaration.heading).toBeVisible();
+    });
+  });
+
+  test.describe('DRAFT ready to submit with 3 cattle declared', () => {
+    const IDENTIFICATION_INCOMPLETE = 'Complete identification details';
+    const { cattle } = MANDATORY_COMMODITY_LINES;
+
+    test('Continue with no animal identified stays put, names identification details and its link opens Identification details', async ({
+      animalsSeededJourney,
+      animalsNotificationActions,
+      animalsPages,
+      pages,
+      journeyContext,
+    }) => {
+      await animalsSeededJourney.createReadyDraftWithThreeUnidentifiedCattle();
+      await animalsNotificationActions.toNotificationView(journeyContext.referenceNumber);
+      await animalsPages.notificationView.continueButton.click();
+
+      await expect(pages.page).toHaveURL(/\/notification-view\?refused=1$/);
+      await expect(animalsPages.notificationView.errorSummary).toContainText('There is a problem');
+      await expect(animalsPages.notificationView.errorSummaryLinks).toHaveText([IDENTIFICATION_INCOMPLETE]);
+      await animalsPages.notificationView.errorSummaryLinks.click();
+      await expect(animalsPages.animalIdentification.heading).toBeVisible();
+    });
+
+    test('Continue with 1 of 3 identified stays put and names identification details', async ({
+      animalsSeededJourney,
+      animalsJourney,
+      animalsPages,
+      pages,
+      journeyContext,
+    }) => {
+      await animalsSeededJourney.createReadyDraftWithThreeUnidentifiedCattle();
+      await animalsPages.overview.open(journeyContext.referenceNumber);
+      await animalsJourney.identifyAnimalsFromOverview(cattle.species, [{ earTag: 'UK123456789013' }]);
+      await animalsJourney.openReviewFromOverview();
+      await animalsPages.notificationView.continueButton.click();
+
+      await expect(pages.page).toHaveURL(/\/notification-view\?refused=1$/);
+      await expect(animalsPages.notificationView.errorSummaryLinks).toHaveText([IDENTIFICATION_INCOMPLETE]);
+    });
+
+    test('Continue with all 3 identified moves on to the declaration', async ({
+      animalsSeededJourney,
+      animalsJourney,
+      animalsPages,
+      pages,
+      journeyContext,
+    }) => {
+      test.slow();
+      await animalsSeededJourney.createReadyDraftWithThreeUnidentifiedCattle();
+      await animalsPages.overview.open(journeyContext.referenceNumber);
+      await animalsJourney.identifyAnimalsFromOverview(cattle.species, [
+        { earTag: 'UK123456789012' },
+        { earTag: 'UK123456789013' },
+        { earTag: 'UK123456789014' },
+      ]);
+      await animalsJourney.openReviewFromOverview();
+      await animalsPages.notificationView.continueButton.click();
+
       await expect(pages.page).toHaveURL(/\/declaration$/);
       await expect(animalsPages.declaration.heading).toBeVisible();
     });
