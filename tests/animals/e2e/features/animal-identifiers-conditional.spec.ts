@@ -18,7 +18,7 @@ test.describe('Animal identifiers — conditional identifier surface', { tag: '@
     await expect(animalsPages.animalIdentification.horseName).toBeHidden();
 
     const catCard = animalsPages.animalIdentification.speciesCard(commodityLines.domesticCat);
-    await expect(animalsPages.animalIdentification.cardEntryLabels(catCard)).toHaveText(['Passport', 'Microchip', 'Tattoo']);
+    await expect(animalsPages.animalIdentification.cardEntryLabels(catCard)).toHaveText(['Passport', 'Microchip or transponder', 'Tattoo']);
 
     const catLine = MANDATORY_COMMODITY_LINES.domesticCat;
     await animalsJourney.saveAnimalIdentifiers(catCard, catLine);
@@ -27,7 +27,7 @@ test.describe('Animal identifiers — conditional identifier surface', { tag: '@
     await expect(animalsPages.animalIdentification.cardColumnHeadings(catCard)).toHaveText([
       'Animal',
       'Passport',
-      'Microchip',
+      'Microchip or transponder',
       'Tattoo',
       'Actions',
     ]);
@@ -53,7 +53,11 @@ test.describe('Animal identifiers — conditional identifier surface', { tag: '@
     await expect(identification.tattoo).toBeHidden();
 
     const ostrichCard = identification.speciesCard(ostrichLine.species);
-    await expect(identification.cardEntryLabels(ostrichCard)).toHaveText(['Microchip', 'Description', 'Identification details']);
+    await expect(identification.cardEntryLabels(ostrichCard)).toHaveText([
+      'Microchip or transponder',
+      'Description',
+      'Identification details',
+    ]);
 
     const overLongValue = 'D'.repeat(59);
     await identification.cardIdentificationDetails(ostrichCard).fill(overLongValue);
@@ -65,7 +69,7 @@ test.describe('Animal identifiers — conditional identifier surface', { tag: '@
 
     await expect(identification.cardColumnHeadings(ostrichCard)).toHaveText([
       'Animal',
-      'Microchip',
+      'Microchip or transponder',
       'Description',
       'Identification details',
       'Actions',
@@ -100,8 +104,14 @@ test.describe('Animal identifiers — conditional identifier surface', { tag: '@
     await animalsJourney.saveAnimalIdentifiers(donkeyCard, donkeyLine);
     await animalsJourney.saveAnimalIdentifiers(horseCard, MANDATORY_COMMODITY_LINES.horse);
 
-    await expect(identification.cardColumnHeadings(donkeyCard)).toHaveText(['Animal', 'Passport', 'Microchip', 'Actions']);
-    await expect(identification.cardColumnHeadings(horseCard)).toHaveText(['Animal', 'Passport', 'Microchip', 'Horse name', 'Actions']);
+    await expect(identification.cardColumnHeadings(donkeyCard)).toHaveText(['Animal', 'Passport', 'Microchip or transponder', 'Actions']);
+    await expect(identification.cardColumnHeadings(horseCard)).toHaveText([
+      'Animal',
+      'Passport',
+      'Microchip or transponder',
+      'Horse name',
+      'Actions',
+    ]);
 
     const savedRow = identification.savedAnimalRow(commodityLines.donkey, 1);
     await expect(savedRow.getByRole('cell', { name: donkeyLine.passportNumber, exact: true })).toBeVisible();

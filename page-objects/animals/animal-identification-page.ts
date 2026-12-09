@@ -5,7 +5,7 @@ import { SelectedCommoditiesTable } from '@page-objects/animals/selected-commodi
 
 const EAR_TAG_LABEL = 'Ear tag';
 const PASSPORT_LABEL = 'Passport';
-const MICROCHIP_LABEL = 'Microchip';
+const MICROCHIP_LABEL = 'Microchip or transponder';
 const HORSE_NAME_LABEL = 'Horse name';
 const TATTOO_LABEL = 'Tattoo';
 const IDENTIFICATION_DETAILS_LABEL = 'Identification details';
