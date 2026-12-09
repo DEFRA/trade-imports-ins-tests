@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect } from '@fixtures';
 import type { AddressBookApiClient } from '@adapters/http/address-book-api-client';
-import { SELECT_TRANSPORTER_ERROR, TRANSPORTERS_A_PAGE } from '@domain/animals/constants/transporters';
+import { SELECT_TRANSPORTER_ERROR, TRANSPORTERS_A_PAGE, transporters } from '@domain/animals/constants/transporters';
 import { addressBookCommercialTransporterRequest } from '@domain/ins/constants/address-book-transporters';
 import { notApplicableApprovalNumber } from '@domain/ins/constants/transporter-types';
 import type { AnimalsTransporterPage } from '@page-objects/animals/transporter-page';
 
-const COMMERCIAL_TRANSPORTER = 'García Livestock Transport SL';
+const COMMERCIAL_TRANSPORTER = transporters.garciaLivestockTransport.display;
 const PRIVATE_TRANSPORTER = 'Aberdeen Livestock Ltd';
 const LAST_SHIPPED_TRANSPORTER = 'Finnish Livestock Oy';
 
