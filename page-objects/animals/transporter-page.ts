@@ -77,6 +77,11 @@ export class AnimalsTransporterPage extends NotificationPage {
     return this.page.evaluate(() => (window as MarkedWindow).__noReloadMarker === true);
   }
 
+  async chooseTransporter(name: string): Promise<void> {
+    await this.searchBox.fill(name);
+    await this.transporter(name).check();
+  }
+
   get addTransporter(): Locator {
     return this.page.getByRole('button', { name: 'Add a transporter' });
   }

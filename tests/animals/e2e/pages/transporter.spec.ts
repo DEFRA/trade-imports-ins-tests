@@ -20,7 +20,7 @@ async function addTransportersPastOnePage(addressBookApi: AddressBookApiClient):
 
 async function searchForTokenAndWaitForItsRows(transporter: AnimalsTransporterPage, token: string): Promise<void> {
   await transporter.searchBox.fill(token);
-  await expect(transporter.listedTransporterNames.first()).toContainText(token);
+  await expect(transporter.listedTransporterNames.first().locator('strong')).toHaveText(token);
 }
 
 test.describe('Transporter list page', { tag: '@duplicated-in-frontend' }, () => {
