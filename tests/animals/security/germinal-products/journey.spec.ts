@@ -1,6 +1,7 @@
 import { test, expect } from '@fixtures';
 import { meansOfTransport } from '@domain/germinal-products/constants/means-of-transport';
 import { SET_BASES } from '@page-objects/shared/sets';
+import { timestampedReference } from '@utils/timestamped-reference';
 
 test.describe('Security scan (frontend, germinal products)', { tag: '@active' }, () => {
   test('routes every germinal products journey page through the ZAP proxy', async ({
@@ -20,6 +21,9 @@ test.describe('Security scan (frontend, germinal products)', { tag: '@active' },
     await germinalProductsJourney.answerArrivalDetails(meansOfTransport.roadVehicle);
     await germinalProductsJourney.passTransitCountries();
     await germinalProductsJourney.answerTransporter();
+    const documentReference = timestampedReference('PWSEC');
+    await germinalProductsJourney.uploadScannedDocument(documentReference);
+    await germinalProductsJourney.toDeleteDocument(documentReference);
     await germinalProductsPages.accompanyingDocuments.openScanStatus(journeyContext.referenceNumber ?? '');
     await germinalProductsPages.overview.open(journeyContext.referenceNumber ?? '');
     await germinalProductsPages.overview.heading.waitFor();
