@@ -17,7 +17,13 @@ export type AnimalIdentifierOf<Party> = {
   uniqueCode?: string;
   classification?: string;
   hatchingDate?: string;
+  collectionDate?: string;
+  productionDate?: string;
   horseName?: string;
+  birdBreed?: string;
+  eggMark?: string;
+  identificationMark?: string;
+  batchNumber?: string;
   identificationDetails?: string;
   description?: string;
   permanentAddress?: Party;
