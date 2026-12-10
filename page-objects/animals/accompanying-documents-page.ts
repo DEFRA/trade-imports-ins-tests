@@ -78,8 +78,17 @@ export class AnimalsAccompanyingDocumentsPage extends NotificationPage {
     return this.page.locator('.govuk-table__row', { hasText: reference });
   }
 
-  removeDocument(index: number): Locator {
-    return this.page.getByRole('button', { name: `Remove document ${index}`, exact: true });
+  removeLink(reference: string): Locator {
+    return this.page.getByRole('link', { name: `Remove ${reference}`, exact: true });
+  }
+
+  async uploadIdOf(reference: string): Promise<string> {
+    const removeHref = await this.removeLink(reference).getAttribute('href');
+    const uploadId = removeHref?.match(/accompanying-documents\/([^/]+)\/delete/)?.[1];
+    if (!uploadId) {
+      throw new Error('The Remove link did not name an upload');
+    }
+    return uploadId;
   }
 
   viewFile(index: number): Locator {

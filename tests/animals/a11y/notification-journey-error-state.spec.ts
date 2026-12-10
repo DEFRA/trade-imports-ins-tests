@@ -125,7 +125,7 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
       const reference = await animalsPages.accompanyingDocuments.uploadInfectedDocumentAndWaitForVirusFound();
       await expect(errorSummaryHeading).toBeVisible();
       await runA11yScan({ exclude: govukFileUploadButtonOnDocuments });
-      await animalsPages.accompanyingDocuments.removeDocument(1).click();
+      await animalsJourney.removeDocument(reference);
       await expect(animalsPages.accompanyingDocuments.documentRow(reference)).toHaveCount(0);
       await runA11yScan({ exclude: govukFileUploadButtonOnDocuments });
       await animalsPages.overview.open(animalsPages.accompanyingDocuments.referenceNumberFromUrl());

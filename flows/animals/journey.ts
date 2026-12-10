@@ -441,10 +441,16 @@ export class AnimalsJourney {
     await this.animalsPages.arrivalDetails.transportDocumentReference.fill(documentReference);
   }
 
-  async uploadScannedDocument(): Promise<Locator> {
-    const reference = timestampedReference('PW');
+  async uploadScannedDocument(reference: string = timestampedReference('PW')): Promise<Locator> {
     await this.animalsPages.accompanyingDocuments.uploadDocumentAndWaitForScan({ ...ALL_ANSWERS.accompanyingDocument, reference });
     return this.animalsPages.accompanyingDocuments.documentRow(reference);
+  }
+
+  async removeDocument(reference: string): Promise<void> {
+    const deleteDocument = this.animalsPages.deleteDocument(await this.animalsPages.accompanyingDocuments.uploadIdOf(reference));
+    await this.animalsPages.accompanyingDocuments.removeLink(reference).click();
+    await deleteDocument.confirmDelete.click();
+    await this.animalsPages.accompanyingDocuments.heading.waitFor();
   }
 
   async reachTransporterFromHub(): Promise<void> {
