@@ -51,9 +51,11 @@ test.describe('Notification persistence round-trip', { tag: '@mongodb' }, () => 
     const [cowLine] = answers.commodityLines;
     const storedCowIdentifiers: StoredAnimalIdentifier[] = [
       {
-        earTag: cowLine.earTag,
-        passport: cowLine.passportNumber,
-        identificationNumber: cowLine.identificationNumber,
+        answers: {
+          EAR_TAG: cowLine.earTag,
+          PASSPORT: cowLine.passportNumber,
+          IDENTIFICATION_NUMBER: cowLine.identificationNumber,
+        },
       },
     ];
 
