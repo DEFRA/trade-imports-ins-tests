@@ -1,6 +1,6 @@
 import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
 import { commodityLines } from '@domain/animals/constants/commodity-lines';
-import { uniquelyNamedCommercialTransporter } from '@domain/animals/constants/transporters';
+import { transporters, uniquelyNamedCommercialTransporter } from '@domain/animals/constants/transporters';
 import { test, WCAG_STANDARD } from '@fixtures/a11y';
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
 import {
@@ -134,7 +134,7 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
 
     await test.step('Transporter list', async () => {
       await animalsPages.transporter.heading.waitFor();
-      await animalsPages.transporter.transporter('García Livestock Transport SL').check();
+      await animalsPages.transporter.chooseTransporter(transporters.garciaLivestockTransport.display);
       await runA11yScan();
       await animalsPages.transporter.addTransporter.click();
     });
