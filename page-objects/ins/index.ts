@@ -11,6 +11,8 @@ import { InsPrivateTransporterPage } from '@page-objects/ins/address-book/privat
 import { InsCommercialTransporterPage } from '@page-objects/ins/address-book/commercial-transporter-page';
 import { InsDashboardPage } from '@page-objects/ins/dashboard-page';
 import { InsNotificationTypePage } from '@page-objects/ins/notification-type-page';
+import { InsAuthNextSignInPage } from '@page-objects/ins/auth-next/sign-in-page';
+import { IdmStubSignInPage } from '@page-objects/ins/auth-next/idm-stub-sign-in-page';
 
 export function createInsPages(page: Page) {
   return {
@@ -26,6 +28,8 @@ export function createInsPages(page: Page) {
     transporterType: new InsTransporterTypePage(page),
     privateTransporter: new InsPrivateTransporterPage(page),
     commercialTransporter: new InsCommercialTransporterPage(page),
+    authNextSignIn: new InsAuthNextSignInPage(page),
+    idmStubSignIn: new IdmStubSignInPage(page),
   };
 }
 
