@@ -1,3 +1,7 @@
+import { randomUUID } from 'node:crypto';
+import type { AddressBookApiClient } from '@adapters/http/address-book-api-client';
+import { TRANSPORTERS_A_PAGE } from '@domain/animals/constants/transporters';
+import { addressBookCommercialTransporterRequest } from '@domain/ins/constants/address-book-transporters';
 import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
 import { pageLoadWait } from '@config/timeouts';
 import { type Locator, expect, test } from '@playwright/test';
@@ -738,6 +742,35 @@ export class AnimalsJourney {
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
     await this.animalsPages.overview.task('Transport details').click();
     await this.animalsPages.transporter.heading.waitFor(pageLoadWait);
+  }
+
+  /** Adds one more commercial transporter than fit on a page, all carrying the returned search token. */
+  async addTransportersPastOnePage(addressBookApi: AddressBookApiClient): Promise<string> {
+    const token = `Paged${randomUUID().slice(0, 8)}`;
+    for (let position = 1; position <= TRANSPORTERS_A_PAGE + 1; position += 1) {
+      await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(`Paged Haulage ${position} ${token}`));
+    }
+    return token;
+  }
+
+  async searchForTokenAndWaitForItsRows(token: string): Promise<void> {
+    const { transporter } = this.animalsPages;
+    await transporter.searchBox.fill(token);
+    await expect(transporter.listedTransporterNames.first().locator('strong')).toHaveText(token);
+  }
+
+  /** Returns the name of the transporter ticked on the first page of a search, now showing the next page. */
+  async toTransporterListPageTwoWithFirstRowTicked(addressBookApi: AddressBookApiClient): Promise<string> {
+    const { transporter } = this.animalsPages;
+    const token = await this.addTransportersPastOnePage(addressBookApi);
+    await this.toTransporter();
+    await this.searchForTokenAndWaitForItsRows(token);
+    await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
+    const tickedName = (await transporter.listedTransporterNames.first().innerText()).trim();
+    await transporter.transporter(tickedName).check();
+    await transporter.nextPageLink.click();
+    await expect(transporter.previousPageLink).toBeVisible();
+    return tickedName;
   }
 
   async toCommercialTransporter(): Promise<void> {

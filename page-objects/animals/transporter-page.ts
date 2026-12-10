@@ -99,6 +99,10 @@ export class AnimalsTransporterPage extends NotificationPage {
     return this.page.locator('[data-selected-transporter] .govuk-inset-text');
   }
 
+  selectedInListInset(name: string): Locator {
+    return this.page.locator('[data-transporter-results] .govuk-inset-text').filter({ hasText: `Selected transporter: ${name}` });
+  }
+
   get changeLink(): Locator {
     return this.page.getByRole('link', { name: 'Change transporter', exact: true });
   }

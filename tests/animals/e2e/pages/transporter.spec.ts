@@ -1,27 +1,10 @@
-import { randomUUID } from 'node:crypto';
 import { test, expect } from '@fixtures';
-import type { AddressBookApiClient } from '@adapters/http/address-book-api-client';
 import { SELECT_TRANSPORTER_ERROR, TRANSPORTERS_A_PAGE, transporters } from '@domain/animals/constants/transporters';
-import { addressBookCommercialTransporterRequest } from '@domain/ins/constants/address-book-transporters';
 import { notApplicableApprovalNumber } from '@domain/ins/constants/transporter-types';
-import type { AnimalsTransporterPage } from '@page-objects/animals/transporter-page';
 
 const COMMERCIAL_TRANSPORTER = transporters.garciaLivestockTransport.display;
 const PRIVATE_TRANSPORTER = 'Aberdeen Livestock Ltd';
 const LAST_SHIPPED_TRANSPORTER = 'Finnish Livestock Oy';
-
-async function addTransportersPastOnePage(addressBookApi: AddressBookApiClient): Promise<string> {
-  const token = `Paged${randomUUID().slice(0, 8)}`;
-  for (let position = 1; position <= TRANSPORTERS_A_PAGE + 1; position += 1) {
-    await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(`Paged Haulage ${position} ${token}`));
-  }
-  return token;
-}
-
-async function searchForTokenAndWaitForItsRows(transporter: AnimalsTransporterPage, token: string): Promise<void> {
-  await transporter.searchBox.fill(token);
-  await expect(transporter.listedTransporterNames.first().locator('strong')).toHaveText(token);
-}
 
 test.describe('Transporter list page', { tag: '@duplicated-in-frontend' }, () => {
   test.beforeEach(async ({ animalsJourney }) => {
@@ -207,11 +190,11 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     animalsPages,
   }) => {
     const { transporter } = animalsPages;
-    const token = await addTransportersPastOnePage(addressBookApi);
+    const token = await animalsJourney.addTransportersPastOnePage(addressBookApi);
     await animalsJourney.toTransporter();
     await transporter.markDocument();
 
-    await searchForTokenAndWaitForItsRows(transporter, token);
+    await animalsJourney.searchForTokenAndWaitForItsRows(token);
 
     await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
     await expect(transporter.pagination).toBeVisible();
@@ -229,12 +212,24 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
   });
 
+  test('names the transporter ticked on the first page in an inset on the next page, which does not hold its row', async ({
+    addressBookApi,
+    animalsJourney,
+    animalsPages,
+  }) => {
+    const { transporter } = animalsPages;
+    const tickedName = await animalsJourney.toTransporterListPageTwoWithFirstRowTicked(addressBookApi);
+
+    await expect(transporter.selectedInListInset(tickedName)).toBeVisible();
+    await expect(transporter.transporter(tickedName)).toHaveCount(0);
+  });
+
   test('searches the transporters on every page and shows no paging links when eight or fewer match', async ({
     addressBookApi,
     animalsJourney,
     animalsPages,
   }) => {
-    await addTransportersPastOnePage(addressBookApi);
+    await animalsJourney.addTransportersPastOnePage(addressBookApi);
     await animalsJourney.toTransporter();
 
     await animalsPages.transporter.searchBox.fill('finnish');
@@ -246,12 +241,12 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
 
   test('starts a search at the first page after the trader has paged on', async ({ addressBookApi, animalsJourney, animalsPages }) => {
     const { transporter } = animalsPages;
-    const token = await addTransportersPastOnePage(addressBookApi);
+    const token = await animalsJourney.addTransportersPastOnePage(addressBookApi);
     await animalsJourney.toTransporter();
     await transporter.nextPageLink.click();
     await expect(transporter.previousPageLink).toBeVisible();
 
-    await searchForTokenAndWaitForItsRows(transporter, token);
+    await animalsJourney.searchForTokenAndWaitForItsRows(token);
 
     await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
     await expect(transporter.previousPageLink).toHaveCount(0);
@@ -264,21 +259,14 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     animalsPages,
   }) => {
     const { transporter } = animalsPages;
-    const token = await addTransportersPastOnePage(addressBookApi);
-    await animalsJourney.toTransporter();
-    await searchForTokenAndWaitForItsRows(transporter, token);
-    await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
-    const chosenName = (await transporter.listedTransporterNames.first().innerText()).trim();
-    await transporter.transporter(chosenName).check();
+    const tickedName = await animalsJourney.toTransporterListPageTwoWithFirstRowTicked(addressBookApi);
 
-    await transporter.nextPageLink.click();
-    await expect(transporter.previousPageLink).toBeVisible();
     await transporter.saveAndReturnToOverview.click();
     await expect(animalsPages.overview.heading).toBeVisible();
 
     await animalsJourney.openTransporterFromOverview();
     await animalsJourney.changeTransporter();
-    await expect(transporter.transporter(chosenName)).toBeChecked();
+    await expect(transporter.transporter(tickedName)).toBeChecked();
   });
 
   test('opens on the page holding the transporter already saved, with its radio checked', async ({
@@ -287,9 +275,9 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     animalsPages,
   }) => {
     const { transporter } = animalsPages;
-    const token = await addTransportersPastOnePage(addressBookApi);
+    const token = await animalsJourney.addTransportersPastOnePage(addressBookApi);
     await animalsJourney.toTransporter();
-    await searchForTokenAndWaitForItsRows(transporter, token);
+    await animalsJourney.searchForTokenAndWaitForItsRows(token);
     await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
     await transporter.nextPageLink.click();
     await expect(transporter.listedTransporters).toHaveCount(1);
@@ -311,7 +299,7 @@ test.describe('Transporter list paging without JavaScript', { tag: '@duplicated-
 
   test('moves to the next page of a search on the server', async ({ addressBookApi, animalsJourney, animalsPages, pages }) => {
     const { transporter } = animalsPages;
-    const token = await addTransportersPastOnePage(addressBookApi);
+    const token = await animalsJourney.addTransportersPastOnePage(addressBookApi);
     await animalsJourney.toTransporter();
     await transporter.searchBox.fill(token);
     await transporter.searchButton.click();
