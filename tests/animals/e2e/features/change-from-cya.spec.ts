@@ -2,7 +2,7 @@ import { CONSIGNMENT_ADDRESSES_CHANGE_LINK } from '@domain/animals/constants/con
 import { test, expect } from '@fixtures';
 import { fileUploadPaths } from '@resources/file-upload/paths';
 import { expectOpenFromReview, expectSaveAndContinueWalk } from '@page-objects/shared/journey-checks';
-import { DOCUMENT_ISSUE_DATE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE } from '@domain/animals/constants/file-upload';
 import { HEALTH_CERTIFICATE_DOCUMENT_REFERENCE } from '@domain/animals/constants/journey-options';
 
 test.describe('Change from check your answers', { tag: '@duplicated-in-frontend' }, () => {
@@ -115,6 +115,7 @@ test.describe('Change from check your answers', { tag: '@duplicated-in-frontend'
 
   test('the documents Change link opens the page with a Back link to the review, which stays after a refusal, after Save and add another and after Remove', async ({
     animalsSeededJourney,
+    animalsJourney,
     pages,
     animalsPages,
   }) => {
@@ -139,7 +140,7 @@ test.describe('Change from check your answers', { tag: '@duplicated-in-frontend'
     await expect(animalsPages.accompanyingDocuments.documentRow(reference)).toBeVisible();
     await expect(animalsPages.accompanyingDocuments.linkBack).toHaveAttribute('href', reviewUrl);
 
-    await animalsPages.accompanyingDocuments.removeDocument(1).click();
+    await animalsJourney.removeDocument(reference);
     await expect(animalsPages.accompanyingDocuments.linkBack).toHaveAttribute('href', reviewUrl);
 
     await animalsPages.accompanyingDocuments.linkBack.click();

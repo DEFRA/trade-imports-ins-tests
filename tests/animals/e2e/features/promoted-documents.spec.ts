@@ -1,13 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@fixtures';
 import { fileUploadPaths } from '@resources/file-upload/paths';
+import { timestampedReference } from '@utils/timestamped-reference';
 import { EMPTY_DOCUMENT_LIST_CARD_TEXT } from '@page-objects/animals/accompanying-documents-page';
 
 test.describe('Promoted accompanying documents integration', { tag: '@compose' }, () => {
   test('uploads, scans, downloads and removes a document', async ({ animalsJourney, pages, animalsPages }) => {
     test.slow();
     await animalsJourney.toAccompanyingDocuments();
-    const row = await animalsJourney.uploadScannedDocument();
+    const reference = timestampedReference('PW');
+    const row = await animalsJourney.uploadScannedDocument(reference);
 
     const viewLink = animalsPages.accompanyingDocuments.viewFile(1);
     const href = await viewLink.getAttribute('href');
@@ -22,7 +24,7 @@ test.describe('Promoted accompanying documents integration', { tag: '@compose' }
     const downloaded = await response.body();
     const uploaded = await readFile(fileUploadPaths.safeFile1kbPdf);
 
-    await animalsPages.accompanyingDocuments.removeDocument(1).click();
+    await animalsJourney.removeDocument(reference);
     await expect(row).toHaveCount(0);
     await expect(animalsPages.accompanyingDocuments.addedDocumentsTable).toHaveCount(0);
     await expect(animalsPages.accompanyingDocuments.fileUploadCard).toHaveText(EMPTY_DOCUMENT_LIST_CARD_TEXT);
@@ -36,7 +38,8 @@ test.describe('Promoted accompanying documents integration', { tag: '@compose' }
   }) => {
     test.slow();
     await animalsJourney.toAccompanyingDocuments();
-    const row = await animalsJourney.uploadScannedDocument();
+    const reference = timestampedReference('PW');
+    const row = await animalsJourney.uploadScannedDocument(reference);
 
     await expect(animalsPages.accompanyingDocuments.addedDocumentsTable.getByRole('columnheader')).toHaveText([
       'Document reference',
@@ -47,7 +50,7 @@ test.describe('Promoted accompanying documents integration', { tag: '@compose' }
     ]);
     const actionsCell = row.getByRole('cell').last();
     await expect(actionsCell.locator(animalsPages.accompanyingDocuments.viewFile(1))).toBeVisible();
-    await expect(actionsCell.locator(animalsPages.accompanyingDocuments.removeDocument(1))).toBeVisible();
+    await expect(actionsCell.locator(animalsPages.accompanyingDocuments.removeLink(reference))).toBeVisible();
   });
 
   test('rejects an unsupported file type without adding a document', async ({ animalsJourney, pages, animalsPages }) => {

@@ -46,12 +46,21 @@ test.describe('Animal identification sections and species cards', { tag: '@dupli
     await expect(selectedCommodities.speciesCell(cattleRow)).toHaveText(`${speciesLabel(bison)}, ${speciesLabel(cattle)}`, {
       useInnerText: true,
     });
-    await expect(selectedCommodities.animalCountCell(cattleRow)).toHaveText('4');
+    await expect(selectedCommodities.countCell(cattleRow)).toHaveText('4');
 
     const catRow = selectedCommodities.rowFor(domesticCat);
     await expect(selectedCommodities.codeCell(catRow)).toHaveText(domesticCat.commodityCode);
     await expect(selectedCommodities.speciesCell(catRow)).toHaveText(speciesLabel(domesticCat));
-    await expect(selectedCommodities.animalCountCell(catRow)).toHaveText('2');
+    await expect(selectedCommodities.countCell(catRow)).toHaveText('2');
+  });
+
+  test('heads the Selected commodities columns Commodity code, Species, Number of animals and Actions', async ({ animalsPages }) => {
+    await expect(animalsPages.animalIdentification.selectedCommodities.table.getByRole('columnheader')).toHaveText([
+      'Commodity code',
+      'Species',
+      'Number of animals',
+      'Actions',
+    ]);
   });
 
   test('holds the cattle species cards under the 0102 section and the cat card under its own section, each in the order the species are listed for selection', async ({

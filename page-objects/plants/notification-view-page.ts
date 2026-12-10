@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 import { PlantsNotificationPage } from '@page-objects/plants/notification-page';
 import type { OpenViewOptions } from '@page-objects/shared/base-page';
-import { NOTIFICATION_REFERENCE_PATTERN, ViewHeader } from '@page-objects/shared/view-header';
+import { NOTIFICATION_REFERENCE_PATTERN, ViewHeader } from '@page-objects/plants/view-header';
 import { rowByKey } from '@page-objects/shared/summary-list';
 import { pageLoadWait } from '@config/timeouts';
 

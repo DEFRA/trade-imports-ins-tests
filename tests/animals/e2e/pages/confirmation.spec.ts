@@ -1,4 +1,5 @@
 import { test, expect } from '@fixtures';
+import { LIVE_ANIMALS_TRANSPORTING } from '@domain/animals/constants/confirmation-page';
 import { ALL_ANSWERS, MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
 import { MANDATORY_COMMODITY_LINES } from '@domain/animals/constants/journey-commodity-line-answers';
 
@@ -16,6 +17,13 @@ test.describe('Import notification submitted page', { tag: '@duplicated-in-front
 
   test('lists the ITAHC as still to upload when no document was uploaded', { tag: '@cross-browser' }, async ({ animalsPages }) => {
     await expect(animalsPages.confirmation.outstandingItems).toHaveText(ITAHC_STILL_TO_UPLOAD);
+  });
+
+  test('shows the transporting section as three paragraphs and two bullets', async ({ animalsPages }) => {
+    for (const paragraph of LIVE_ANIMALS_TRANSPORTING.paragraphs) {
+      await expect(animalsPages.confirmation.transportingParagraph(paragraph)).toHaveCount(1);
+    }
+    await expect(animalsPages.confirmation.transportingBullets).toHaveText(LIVE_ANIMALS_TRANSPORTING.bullets);
   });
 
   test('says the notification can be viewed or changed from the dashboard', async ({ animalsPages }) => {

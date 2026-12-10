@@ -3,7 +3,7 @@ import { fileUploadTimeouts } from '@config/file-upload-timeouts';
 import type { AccompanyingDocumentAnswer } from '@domain/animals/constants/journey-options';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { DatePicker } from '@page-objects/shared/date-picker';
-import { DOCUMENT_ISSUE_DATE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE } from '@domain/animals/constants/file-upload';
 import { eicarPdfUpload } from '@utils/eicar-upload';
 import { timestampedReference } from '@utils/timestamped-reference';
 
@@ -16,6 +16,14 @@ export class AnimalsAccompanyingDocumentsPage extends NotificationPage {
 
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'Upload documents' });
+  }
+
+  get caption(): Locator {
+    return this.page.getByRole('main').locator('.govuk-caption-l');
+  }
+
+  async openScanStatus(referenceNumber: string): Promise<void> {
+    await this.navigateToService(`${this.expectedUrl(referenceNumber)}/status`);
   }
 
   get documentReference(): Locator {
@@ -32,6 +40,10 @@ export class AnimalsAccompanyingDocumentsPage extends NotificationPage {
 
   get fileUpload(): Locator {
     return this.page.locator('input[type="file"]');
+  }
+
+  get fileUploadButton(): Locator {
+    return this.page.locator('.govuk-file-upload-button');
   }
 
   get dateOfIssuePicker(): DatePicker {
@@ -66,8 +78,17 @@ export class AnimalsAccompanyingDocumentsPage extends NotificationPage {
     return this.page.locator('.govuk-table__row', { hasText: reference });
   }
 
-  removeDocument(index: number): Locator {
-    return this.page.getByRole('button', { name: `Remove document ${index}`, exact: true });
+  removeLink(reference: string): Locator {
+    return this.page.getByRole('link', { name: `Remove ${reference}`, exact: true });
+  }
+
+  async uploadIdOf(reference: string): Promise<string> {
+    const removeHref = await this.removeLink(reference).getAttribute('href');
+    const uploadId = removeHref?.match(/accompanying-documents\/([^/]+)\/delete/)?.[1];
+    if (!uploadId) {
+      throw new Error('The Remove link did not name an upload');
+    }
+    return uploadId;
   }
 
   viewFile(index: number): Locator {

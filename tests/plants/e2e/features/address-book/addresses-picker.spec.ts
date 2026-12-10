@@ -4,14 +4,15 @@ import { PLANTS_FOR_PLANTING, nurseryAddress, type PlantsJourney } from '@flows/
 import type { AddressBookApiClient } from '@adapters/http/address-book-api-client';
 import { addressRoles, heldAsPlaceOfDestination } from '@domain/shared/constants/address-types';
 import { addressWithLineTwoAndCounty } from '@domain/ins/constants/trader-address';
-import { frenchConsignorFixture, saveAddressThenExpectCountrySearchListsIt } from '@flows/shared/address-book-seed';
+import { saveAddressThenExpectCountrySearchListsIt } from '@flows/plants/address-picker-search';
+import { frenchConsignorFixture } from '@flows/shared/address-book-seed';
 import {
   ADDRESSES_A_PAGE,
   expectChosenAddressNamedAboveResults,
   expectedPickerAddressCellText,
   pickerAddressCellText,
   pickerResultsCount,
-} from '@page-objects/shared/address-picker-results';
+} from '@page-objects/plants/address-picker-results';
 
 const PICKER_CASES = [
   {

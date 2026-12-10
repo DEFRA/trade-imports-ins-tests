@@ -12,7 +12,7 @@ import {
   pickerSearchBox,
   pickerSearchButton,
   pickerSearchRow,
-} from '@page-objects/shared/address-picker-results';
+} from '@page-objects/plants/address-picker-results';
 
 export abstract class PlantsAddressBookPickerPage extends PlantsNotificationPage {
   constructor(

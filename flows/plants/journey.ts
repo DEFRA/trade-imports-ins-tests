@@ -83,6 +83,11 @@ export class PlantsJourney {
   async startNotification(): Promise<string> {
     await this.toDashboard();
     await this.plantsPages.dashboard.btnStartNewNotification.click();
+    return this.recordReferenceOfCommodityTypePage();
+  }
+
+  /** Waits for the commodity-type page and returns the reference number of the notification it belongs to. */
+  async recordReferenceOfCommodityTypePage(): Promise<string> {
     await this.plantsPages.commodityType.heading.waitFor();
     const referenceNumber = this.plantsPages.commodityType.referenceNumberFromUrl();
     this.context.recordReferenceNumber(referenceNumber);
@@ -93,10 +98,7 @@ export class PlantsJourney {
   async startNotificationFromInsTypeQuestion(notificationTypePage: InsNotificationTypePage, type: NotificationTypeOption): Promise<string> {
     await notificationTypePage.open();
     await notificationTypePage.chooseNotificationType(type);
-    await this.plantsPages.commodityType.heading.waitFor();
-    const referenceNumber = this.plantsPages.commodityType.referenceNumberFromUrl();
-    this.context.recordReferenceNumber(referenceNumber);
-    return referenceNumber;
+    return this.recordReferenceOfCommodityTypePage();
   }
 
   async toOverviewWithCommodityTypeSaved(commodityType: string): Promise<void> {
