@@ -458,6 +458,24 @@ export class AnimalsJourney {
     await this.animalsPages.transporter.heading.waitFor(pageLoadWait);
   }
 
+  async changeTransporter(): Promise<void> {
+    await this.animalsPages.transporter.changeLink.click();
+    await this.animalsPages.transporter.resultsHeading.waitFor(pageLoadWait);
+  }
+
+  async saveTransporterFoundBySearch(searchTerm: string, name: string, addressText?: string): Promise<void> {
+    const { transporter, overview } = this.animalsPages;
+    await this.startNotification();
+    await this.answerCommodity();
+    await this.reachTransporterFromHub();
+    await transporter.searchBox.fill(searchTerm);
+    const radio = addressText ? transporter.radioOfRowAt(name, addressText) : transporter.transporter(name);
+    await expect(radio).toHaveCount(1);
+    await radio.check();
+    await transporter.saveAndReturnToOverview.click();
+    await overview.heading.waitFor(pageLoadWait);
+  }
+
   async saveTransporterDetailsToOverview(form: { saveAndContinue: Locator }): Promise<void> {
     await form.saveAndContinue.click();
     await this.animalsPages.transporter.heading.waitFor(pageLoadWait);
@@ -735,7 +753,7 @@ export class AnimalsJourney {
   }
 
   /** Fills and saves the open private transporter add form, landing back on the
-   * transporter list with the saved transporter first and already chosen. */
+   * transporter page showing the saved transporter in its "Selected transporter" summary. */
   async fillAndSavePrivateTransporterAddForm(details: PrivateTransporterDetails): Promise<void> {
     await this.animalsPages.privateTransporter.fill(details);
     await this.animalsPages.privateTransporter.saveAndContinue.click();
