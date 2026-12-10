@@ -1,7 +1,11 @@
 import { test, expect } from '@fixtures';
 import { notificationStatuses } from '@domain/animals/models/api/notification-status';
 import { MongoDbClient } from '@adapters/db/mongodb-client';
-import { STORED_NOTIFICATION_KEYS, type NotificationDocument } from '@domain/animals/models/db/notification-document';
+import {
+  STORED_NOTIFICATION_KEYS,
+  type NotificationDocument,
+  type StoredAnimalIdentifier,
+} from '@domain/animals/models/db/notification-document';
 import { timeouts } from '@config/timeouts';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 import { ALL_ANSWERS as answers, CPH_NUMBER } from '@domain/animals/constants/journey-options';
@@ -45,6 +49,15 @@ test.describe('Notification persistence round-trip', { tag: '@mongodb' }, () => 
     const consignee = await addressBookApi.findByName(answers.parties.consignee);
     const importer = await addressBookApi.findByName(answers.parties.importer);
     const [cowLine] = answers.commodityLines;
+    const storedCowIdentifiers: StoredAnimalIdentifier[] = [
+      {
+        answers: {
+          EAR_TAG: cowLine.earTag,
+          PASSPORT: cowLine.passportNumber,
+          IDENTIFICATION_NUMBER: cowLine.identificationNumber,
+        },
+      },
+    ];
 
     await animalsJourney.submitNotification(answers);
     const referenceNumber = journeyContext.referenceNumber;
@@ -79,7 +92,7 @@ test.describe('Notification persistence round-trip', { tag: '@mongodb' }, () => 
               noOfPackages: cowLine.noOfPackages,
               earTag: cowLine.earTag,
               passport: cowLine.passportNumber,
-              animalIdentifiers: [{ earTag: cowLine.earTag, passport: cowLine.passportNumber, tattoo: cowLine.tattoo }],
+              animalIdentifiers: storedCowIdentifiers,
             },
           ],
         },

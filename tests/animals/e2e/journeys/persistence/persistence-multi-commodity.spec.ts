@@ -39,7 +39,9 @@ test.describe('Notification persistence — multiple commodities', { tag: '@mong
               expect.objectContaining({
                 text: cowLine.species.latinName,
                 animalIdentifiers: [
-                  expect.objectContaining({ earTag: cowLine.earTag, passport: cowLine.passportNumber, tattoo: cowLine.tattoo }),
+                  expect.objectContaining({
+                    answers: expect.objectContaining({ EAR_TAG: cowLine.earTag, PASSPORT: cowLine.passportNumber }),
+                  }),
                 ],
               }),
             ]),
@@ -52,9 +54,11 @@ test.describe('Notification persistence — multiple commodities', { tag: '@mong
                 text: catLine.species.latinName,
                 animalIdentifiers: [
                   expect.objectContaining({
-                    passport: catLine.passportNumber,
-                    microchip: catLine.microchip,
-                    tattoo: catLine.tattoo,
+                    answers: expect.objectContaining({
+                      PASSPORT: catLine.passportNumber,
+                      MICROCHIP: catLine.microchip,
+                      TATTOO: catLine.tattoo,
+                    }),
                   }),
                 ],
               }),

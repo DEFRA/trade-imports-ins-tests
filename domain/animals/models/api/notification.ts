@@ -1,3 +1,4 @@
+import type { AnimalIdentifierOf } from '@domain/animals/models/animal-identifier';
 import type { PersistedFulfilmentEntry } from '@domain/animals/models/api/notification-fulfilments';
 import type { NotificationStatus } from '@domain/animals/models/api/notification-status';
 
@@ -26,17 +27,7 @@ export type Transporter = {
   type: string;
 };
 
-/** One animal-identifier unit on a species line. */
-export type AnimalIdentifier = {
-  microchip?: string;
-  passport?: string;
-  tattoo?: string;
-  earTag?: string;
-  horseName?: string;
-  identificationDetails?: string;
-  description?: string;
-  permanentAddress?: ConsignmentParty;
-};
+export type AnimalIdentifier = AnimalIdentifierOf<ConsignmentParty>;
 
 /**
  * Counts are sent as strings and read back as numbers. `earTag`, `passport`
