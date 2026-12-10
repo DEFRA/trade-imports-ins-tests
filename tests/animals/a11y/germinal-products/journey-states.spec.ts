@@ -2,7 +2,11 @@ import { test, WCAG_STANDARD } from '@fixtures/a11y';
 import { meansOfTransport } from '@domain/germinal-products/constants/means-of-transport';
 import { importReasons } from '@domain/germinal-products/constants/import-reasons';
 import { germinalCattleLine, germinalCommodityAnswers } from '@domain/germinal-products/constants/germinal-products-pages';
-import { govukConditionalRevealRadioOnOrigin, govukConditionalRevealRadiosOnReason } from '@page-objects/germinal-products/a11y-exclusions';
+import {
+  govukConditionalRevealRadioOnOrigin,
+  govukConditionalRevealRadiosOnReason,
+  govukFileUploadButtonOnDocuments,
+} from '@page-objects/germinal-products/a11y-exclusions';
 
 test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
   test('the list, origin on first load, filled and with errors, What are you importing? on first load and with its error, Main import reason on first load, with its error and with each reveal open, Commodity details on first load and with its errors, Identification details on first load, the overview with quantities and packages entered, the consignment addresses page and a party picker have no accessibility violations', async ({
@@ -146,7 +150,7 @@ test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@
 
     await test.step('Upload documents', async () => {
       await germinalProductsJourney.answerTransporter();
-      await runA11yScan();
+      await runA11yScan({ exclude: govukFileUploadButtonOnDocuments });
     });
   });
 });

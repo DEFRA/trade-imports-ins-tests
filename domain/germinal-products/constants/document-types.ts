@@ -24,3 +24,15 @@ export const OFFERED_DOCUMENT_TYPE_LABELS = [
   'Packing list / species list',
   'Other supporting documents',
 ];
+
+const DOCUMENT_TYPE_LABELS: Readonly<Record<string, string>> = {
+  [documentTypes.itahc]: ITAHC_DOCUMENT_TYPE_LABEL,
+};
+
+export function documentTypeLabelOf(type: string): string {
+  const label = DOCUMENT_TYPE_LABELS[type];
+  if (!label) {
+    throw new Error(`No label is known for the document type ${type}`);
+  }
+  return label;
+}

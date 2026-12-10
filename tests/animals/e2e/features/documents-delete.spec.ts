@@ -24,13 +24,12 @@ test.describe('Delete document confirmation', { tag: '@compose' }, () => {
 
     await expect(deleteDocument.heading).toBeVisible();
     await expect(pages.page).toHaveURL(deleteDocument.expectedUrlPattern(deleteDocument.referenceNumberFromUrl()));
-    await expect(deleteDocument.inset).toHaveText('This will remove the document from this notification.');
-    await expect(deleteDocument.summaryRow('Document reference')).toContainText(reference);
-    await expect(deleteDocument.summaryRow('Document type')).toContainText(VETERINARY_CERTIFICATE_DOCUMENT_TYPE_LABEL);
-    await expect(deleteDocument.summaryRow('Date of issue')).toContainText(DOCUMENT_ISSUE_DATE);
-    await expect(deleteDocument.summaryRow('File')).toContainText(fileUploadPaths.safeFile1kbPdf.split('/').pop() ?? '');
-    await expect(deleteDocument.warning).toBeVisible();
-
+    await deleteDocument.expectShows({
+      reference,
+      typeLabel: VETERINARY_CERTIFICATE_DOCUMENT_TYPE_LABEL,
+      issueDate: DOCUMENT_ISSUE_DATE,
+      fileName: fileUploadPaths.safeFile1kbPdf.split('/').pop() ?? '',
+    });
     await deleteDocument.cancelLink.click();
 
     await expect(accompanyingDocuments.heading).toBeVisible();

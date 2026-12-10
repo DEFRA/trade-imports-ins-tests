@@ -15,6 +15,7 @@ import { GerminalProductsDashboardPage } from '@page-objects/germinal-products/d
 import { GerminalProductsOriginOfImportPage } from '@page-objects/germinal-products/origin-of-import-page';
 import { GerminalProductsConfirmationPage } from '@page-objects/germinal-products/confirmation-page';
 import { GerminalProductsDeclarationPage } from '@page-objects/germinal-products/declaration-page';
+import { GerminalProductsDeleteDocumentPage } from '@page-objects/germinal-products/delete-document-page';
 import { GerminalProductsDeleteNotificationPage } from '@page-objects/germinal-products/delete-notification-page';
 import { GerminalProductsNotificationAmendPage } from '@page-objects/germinal-products/notification-amend-page';
 import { GerminalProductsNotificationCancelAmendPage } from '@page-objects/germinal-products/notification-cancel-amend-page';
@@ -29,6 +30,7 @@ export function createGerminalProductsPages(page: Page) {
     notificationView: new GerminalProductsNotificationViewPage(page),
     notificationAmend: new GerminalProductsNotificationAmendPage(page),
     notificationCancelAmend: new GerminalProductsNotificationCancelAmendPage(page),
+    deleteDocument: (uploadId: string) => new GerminalProductsDeleteDocumentPage(page, uploadId),
     deleteNotification: new GerminalProductsDeleteNotificationPage(page),
     declaration: new GerminalProductsDeclarationPage(page),
     confirmation: new GerminalProductsConfirmationPage(page),

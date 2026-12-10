@@ -1,5 +1,6 @@
 import { test, expect } from '@fixtures';
 import { GERMINAL_DOCUMENTS, germinalItahcDocument } from '@domain/germinal-products/constants/germinal-products-pages';
+import { documentTypeLabelOf } from '@domain/germinal-products/constants/document-types';
 import { expectInVisualOrder } from '@page-objects/shared/layout-checks';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
 import { timestampedReference } from '@utils/timestamped-reference';
@@ -46,6 +47,81 @@ test.describe('Germinal products upload documents', () => {
 
     const hint = pages.page.locator('.govuk-hint', { hasText: 'Your file must be:' });
     await expect(hint.getByRole('listitem')).toHaveText(FILE_HINT_ITEMS);
+  });
+
+  test('opens by naming a health certificate, then leads into the other documents and an expander holding the additional documents table', async ({
+    germinalProductsJourney,
+    germinalProductsPages,
+  }) => {
+    await germinalProductsJourney.toDocuments();
+    const documents = germinalProductsPages.accompanyingDocuments;
+
+    await expect(documents.openingParagraph).toHaveText(GERMINAL_DOCUMENTS.guidance.opening);
+    await expect(documents.otherDocumentsLead).toBeVisible();
+    await expect(documents.otherDocumentsList).toHaveText(GERMINAL_DOCUMENTS.guidance.otherDocuments);
+    await expectInVisualOrder([documents.openingParagraph, documents.otherDocumentsLead, documents.additionalDocumentsExpander]);
+    await expect(documents.additionalDocumentsTable).toBeHidden();
+
+    await documents.additionalDocumentsExpander.getByText(GERMINAL_DOCUMENTS.guidance.additionalDocumentsSummary).click();
+
+    await expect(documents.additionalDocumentsTable).toBeVisible();
+  });
+
+  test('names each Remove link by the document reference and opens the Delete this document page from it, where No, cancel keeps the document listed', async ({
+    germinalProductsJourney,
+    germinalProductsPages,
+    pages,
+  }) => {
+    test.slow();
+    const { reference, row } = await germinalProductsJourney.toScannedDocument();
+    const { accompanyingDocuments } = germinalProductsPages;
+
+    await expect(accompanyingDocuments.removeLink(reference)).toBeVisible();
+    const deleteDocument = await germinalProductsJourney.toDeleteDocument(reference);
+
+    await expect(pages.page).toHaveTitle('Delete this document? - Import notification service - GOV.UK');
+    await deleteDocument.expectShows({
+      reference,
+      typeLabel: documentTypeLabelOf(germinalItahcDocument.type),
+      issueDate: germinalItahcDocument.issueDate,
+      fileName: germinalItahcDocument.filePath.split('/').pop() ?? '',
+    });
+    await deleteDocument.cancelLink.click();
+
+    await expect(accompanyingDocuments.heading).toBeVisible();
+    await expect(row).toBeVisible();
+  });
+
+  test('Yes, delete returns to Upload documents without the document, including after a reload', async ({
+    germinalProductsJourney,
+    germinalProductsPages,
+    pages,
+  }) => {
+    test.slow();
+    const { reference, row } = await germinalProductsJourney.toScannedDocument();
+
+    await germinalProductsJourney.removeDocument(reference);
+
+    await expect(row).toHaveCount(0);
+    await pages.page.reload();
+    await expect(germinalProductsPages.accompanyingDocuments.documentRow(reference)).toHaveCount(0);
+  });
+
+  test('refuses a remove posted without the request-forgery token and keeps the document listed', async ({
+    germinalProductsJourney,
+    germinalProductsPages,
+    pages,
+  }) => {
+    test.slow();
+    const { reference, row } = await germinalProductsJourney.toScannedDocument();
+    const uploadId = await germinalProductsPages.accompanyingDocuments.uploadIdOf(reference);
+    const FORBIDDEN = 403;
+
+    const forged = await pages.page.request.post(pages.page.url(), { form: { action: `remove:${uploadId}` } });
+
+    expect(forged.status()).toBe(FORBIDDEN);
+    await pages.page.reload();
+    await expect(row).toBeVisible();
   });
 
   test('lists an added document as scanning and then checked, keeps it after a reload and downloads the file that was attached', async ({

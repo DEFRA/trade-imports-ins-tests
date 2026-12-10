@@ -1,4 +1,4 @@
-import { type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { rowByKey } from '@page-objects/shared/summary-list';
 
@@ -29,5 +29,14 @@ export class AnimalsDeleteDocumentPage extends NotificationPage {
 
   summaryRow(key: string): Locator {
     return rowByKey(this.page.getByRole('main'), key);
+  }
+
+  async expectShows(document: { reference: string; typeLabel: string; issueDate: string; fileName: string }): Promise<void> {
+    await expect(this.inset).toHaveText('This will remove the document from this notification.');
+    await expect(this.summaryRow('Document reference')).toContainText(document.reference);
+    await expect(this.summaryRow('Document type')).toContainText(document.typeLabel);
+    await expect(this.summaryRow('Date of issue')).toContainText(document.issueDate);
+    await expect(this.summaryRow('File')).toContainText(document.fileName);
+    await expect(this.warning).toBeVisible();
   }
 }

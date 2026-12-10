@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { fileUploadTimeouts } from '@config/file-upload-timeouts';
-import type { GerminalDocumentAnswer } from '@domain/germinal-products/constants/germinal-products-pages';
+import { GERMINAL_DOCUMENTS, type GerminalDocumentAnswer } from '@domain/germinal-products/constants/germinal-products-pages';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { DatePicker } from '@page-objects/shared/date-picker';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
@@ -27,6 +27,26 @@ export class GerminalProductsAccompanyingDocumentsPage extends NotificationPage 
 
   async openScanStatus(referenceNumber: string): Promise<void> {
     await this.navigateToService(`${this.expectedUrl(referenceNumber)}/status`);
+  }
+
+  get openingParagraph(): Locator {
+    return this.page.getByRole('main').locator('p.govuk-body', { hasText: GERMINAL_DOCUMENTS.guidance.opening });
+  }
+
+  get otherDocumentsLead(): Locator {
+    return this.page.getByRole('main').locator('p.govuk-body', { hasText: GERMINAL_DOCUMENTS.guidance.otherDocumentsLead });
+  }
+
+  get otherDocumentsList(): Locator {
+    return this.otherDocumentsLead.locator('xpath=following-sibling::ul[1]').getByRole('listitem');
+  }
+
+  get additionalDocumentsExpander(): Locator {
+    return this.page.getByRole('group').filter({ hasText: GERMINAL_DOCUMENTS.guidance.additionalDocumentsSummary });
+  }
+
+  get additionalDocumentsTable(): Locator {
+    return this.additionalDocumentsExpander.getByRole('table');
   }
 
   get documentReference(): Locator {
@@ -81,8 +101,17 @@ export class GerminalProductsAccompanyingDocumentsPage extends NotificationPage 
     return this.page.locator('.govuk-table__row', { hasText: reference });
   }
 
-  removeDocument(index: number): Locator {
-    return this.page.getByRole('button', { name: `Remove document ${index}`, exact: true });
+  removeLink(reference: string): Locator {
+    return this.page.getByRole('link', { name: `Remove ${reference}`, exact: true });
+  }
+
+  async uploadIdOf(reference: string): Promise<string> {
+    const removeHref = await this.removeLink(reference).getAttribute('href');
+    const uploadId = removeHref?.match(/accompanying-documents\/([^/]+)\/delete/)?.[1];
+    if (!uploadId) {
+      throw new Error('The Remove link did not name an upload');
+    }
+    return uploadId;
   }
 
   viewFile(index: number): Locator {

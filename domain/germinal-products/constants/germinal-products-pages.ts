@@ -98,6 +98,13 @@ export const GERMINAL_COMMODITY_SELECTION = {
 export const GERMINAL_TRANSIT_COUNTRY_SELECT_TEXT = 'Select a country';
 
 export const GERMINAL_DOCUMENTS = {
+  guidance: {
+    opening:
+      'You must attach a health certificate if this consignment requires one. If you do not have it now, you can add it later. All documents should be uploaded before the consignment arrives at the UK port. Documents must be in English and you must upload all pages.',
+    otherDocumentsLead: 'Other documents you may need to attach include:',
+    otherDocuments: ['import licences or authorisations', 'commercial documents or invoices'],
+    additionalDocumentsSummary: 'Check which additional documents you must upload',
+  },
   typeSelectText: 'Select one',
   offeredTypeLabels: [
     'ITAHC (Intra Trade Animal Health Certificate)',

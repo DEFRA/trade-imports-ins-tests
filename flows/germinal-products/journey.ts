@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { pageLoadWait } from '@config/timeouts';
 import {
   GERMINAL_OVERVIEW,
@@ -8,6 +9,7 @@ import {
   germinalCattleLine,
   germinalCommodityAnswers,
   germinalIdentificationAnswers,
+  germinalItahcDocument,
 } from '@domain/germinal-products/constants/germinal-products-pages';
 import { importReasons } from '@domain/germinal-products/constants/import-reasons';
 import { internalMarketPurposes } from '@domain/germinal-products/constants/internal-market-purposes';
@@ -18,9 +20,11 @@ import { GERMINAL_PRODUCTS } from '@domain/ins/constants/notification-types';
 import type { JourneyContext } from '@flows/shared/journey-context';
 import type { GerminalProductsPages } from '@page-objects';
 import type { PartyRole } from '@page-objects/germinal-products/addresses-page';
+import type { GerminalProductsDeleteDocumentPage } from '@page-objects/germinal-products/delete-document-page';
 import type { GerminalProductsPartyPickerPage } from '@page-objects/germinal-products/party-picker-page';
 import type { InsAddressBookAddPage } from '@page-objects/ins/address-book/add-page';
 import type { InsNotificationTypePage } from '@page-objects/ins/notification-type-page';
+import { timestampedReference } from '@utils/timestamped-reference';
 
 type GerminalLineAnswers = ReadonlyArray<{ readonly line: CommodityLine; readonly quantity: string }>;
 
@@ -302,6 +306,36 @@ export class GerminalProductsJourney {
     const referenceNumber = await this.toTransporters();
     await this.answerTransporter();
     return referenceNumber;
+  }
+
+  /** Uploads a document under the reference and waits for its scan to finish, then returns its row. */
+  async uploadScannedDocument(reference: string = timestampedReference('PW')): Promise<Locator> {
+    await this.germinalProductsPages.accompanyingDocuments.uploadDocumentAndWaitForScan({ ...germinalItahcDocument, reference });
+    return this.germinalProductsPages.accompanyingDocuments.documentRow(reference);
+  }
+
+  /** Opens Upload documents on a new notification and uploads a scanned document under a new reference, then returns the reference and its row. */
+  async toScannedDocument(): Promise<{ reference: string; row: Locator }> {
+    await this.toDocuments();
+    const reference = timestampedReference('PW');
+    const row = await this.uploadScannedDocument(reference);
+    return { reference, row };
+  }
+
+  /** Opens the document's Delete this document page from its Remove link and waits for the page's heading. */
+  async toDeleteDocument(reference: string): Promise<GerminalProductsDeleteDocumentPage> {
+    const { accompanyingDocuments } = this.germinalProductsPages;
+    const deleteDocument = this.germinalProductsPages.deleteDocument(await accompanyingDocuments.uploadIdOf(reference));
+    await accompanyingDocuments.removeLink(reference).click();
+    await deleteDocument.heading.waitFor(pageLoadWait);
+    return deleteDocument;
+  }
+
+  /** Removes the document through its Delete this document page and waits for Upload documents. */
+  async removeDocument(reference: string): Promise<void> {
+    const deleteDocument = await this.toDeleteDocument(reference);
+    await deleteDocument.confirmDelete.click();
+    await this.germinalProductsPages.accompanyingDocuments.heading.waitFor(pageLoadWait);
   }
 
   /** Saves Upload documents as it stands and waits for the consignment addresses page. */
