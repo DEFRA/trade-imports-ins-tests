@@ -68,7 +68,16 @@ const PARTY_PICKER_KEYS: Record<PartyRole, PartyPickerKey> = {
 
 type AnimalIdentifiers = Pick<
   CommodityLineAnswer,
-  'earTag' | 'passportNumber' | 'microchip' | 'tattoo' | 'identificationDetails' | 'description'
+  | 'earTag'
+  | 'passportNumber'
+  | 'microchip'
+  | 'tattoo'
+  | 'identificationNumber'
+  | 'flockId'
+  | 'classification'
+  | 'hatchingDate'
+  | 'identificationDetails'
+  | 'description'
 >;
 
 export type SpeciesAnimalCount = {
@@ -604,6 +613,18 @@ export class AnimalsJourney {
     }
     if (identifiers.tattoo) {
       await identification.cardTattoo(card).fill(identifiers.tattoo);
+    }
+    if (identifiers.identificationNumber) {
+      await identification.cardIdentificationNumber(card).fill(identifiers.identificationNumber);
+    }
+    if (identifiers.flockId) {
+      await identification.cardFlockId(card).fill(identifiers.flockId);
+    }
+    if (identifiers.classification) {
+      await identification.cardClassification(card).selectOption(identifiers.classification);
+    }
+    if (identifiers.hatchingDate) {
+      await identification.cardHatchingDate(card).fill(identifiers.hatchingDate);
     }
     if (identifiers.identificationDetails) {
       await identification.cardIdentificationDetails(card).fill(identifiers.identificationDetails);

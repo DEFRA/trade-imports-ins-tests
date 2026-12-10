@@ -5,9 +5,13 @@ import { SelectedCommoditiesTable } from '@page-objects/animals/selected-commodi
 
 const EAR_TAG_LABEL = 'Ear tag';
 const PASSPORT_LABEL = 'Passport';
-const MICROCHIP_LABEL = 'Microchip';
+const MICROCHIP_LABEL = 'Microchip or transponder';
 const HORSE_NAME_LABEL = 'Horse name';
 const TATTOO_LABEL = 'Tattoo';
+const IDENTIFICATION_NUMBER_LABEL = 'Identification number';
+const FLOCK_ID_LABEL = 'Flock ID';
+const CLASSIFICATION_LABEL = 'Classification';
+const HATCHING_DATE_LABEL = 'Hatching date';
 const IDENTIFICATION_DETAILS_LABEL = 'Identification details';
 const DESCRIPTION_LABEL = 'Description';
 const SAVE_AND_ADD_ANOTHER = 'Save and add another';
@@ -123,6 +127,22 @@ export class AnimalsAnimalIdentificationPage extends NotificationPage {
 
   cardDescription(card: Locator): Locator {
     return this.cardField(card, DESCRIPTION_LABEL);
+  }
+
+  cardIdentificationNumber(card: Locator): Locator {
+    return this.cardField(card, IDENTIFICATION_NUMBER_LABEL);
+  }
+
+  cardFlockId(card: Locator): Locator {
+    return this.cardField(card, FLOCK_ID_LABEL);
+  }
+
+  cardClassification(card: Locator): Locator {
+    return this.cardField(card, CLASSIFICATION_LABEL);
+  }
+
+  cardHatchingDate(card: Locator): Locator {
+    return this.cardField(card, HATCHING_DATE_LABEL);
   }
 
   cardColumnHeadings(card: Locator): Locator {

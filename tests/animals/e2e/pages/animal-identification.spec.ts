@@ -118,7 +118,7 @@ test.describe('Animal identification sections and species cards', { tag: '@dupli
     await expect(pages.page.getByRole('heading', { name: 'There is a problem' })).toBeVisible();
     await expect(animalsPages.animalIdentification.errorSummaryLinks).toHaveText(['Enter at least one identifier for this animal']);
     await animalsPages.animalIdentification.errorSummaryLinks.click();
-    await expect(bisonBison.getByLabel('Ear tag', { exact: true })).toBeFocused();
+    await expect(bisonBison.getByLabel('Passport', { exact: true })).toBeFocused();
     await expect(animalsPages.animalIdentification.savedAnimalRow(commodityLines.bison, 1)).toHaveCount(0);
     await expect(bosTaurus.getByLabel('Ear tag', { exact: true })).toHaveValue('UK000000000001');
   });

@@ -3,6 +3,7 @@ import { storedNotification } from '@adapters/db/animals-backend-notification';
 import { notificationStatuses } from '@domain/animals/models/api/notification-status';
 import { test, expect } from '@fixtures';
 import { ALL_ANSWERS as answers, CPH_NUMBER, MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
+import { ALL_COMMODITY_LINES } from '@domain/animals/constants/journey-commodity-line-answers';
 import { countryCodes } from '@domain/animals/constants/country-codes';
 import { aggregateIdFor, GBN_AG_EXCHANGED_DOCUMENT_KEYS, NOTIFICATION_SUBMITTED } from '@domain/animals/models/db/outbox-event-document';
 import { withOutbox } from '@adapters/db/animals-backend-outbox';
@@ -96,14 +97,11 @@ test.describe('Notification outbox event', { tag: '@mongodb' }, () => {
     expect(line.physicalReferencedLogisticsPackage?.[0].itemQuantity).toBe(cowLine.noOfPackages);
     const animals = line.individualTradeProductInstance ?? [];
     expect(animals).toHaveLength(1);
-    expect(animals[0].identifier).toHaveLength(3);
-    expect(animals[0].identifier).toEqual(
-      expect.arrayContaining([
-        { typeCode: 'EAR_TAG', content: cowLine.earTag, urlId: ANIMAL_IDENTIFIER_TYPES },
-        { typeCode: 'PASSPORT', content: cowLine.passportNumber, urlId: ANIMAL_IDENTIFIER_TYPES },
-        { typeCode: 'TATTOO', content: cowLine.tattoo, urlId: ANIMAL_IDENTIFIER_TYPES },
-      ]),
-    );
+    expect(animals[0].identifier).toEqual([
+      { typeCode: 'EAR_TAG', content: cowLine.earTag, urlId: ANIMAL_IDENTIFIER_TYPES },
+      { typeCode: 'PASSPORT', content: cowLine.passportNumber, urlId: ANIMAL_IDENTIFIER_TYPES },
+      { typeCode: 'IDENTIFICATION_NUMBER', content: cowLine.identificationNumber, urlId: ANIMAL_IDENTIFIER_TYPES },
+    ]);
     expect(actorWithNullableFields(doc.actor)).toEqual(EXPECTED_ACTOR);
     expect(statusChanges).toHaveLength(2);
     expect(statusChanges[0].status).toBe(notificationStatuses.draft);
@@ -131,6 +129,28 @@ test.describe('Notification outbox event', { tag: '@mongodb' }, () => {
 
     const document = await storedNotification(referenceNumber);
     expect(document.notification.commodities[0].species[0].noOfAnimals).toBe(animalCount);
+  });
+
+  test("carries a day-old-chick animal's flock ID, classification, free-text answers and hatching date on the NotificationSubmitted event", async ({
+    animalsJourney,
+    journeyContext,
+  }) => {
+    test.slow();
+    const chickenLine = ALL_COMMODITY_LINES.chicken;
+    await animalsJourney.submitNotification({ ...answers, commodityLines: [chickenLine] });
+
+    const doc = await withOutbox((outbox) => outbox.singleEventOf(journeyContext.referenceNumber, NOTIFICATION_SUBMITTED));
+    const line = doc.data.specifiedConsignment.includedConsignmentItem[0].includedTradeLineItem[0];
+    const animals = line.individualTradeProductInstance ?? [];
+
+    expect(animals).toHaveLength(1);
+    expect(animals[0].identifier).toEqual([
+      { typeCode: 'FLOCK_ID', content: chickenLine.flockId, urlId: ANIMAL_IDENTIFIER_TYPES },
+      { typeCode: 'CLASSIFICATION', content: chickenLine.classification, urlId: ANIMAL_IDENTIFIER_TYPES },
+      { typeCode: 'DESCRIPTION', content: chickenLine.description, urlId: ANIMAL_IDENTIFIER_TYPES },
+      { typeCode: 'IDENTIFICATION_DETAILS', content: chickenLine.identificationDetails, urlId: ANIMAL_IDENTIFIER_TYPES },
+      { typeCode: 'HATCHING_DATE', content: '2026-03-27', urlId: ANIMAL_IDENTIFIER_TYPES },
+    ]);
   });
 
   test('carries a country subdivision and the region of origin code separately on the NotificationSubmitted event', async ({
