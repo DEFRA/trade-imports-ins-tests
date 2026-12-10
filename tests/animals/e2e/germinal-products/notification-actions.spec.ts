@@ -183,22 +183,22 @@ test.describe('Germinal products notification actions', () => {
       await expect(germinalProductsPages.dashboard.cardStatusTag(referenceNumber)).toHaveText(GERMINAL_STATUS.draft);
     });
 
-    test('copying a reference no germinal notification holds returns to the germinal list with no banner and no draft made', async ({
-      germinalProductsJourney,
-      germinalProductsPages,
-      pages,
-    }) => {
-      const listedReference = await germinalProductsJourney.toSubmittedView();
-      await germinalProductsJourney.toNotificationList();
-      const cardsBefore = await germinalProductsPages.dashboard.notificationCards.count();
+    test(
+      'copying a reference no germinal notification holds returns to the germinal list with no banner and no draft made',
+      { lock: '-exclusive-' },
+      async ({ germinalProductsJourney, germinalProductsPages, pages }) => {
+        const listedReference = await germinalProductsJourney.toSubmittedView();
+        await germinalProductsJourney.toNotificationList();
+        const cardsBefore = await germinalProductsPages.dashboard.notificationCards.count();
 
-      await germinalProductsJourney.requestCopyOfUnknownReference(listedReference, GERMINAL_UNKNOWN_REFERENCE);
+        await germinalProductsJourney.requestCopyOfUnknownReference(listedReference, GERMINAL_UNKNOWN_REFERENCE);
 
-      await expectGerminalListOpenWithNoBanner(germinalProductsPages, pages.page);
-      await expect(germinalProductsPages.dashboard.notificationCards).toHaveCount(cardsBefore);
-      await germinalProductsPages.dashboard.searchForReference(listedReference);
-      await expect(germinalProductsPages.dashboard.cardStatusTag(listedReference)).toHaveText(GERMINAL_STATUS.submitted);
-    });
+        await expectGerminalListOpenWithNoBanner(germinalProductsPages, pages.page);
+        await expect(germinalProductsPages.dashboard.notificationCards).toHaveCount(cardsBefore);
+        await germinalProductsPages.dashboard.searchForReference(listedReference);
+        await expect(germinalProductsPages.dashboard.cardStatusTag(listedReference)).toHaveText(GERMINAL_STATUS.submitted);
+      },
+    );
 
     test('opening the delete page of a deleted germinal notification returns to the germinal list with no banner and the notification still absent', async ({
       germinalProductsJourney,
