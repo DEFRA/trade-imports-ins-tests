@@ -343,34 +343,33 @@ test.describe('Germinal products notification started from the INS question', { 
     await expect(insPages.notificationType.option(GERMINAL_PRODUCTS.label)).toBeChecked();
   });
 
-  test('keeping Germinal products returns to the same notification with its answers and adds no second draft', async ({
-    insPages,
-    germinalProductsPages,
-    germinalProductsJourney,
-    pages,
-  }) => {
-    test.slow();
-    const reference = await germinalProductsJourney.toInsTypeQuestionFromAnsweredGerminalProductsNotification(insPages.notificationType);
-    await germinalProductsJourney.toNotificationList();
-    const draftsBefore = (await germinalProductsPages.dashboard.getResultsRange())?.total;
-    await germinalProductsJourney.reopenInsTypeQuestionFromOrigin(reference);
-    const animalsNavigations = recordMainFrameNavigationPaths(pages.page, originOf('TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL'));
+  test(
+    'keeping Germinal products returns to the same notification with its answers and adds no second draft',
+    { lock: '-exclusive-' },
+    async ({ insPages, germinalProductsPages, germinalProductsJourney, pages }) => {
+      test.slow();
+      const reference = await germinalProductsJourney.toInsTypeQuestionFromAnsweredGerminalProductsNotification(insPages.notificationType);
+      await germinalProductsJourney.toNotificationList();
+      const draftsBefore = (await germinalProductsPages.dashboard.getResultsRange())?.total;
+      await germinalProductsJourney.reopenInsTypeQuestionFromOrigin(reference);
+      const animalsNavigations = recordMainFrameNavigationPaths(pages.page, originOf('TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL'));
 
-    await insPages.notificationType.continueToService();
+      await insPages.notificationType.continueToService();
 
-    await expect(pages.page).toHaveURL(
-      (url) =>
-        url.origin === originOf('TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL') &&
-        url.pathname === germinalProductsPages.originOfImport.expectedUrl(reference),
-    );
-    await expect(germinalProductsPages.originOfImport.heading).toBeVisible();
-    await expect(germinalProductsPages.originOfImport.statusTag).toHaveText('Draft');
-    await expect(germinalProductsPages.originOfImport.notificationReference).toContainText(reference);
-    await expect(germinalProductsPages.originOfImport.country.field).toHaveValue(germinalAnswers.countryCode.display);
-    expect(animalsNavigations).toEqual([germinalProductsPages.originOfImport.expectedUrl(reference)]);
-    await germinalProductsJourney.toNotificationList();
-    expect((await germinalProductsPages.dashboard.getResultsRange())?.total).toBe(draftsBefore);
-  });
+      await expect(pages.page).toHaveURL(
+        (url) =>
+          url.origin === originOf('TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL') &&
+          url.pathname === germinalProductsPages.originOfImport.expectedUrl(reference),
+      );
+      await expect(germinalProductsPages.originOfImport.heading).toBeVisible();
+      await expect(germinalProductsPages.originOfImport.statusTag).toHaveText('Draft');
+      await expect(germinalProductsPages.originOfImport.notificationReference).toContainText(reference);
+      await expect(germinalProductsPages.originOfImport.country.field).toHaveValue(germinalAnswers.countryCode.display);
+      expect(animalsNavigations).toEqual([germinalProductsPages.originOfImport.expectedUrl(reference)]);
+      await germinalProductsJourney.toNotificationList();
+      expect((await germinalProductsPages.dashboard.getResultsRange())?.total).toBe(draftsBefore);
+    },
+  );
 
   test(`choosing ${PLANTS_FOR_PLANTING.label} instead opens a new plants draft and leaves the germinal products notification with its reference, Draft status and answers`, async ({
     insPages,
