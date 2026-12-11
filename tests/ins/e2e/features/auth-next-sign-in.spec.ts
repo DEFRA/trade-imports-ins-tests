@@ -1,3 +1,4 @@
+import { type Page, type Response } from '@playwright/test';
 import { test, expect } from '@fixtures';
 import { COLD_START } from '@fixtures/auth-state';
 import { requireBaseUrl } from '@page-objects/shared/base-page';
@@ -76,5 +77,99 @@ test.describe('Loading a page on a live INS session', { tag: ['@compose', '@idm'
     await expect(pages.page).toHaveURL(`${routingProxyBaseUrl}${sessionPage.path}`);
     await expect(sessionPage.name).toHaveText(luke.displayName);
     expect(await sessionCookieValue()).not.toEqual(firstSession);
+  });
+});
+
+test.describe('Refused callbacks', { tag: ['@compose', '@idm'] }, () => {
+  const luke = IDM_STUB_USERS.lukeSkywalker;
+  const routingProxyBaseUrl = () => requireBaseUrl('TRADE_IMPORTS_ROUTING_PROXY_URL');
+  const callbackPath = '/auth/next/callback';
+
+  const nextCallbackResponse = (page: Page): Promise<Response> =>
+    page.waitForResponse((response) => response.url().startsWith(`${routingProxyBaseUrl()}${callbackPath}`));
+
+  const cookiesSetBy = async (response: Response) =>
+    (await response.headersArray())
+      .filter(({ name }) => name.toLowerCase() === 'set-cookie')
+      .map(({ value }) => ({ name: value.split('=')[0], isCleared: /Max-Age=0/.test(value) }));
+
+  const expectSignInStartedAgainWithNoSession = async (callback: Response) => {
+    expect({
+      status: callback.status(),
+      location: await callback.headerValue('location'),
+      cookiesSet: await cookiesSetBy(callback),
+    }).toEqual({
+      status: 302,
+      location: `${routingProxyBaseUrl()}/auth/next/sign-in`,
+      cookiesSet: [{ name: '__Host-ins-signin-binding', isCleared: true }],
+    });
+  };
+
+  test('A callback that repeats one already completed is sign-in-unknown: sign-in starts again, with no session cookie', async ({
+    pages,
+    insPages,
+  }) => {
+    const firstCallback = pages.page.waitForRequest(`${routingProxyBaseUrl()}${callbackPath}?*`);
+    await insPages.authNextSignInStart.open();
+    await pages.idmStubSignIn.signInAs(luke.email);
+    const completedCallbackUrl = (await firstCallback).url();
+    await expect(pages.page).toHaveURL(`${routingProxyBaseUrl()}/`);
+
+    const repeatedCallback = nextCallbackResponse(pages.page);
+    await pages.page.goto(completedCallbackUrl);
+
+    await expectSignInStartedAgainWithNoSession(await repeatedCallback);
+  });
+
+  test('A callback from a browser without the binding cookie is sign-in-refused: sign-in starts again, with no session cookie', async ({
+    pages,
+    insPages,
+  }) => {
+    await insPages.authNextSignInStart.open();
+    await expect(pages.idmStubSignIn.heading).toBeVisible();
+    await pages.page.context().clearCookies({ name: '__Host-ins-signin-binding' });
+
+    const callback = nextCallbackResponse(pages.page);
+    await pages.idmStubSignIn.signInAs(luke.email);
+
+    await expectSignInStartedAgainWithNoSession(await callback);
+  });
+
+  test('A callback carrying an error from IDM instead of a code is sign-in-refused: sign-in starts again, with no session cookie', async ({
+    pages,
+    insPages,
+  }) => {
+    const authorizeRequest = pages.page.waitForRequest((request) => request.url().includes('/oidc/auth?'));
+    await insPages.authNextSignInStart.open();
+    const state = new URL((await authorizeRequest).url()).searchParams.get('state') ?? '';
+    await expect(pages.idmStubSignIn.heading).toBeVisible();
+
+    const callback = nextCallbackResponse(pages.page);
+    await pages.page.goto(`${routingProxyBaseUrl()}${callbackPath}?${new URLSearchParams({ error: 'access_denied', state })}`);
+
+    await expectSignInStartedAgainWithNoSession(await callback);
+  });
+
+  test('Signing in for an organisation where Luke has no approved role is access-refused: the refusal page offers another organisation, with no session cookie', async ({
+    pages,
+    insPages,
+  }) => {
+    const accessRefusedPage = insPages.authNextAccessRefused;
+    const callback = nextCallbackResponse(pages.page);
+    await insPages.authNextSignInStart.open({
+      relationshipId: luke.organisationWithOnlyAPendingRole.relationshipId,
+    });
+    await pages.idmStubSignIn.signInAs(luke.email);
+
+    const refused = await callback;
+    expect({ status: refused.status(), cookiesSet: await cookiesSetBy(refused) }).toEqual({
+      status: 403,
+      cookiesSet: [{ name: '__Host-ins-signin-binding', isCleared: true }],
+    });
+    await expect(accessRefusedPage.heading).toBeVisible();
+    await expect(accessRefusedPage.btnChooseAnotherOrganisation).toHaveAttribute(
+      'href',
+      `${routingProxyBaseUrl()}/auth/next/sign-in?forceReselection=true`,
+    );
   });
 });

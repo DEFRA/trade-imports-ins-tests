@@ -13,6 +13,7 @@ import { InsDashboardPage } from '@page-objects/ins/dashboard-page';
 import { InsNotificationTypePage } from '@page-objects/ins/notification-type-page';
 import { InsAuthNextSignInStart } from '@page-objects/ins/auth-next/sign-in-start';
 import { InsAuthNextSessionPage } from '@page-objects/ins/auth-next/session-page';
+import { InsAuthNextAccessRefusedPage } from '@page-objects/ins/auth-next/access-refused-page';
 
 export function createInsPages(page: Page) {
   return {
@@ -30,6 +31,7 @@ export function createInsPages(page: Page) {
     commercialTransporter: new InsCommercialTransporterPage(page),
     authNextSignInStart: new InsAuthNextSignInStart(page),
     authNextSession: new InsAuthNextSessionPage(page),
+    authNextAccessRefused: new InsAuthNextAccessRefusedPage(page),
   };
 }
 
