@@ -84,6 +84,7 @@ This project uses **Playwright Test** as the test runner, with TypeScript for ty
 | `npm run test:browserstack`                   | `@cross-browser` and `@ios` suites on BrowserStack                  | CDP (from your machine, set `RUN_ID`)                    | `playwright.config.ts`                | ✓                |
 | `npm run test:docker-compose`                 | E2E + E2E integration (`@compose`) test suites, excluding `@idm`    | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
 | `npm run test:docker-compose:idm`             | Sign-in through the INS auth service (`@idm`)                       | docker-compose stack plus `--profile idm --profile auth` | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:idm:ci`          | The same, with the CI reporter, for the e2e workflow                | docker-compose stack plus `--profile idm --profile auth` | `playwright.docker-compose.config.ts` | ✓                |
 | `npm run test:docker-compose:a11y`            | Accessibility (`@a11y`) test suite                                  | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
 | `npm run test:docker-compose:visual`          | Visual regression (`@visual`) suite                                 | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
 | `npm run test:docker-compose:cross-browser`   | Cross-browser (`@cross-browser`) suite                              | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
@@ -402,8 +403,11 @@ should also run the spec, whatever test type or domain the spec is in (see
 [GitHub Actions workflow](#github-actions-workflow)).
 
 `@idm` marks specs that sign in through the INS auth service, so they need the
-stack's `idm` and `auth` profiles. They run only through
-`npm run test:docker-compose:idm`: no pull request or CI job runs them.
+stack's `idm` and `auth` profiles. Locally they run through
+`npm run test:docker-compose:idm`. On a pull request, the workspace's e2e
+workflow runs them through `npm run test:docker-compose:idm:ci`, in a job of
+their own, for the repos whose entry in its `config/e2e-tests-pr-scope.json`
+sets `idm`.
 
 The docker-compose runs that take the whole suite (`test:docker-compose`,
 `test:docker-compose:ci` and the passive security run) set
