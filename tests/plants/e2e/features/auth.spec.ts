@@ -12,14 +12,14 @@ test.describe('Authentication (plants)', { tag: '@defra-id-sign-in' }, () => {
   });
 
   test('displays an error message when signing in with invalid user id', async ({ pages }) => {
-    await pages.signIn.signIn({ userId: 'invalid' });
-    await expect(pages.page).toHaveURL(pages.signIn.expectedUrl);
-    await expect(pages.signIn.errorSummary).toContainText(GENERIC_INVALID_CREDENTIALS);
+    await pages.governmentGatewaySignIn.signIn({ userId: 'invalid' });
+    await expect(pages.page).toHaveURL(pages.governmentGatewaySignIn.expectedUrl);
+    await expect(pages.governmentGatewaySignIn.errorSummary).toContainText(GENERIC_INVALID_CREDENTIALS);
   });
 
   test('displays an error message when signing in with invalid password', async ({ pages }) => {
-    await pages.signIn.signIn({ password: 'invalid' });
-    await expect(pages.page).toHaveURL(pages.signIn.expectedUrl);
-    await expect(pages.signIn.errorSummary).toContainText(GENERIC_INVALID_CREDENTIALS);
+    await pages.governmentGatewaySignIn.signIn({ password: 'invalid' });
+    await expect(pages.page).toHaveURL(pages.governmentGatewaySignIn.expectedUrl);
+    await expect(pages.governmentGatewaySignIn.errorSummary).toContainText(GENERIC_INVALID_CREDENTIALS);
   });
 });

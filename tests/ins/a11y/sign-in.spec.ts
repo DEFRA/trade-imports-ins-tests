@@ -14,13 +14,13 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
     await insPages.dashboard.open({ attemptSignIn: false });
 
     await test.step('Sign in', async () => {
-      await pages.signIn.heading.waitFor();
+      await pages.governmentGatewaySignIn.heading.waitFor();
       await runA11yScan();
     });
 
     await test.step('Sign in with an error', async () => {
-      await pages.signIn.signIn({ userId: 'invalid' });
-      await pages.signIn.errorSummary.waitFor();
+      await pages.governmentGatewaySignIn.signIn({ userId: 'invalid' });
+      await pages.governmentGatewaySignIn.errorSummary.waitFor();
       await runA11yScan({ exclude: stubErrorSummaryList });
     });
   });

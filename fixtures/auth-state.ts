@@ -9,7 +9,7 @@ import {
   type Page,
   type WorkerInfo,
 } from '@playwright/test';
-import { SignInPage } from '@page-objects/shared/auth/sign-in-page';
+import { GovernmentGatewaySignInPage } from '@page-objects/shared/auth/government-gateway-sign-in-page';
 import { AnimalsDashboardPage } from '@page-objects/animals/dashboard-page';
 import { AdminDashboardPage } from '@page-objects/admin/dashboard-page';
 import { InsAddressBookListPage } from '@page-objects/ins/address-book/list-page';
@@ -122,7 +122,7 @@ export const createAuthState = async (browser: Browser, mint: AuthMint): Promise
     try {
       const page = await context.newPage();
       await page.goto(target.landingPath);
-      await new SignInPage(page).signIn();
+      await new GovernmentGatewaySignInPage(page).signIn();
       await expect(target.landingHeading(page)).toBeVisible({ timeout: LANDING_TIMEOUT_MS });
 
       const authOnlyState = stripToAuthCookie(await context.storageState(), baseURL, authCookieNameFor(targetName, baseURL));

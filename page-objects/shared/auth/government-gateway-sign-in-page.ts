@@ -2,7 +2,7 @@ import { Page, Locator } from '@playwright/test';
 import { defaultPassword, defaultUser } from '@config/users';
 import { errorSummaryOn } from '@page-objects/shared/govuk-banners';
 
-export class SignInPage {
+export class GovernmentGatewaySignInPage {
   readonly expectedUrl = new RegExp('/dcidmtest.onmicrosoft.com/oauth2/authresp$');
   readonly headingName = 'Sign in using Government Gateway';
 

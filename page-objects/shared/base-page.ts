@@ -1,7 +1,7 @@
 import { Page, Locator } from '@playwright/test';
 import { defaultUser } from '@config/users';
 import { pageLoadWait } from '@config/timeouts';
-import { SignInPage } from '@page-objects/shared/auth/sign-in-page';
+import { GovernmentGatewaySignInPage } from '@page-objects/shared/auth/government-gateway-sign-in-page';
 import { SignInErrorPage } from '@page-objects/shared/auth/sign-in-error-page';
 import { OrganisationPickerPage } from '@page-objects/shared/auth/organisation-picker-page';
 import { SET_BASES, SetBase } from '@page-objects/shared/sets';
@@ -200,43 +200,43 @@ export class BasePage {
 
   protected async signInWhenRequested(attemptSignIn: boolean, options?: SignInIdentity): Promise<void> {
     if (!attemptSignIn) return;
-    const signInPage = new SignInPage(this.page);
-    if (this.isAlreadySignedIn(signInPage)) {
+    const governmentGatewaySignIn = new GovernmentGatewaySignInPage(this.page);
+    if (this.isAlreadySignedIn(governmentGatewaySignIn)) {
       this.requireDefaultIdentity(options);
       return;
     }
-    await signInPage.signIn({ userId: options?.userId });
-    if (await this.landedOnSignInError(signInPage)) {
+    await governmentGatewaySignIn.signIn({ userId: options?.userId });
+    if (await this.landedOnSignInError(governmentGatewaySignIn)) {
       await Promise.all([
         this.page.waitForEvent('framenavigated', { predicate: (frame) => frame === this.page.mainFrame(), ...pageLoadWait }),
         this.page.getByRole('link', { name: 'try again' }).click(),
       ]);
-      if (await this.landedOnSignInForm(signInPage)) {
-        await signInPage.signIn({ userId: options?.userId });
+      if (await this.landedOnSignInForm(governmentGatewaySignIn)) {
+        await governmentGatewaySignIn.signIn({ userId: options?.userId });
       }
-      if (await this.landedOnSignInError(signInPage)) {
+      if (await this.landedOnSignInError(governmentGatewaySignIn)) {
         throw new Error(`Sign-in failed twice: "${new SignInErrorPage(this.page).headingName}" was shown again after trying again.`);
       }
     }
     await this.selectOrganisationIfPrompted(options?.organisationSbi);
   }
 
-  private isAlreadySignedIn(signInPage: SignInPage): boolean {
-    return !signInPage.expectedUrl.test(this.page.url());
+  private isAlreadySignedIn(governmentGatewaySignIn: GovernmentGatewaySignInPage): boolean {
+    return !governmentGatewaySignIn.expectedUrl.test(this.page.url());
   }
 
-  private async landedOnSignInError(signInPage: SignInPage): Promise<boolean> {
+  private async landedOnSignInError(governmentGatewaySignIn: GovernmentGatewaySignInPage): Promise<boolean> {
     const signInError = new SignInErrorPage(this.page).heading;
-    const landingHeading = this.page.getByRole('heading', { level: 1 }).filter({ hasNotText: signInPage.headingName });
+    const landingHeading = this.page.getByRole('heading', { level: 1 }).filter({ hasNotText: governmentGatewaySignIn.headingName });
     await signInError.or(landingHeading).first().waitFor(pageLoadWait);
     return signInError.isVisible();
   }
 
-  private async landedOnSignInForm(signInPage: SignInPage): Promise<boolean> {
+  private async landedOnSignInForm(governmentGatewaySignIn: GovernmentGatewaySignInPage): Promise<boolean> {
     const signInError = new SignInErrorPage(this.page).heading;
-    const landingHeading = this.page.getByRole('heading', { level: 1 }).filter({ hasNotText: signInPage.headingName });
-    await signInPage.heading.or(signInError).or(landingHeading).first().waitFor(pageLoadWait);
-    return signInPage.heading.isVisible();
+    const landingHeading = this.page.getByRole('heading', { level: 1 }).filter({ hasNotText: governmentGatewaySignIn.headingName });
+    await governmentGatewaySignIn.heading.or(signInError).or(landingHeading).first().waitFor(pageLoadWait);
+    return governmentGatewaySignIn.heading.isVisible();
   }
 
   private requireDefaultIdentity(options?: SignInIdentity): void {

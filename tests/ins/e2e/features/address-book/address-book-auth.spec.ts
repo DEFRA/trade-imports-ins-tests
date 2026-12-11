@@ -10,12 +10,12 @@ test.describe('Authentication (ins)', { tag: '@defra-id-sign-in' }, () => {
   });
 
   test('lands on the sign in page when opening a page past the address book landing page', async ({ pages }) => {
-    await expect(pages.page).toHaveURL(pages.signIn.expectedUrl);
-    await expect(pages.signIn.heading).toBeVisible();
+    await expect(pages.page).toHaveURL(pages.governmentGatewaySignIn.expectedUrl);
+    await expect(pages.governmentGatewaySignIn.heading).toBeVisible();
   });
 
   test('allows signing into a page past the address book landing page', async ({ pages, insPages }) => {
-    await pages.signIn.signIn();
+    await pages.governmentGatewaySignIn.signIn();
     await expect(pages.page).toHaveURL(new RegExp(`${escapeRegex(insPages.addressBookAddressType.expectedUrl)}$`));
     await expect(insPages.addressBookAddressType.heading).toBeVisible();
   });
