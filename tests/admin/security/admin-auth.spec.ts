@@ -7,12 +7,12 @@ test.use({ storageState: COLD_START });
 test.describe('Security scan (admin, auth)', { tag: '@active' }, () => {
   test('routes the sign-in redirect round trip through the ZAP proxy', async ({ pages, adminPages }) => {
     await adminPages.dashboard.open({ attemptSignIn: false });
-    await expect(pages.signIn.heading).toBeVisible();
+    await expect(pages.governmentGatewaySignIn.heading).toBeVisible();
 
-    await pages.signIn.signIn({ password: '' });
-    await expect(pages.signIn.errorSummary).toBeVisible();
+    await pages.governmentGatewaySignIn.signIn({ password: '' });
+    await expect(pages.governmentGatewaySignIn.errorSummary).toBeVisible();
 
-    await pages.signIn.signIn();
+    await pages.governmentGatewaySignIn.signIn();
     await expect(pages.page).toHaveURL(adminPages.dashboard.expectedUrl);
     await expect(adminPages.dashboard.heading).toBeVisible();
 

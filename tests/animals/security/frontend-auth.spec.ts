@@ -9,12 +9,12 @@ test.describe('Security scan (frontend, auth)', { tag: '@active' }, () => {
     // /auth/sign-in and /auth/sign-in-oidc are documented as in scope
     // (docs/security.md) but every other spec here starts pre-authenticated.
     await animalsJourney.toSignIn((attemptSignIn) => animalsPages.dashboard.open({ attemptSignIn }));
-    await expect(pages.signIn.heading).toBeVisible();
+    await expect(pages.governmentGatewaySignIn.heading).toBeVisible();
 
-    await pages.signIn.signIn({ userId: 'invalid' });
-    await expect(pages.signIn.errorSummary).toBeVisible();
+    await pages.governmentGatewaySignIn.signIn({ userId: 'invalid' });
+    await expect(pages.governmentGatewaySignIn.errorSummary).toBeVisible();
 
-    await pages.signIn.signIn();
+    await pages.governmentGatewaySignIn.signIn();
     await expect(pages.page).toHaveURL(animalsPages.dashboard.expectedUrl);
     await expect(animalsPages.dashboard.heading).toBeVisible();
 

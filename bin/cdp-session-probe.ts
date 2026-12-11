@@ -1,5 +1,5 @@
 import { chromium, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import { SignInPage } from '@page-objects/shared/auth/sign-in-page';
+import { GovernmentGatewaySignInPage } from '@page-objects/shared/auth/government-gateway-sign-in-page';
 import { AUTH_COOKIE_NAME, AUTH_TARGETS, LANDING_TIMEOUT_MS, stripToAuthCookie, type AuthTarget } from '@fixtures/auth-state';
 import { getEnvironment, throwIfProdEnvironment } from '@utils/playwright/environment';
 
@@ -37,7 +37,7 @@ async function probeService(browser: Browser, baseURL: string, target: AuthTarge
   const mintContext = await browser.newContext({ baseURL });
   const mintPage = await mintContext.newPage();
   await mintPage.goto(target.landingPath);
-  await new SignInPage(mintPage).signIn();
+  await new GovernmentGatewaySignInPage(mintPage).signIn();
   await target.landingHeading(mintPage).waitFor({ state: 'visible', timeout: LANDING_TIMEOUT_MS });
   const storageState = stripToAuthCookie(await mintContext.storageState(), baseURL);
   await mintContext.close();
@@ -48,7 +48,7 @@ async function probeService(browser: Browser, baseURL: string, target: AuthTarge
     try {
       const page = await context.newPage();
       await page.goto(target.landingPath);
-      if (new SignInPage(page).expectedUrl.test(page.url())) {
+      if (new GovernmentGatewaySignInPage(page).expectedUrl.test(page.url())) {
         throw new Error(
           `Navigation ${navigation} of ${NAVIGATIONS} was bounced to the sign-in form at ${whereItLanded(page)} — the session was not honoured. Cookies held: ${await cookieNames(context)}.`,
         );

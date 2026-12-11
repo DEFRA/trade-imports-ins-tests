@@ -4,6 +4,7 @@ import { withContainerHostResolver } from './utils/playwright/with-container-hos
 import { applyDomainBaseUrls } from './utils/playwright/domain-base-urls';
 import { applyServiceBaseUrls } from './utils/playwright/apply-service-base-urls';
 import { withZapProxy } from './utils/playwright/with-zap-proxy';
+import { leavingOutOptInTags } from './utils/playwright/opt-in-tags';
 
 applyDomainBaseUrls(
   {
@@ -25,6 +26,7 @@ applyServiceBaseUrls({
   TRADE_IMPORTS_ADDRESS_BOOK_URL: process.env.TRADE_IMPORTS_ADDRESS_BOOK_URL ?? 'http://localhost:8089',
   TRADE_IMPORTS_REFERENCE_DATA_URL: process.env.TRADE_IMPORTS_REFERENCE_DATA_URL ?? 'http://localhost:8086',
   TRADE_IMPORTS_INS_BACKEND_URL: process.env.TRADE_IMPORTS_INS_BACKEND_URL ?? 'http://localhost:8090',
+  TRADE_IMPORTS_ROUTING_PROXY_URL: process.env.TRADE_IMPORTS_ROUTING_PROXY_URL ?? 'http://localhost:3004',
   AWS_SQS_ENDPOINT: process.env.AWS_SQS_ENDPOINT ?? 'http://localhost:4566',
   NOTIFICATION_SQS_DLQ_URL:
     process.env.NOTIFICATION_SQS_DLQ_URL ??
@@ -34,6 +36,7 @@ applyServiceBaseUrls({
 const dockerComposeConfig = {
   ...sharedConfig,
   globalSetup: ['./utils/playwright/stack-owner-guard.ts', sharedConfig.globalSetup].flat(),
+  ...leavingOutOptInTags(),
 };
 
 /**
@@ -41,6 +44,7 @@ const dockerComposeConfig = {
  * Stops before any test when another workspace clone owns the stack (stack-owner-guard); ALLOW_FOREIGN_STACK=1 skips that check.
  * In-container runs (PLAYWRIGHT_IN_CONTAINER=1) add a Chromium host-resolver rule for OIDC localhost redirects.
  * PROFILE=security or security:active routes traffic through ZAP's proxy.
+ * LEAVE_OUT_OPT_IN_TAGS=true leaves out every spec tagged with an opt-in tag, and @visual too under PROFILE=security.
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig(

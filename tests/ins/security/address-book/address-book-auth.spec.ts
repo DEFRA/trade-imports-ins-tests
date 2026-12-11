@@ -7,12 +7,12 @@ test.use({ storageState: COLD_START });
 test.describe('Security scan (ins, auth)', { tag: '@active' }, () => {
   test('routes the sign-in redirect round trip through the ZAP proxy', async ({ animalsJourney, pages, insPages }) => {
     await animalsJourney.toSignIn((attemptSignIn) => insPages.addressBookAddressType.open({ attemptSignIn }));
-    await expect(pages.signIn.heading).toBeVisible();
+    await expect(pages.governmentGatewaySignIn.heading).toBeVisible();
 
-    await pages.signIn.signIn({ userId: 'invalid' });
-    await expect(pages.signIn.errorSummary).toBeVisible();
+    await pages.governmentGatewaySignIn.signIn({ userId: 'invalid' });
+    await expect(pages.governmentGatewaySignIn.errorSummary).toBeVisible();
 
-    await pages.signIn.signIn();
+    await pages.governmentGatewaySignIn.signIn();
     await expect(pages.page).toHaveURL(new RegExp(`${escapeRegex(insPages.addressBookAddressType.expectedUrl)}$`));
     await expect(insPages.addressBookAddressType.heading).toBeVisible();
 
