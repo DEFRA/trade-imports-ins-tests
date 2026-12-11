@@ -1,6 +1,6 @@
 import { test, expect } from '@fixtures';
 import { COLD_START } from '@fixtures/auth-state';
-import { getRoutingProxyBaseUrl } from '@config/service-base-urls';
+import { requireBaseUrl } from '@page-objects/shared/base-page';
 import { IDM_STUB_USERS } from '@domain/ins/constants/idm-stub-users';
 
 test.use({ storageState: COLD_START });
@@ -10,10 +10,10 @@ test.describe('Signing in through the INS auth service', { tag: ['@compose', '@i
     pages,
     insPages,
   }) => {
-    const routingProxyBaseUrl = getRoutingProxyBaseUrl();
+    const routingProxyBaseUrl = requireBaseUrl('TRADE_IMPORTS_ROUTING_PROXY_URL');
 
-    await insPages.authNextSignIn.open();
-    await insPages.idmStubSignIn.signInAs(IDM_STUB_USERS.lukeSkywalker.email);
+    await insPages.authNextSignInStart.open();
+    await pages.idmStubSignIn.signInAs(IDM_STUB_USERS.lukeSkywalker.email);
 
     await expect(pages.page).toHaveURL(`${routingProxyBaseUrl}/`);
     const cookies = await pages.page.context().cookies(routingProxyBaseUrl);

@@ -13,7 +13,8 @@ export function requireBaseUrl(
     | 'TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL'
     | 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL'
     | 'TRADE_IMPORTS_INS_FRONTEND_BASE_URL'
-    | 'TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL',
+    | 'TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL'
+    | 'TRADE_IMPORTS_ROUTING_PROXY_URL',
 ): string {
   const baseUrl = process.env[envVar];
   if (!baseUrl) {
@@ -180,6 +181,11 @@ export class BasePage {
 
   async navigateToPlantsFrontend(path: string = '/'): Promise<void> {
     const baseUrl = requireBaseUrl('TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL');
+    await this.page.goto(`${baseUrl}${path}`);
+  }
+
+  async navigateToRoutingProxy(path: string = '/'): Promise<void> {
+    const baseUrl = requireBaseUrl('TRADE_IMPORTS_ROUTING_PROXY_URL');
     await this.page.goto(`${baseUrl}${path}`);
   }
 

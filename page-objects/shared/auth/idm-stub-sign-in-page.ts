@@ -1,8 +1,8 @@
-import { type Locator } from '@playwright/test';
-import { BasePage } from '@page-objects/shared/base-page';
+import { type Locator, type Page } from '@playwright/test';
 
-/** The IDM stub's own sign-in page, which asks only for an email address or CRN. */
-export class IdmStubSignInPage extends BasePage {
+export class IdmStubSignInPage {
+  constructor(private readonly page: Page) {}
+
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'Sign in', exact: true });
   }
