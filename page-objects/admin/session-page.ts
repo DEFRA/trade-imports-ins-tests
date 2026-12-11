@@ -2,7 +2,7 @@ import { type Locator } from '@playwright/test';
 import { BasePage } from '@page-objects/shared/base-page';
 import { valueOfTerm } from '@page-objects/shared/summary-list';
 
-export class InsAuthNextSessionPage extends BasePage {
+export class AdminSessionPage extends BasePage {
   readonly path = '/administration/next/session';
 
   async open(): Promise<void> {
@@ -13,24 +13,24 @@ export class InsAuthNextSessionPage extends BasePage {
     return this.page.getByRole('heading', { level: 1, name: 'Your session', exact: true });
   }
 
-  private get summary(): Locator {
-    return this.page.locator('.govuk-summary-list');
+  private get main(): Locator {
+    return this.page.getByRole('main');
   }
 
   get name(): Locator {
-    return valueOfTerm(this.summary, 'Name');
+    return valueOfTerm(this.main, 'Name');
   }
 
   get organisation(): Locator {
-    return valueOfTerm(this.summary, 'Organisation');
+    return valueOfTerm(this.main, 'Organisation');
   }
 
   get roles(): Locator {
-    return valueOfTerm(this.summary, 'Roles');
+    return valueOfTerm(this.main, 'Roles');
   }
 
   get lastSeen(): Locator {
-    return valueOfTerm(this.summary, 'Last seen');
+    return valueOfTerm(this.main, 'Last seen');
   }
 
   async lastSeenAt(): Promise<number> {

@@ -1,5 +1,5 @@
 import { errors, type Locator } from '@playwright/test';
-import type { AdminPages } from '@page-objects';
+import type { AdminPages, SharedPages } from '@page-objects';
 import { timeouts } from '@config/timeouts';
 
 const isShownWithin = async (target: Locator, timeout: number): Promise<boolean> => {
@@ -13,7 +13,17 @@ const isShownWithin = async (target: Locator, timeout: number): Promise<boolean>
 };
 
 export class AdminNavigation {
-  constructor(private readonly adminPages: AdminPages) {}
+  constructor(
+    private readonly adminPages: AdminPages,
+    private readonly pages: SharedPages,
+  ) {}
+
+  /** Opens the session page with no session, signs in at the IDM stub, and waits to land back on it. */
+  async toSessionPageSignedInAs(email: string): Promise<void> {
+    await this.adminPages.session.open();
+    await this.pages.idmStubSignIn.signInAs(email);
+    await this.adminPages.session.heading.waitFor();
+  }
 
   async toAdminDashboard(): Promise<void> {
     await this.adminPages.dashboard.open();

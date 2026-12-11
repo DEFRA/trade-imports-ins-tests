@@ -5,6 +5,7 @@ import { AdminDlqEventsPage } from '@page-objects/admin/dlq-events-page';
 import { AdminNotificationsPage } from '@page-objects/admin/notifications-page';
 import { AdminOutboxEventsPage } from '@page-objects/admin/outbox-events-page';
 import { AdminPlantNotificationsPage } from '@page-objects/admin/plant-notifications-page';
+import { AdminSessionPage } from '@page-objects/admin/session-page';
 
 export function createAdminPages(page: Page) {
   return {
@@ -14,6 +15,7 @@ export function createAdminPages(page: Page) {
     notifications: new AdminNotificationsPage(page),
     outboxEvents: new AdminOutboxEventsPage(page),
     plantNotifications: new AdminPlantNotificationsPage(page),
+    session: new AdminSessionPage(page),
   };
 }
 

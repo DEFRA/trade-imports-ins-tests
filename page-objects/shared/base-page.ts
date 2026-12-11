@@ -7,14 +7,14 @@ import { OrganisationPickerPage } from '@page-objects/shared/auth/organisation-p
 import { SET_BASES, SetBase } from '@page-objects/shared/sets';
 import { errorSummaryOn, notificationBannerTitled } from '@page-objects/shared/govuk-banners';
 import { escapeRegex } from '@page-objects/shared/escape-regex';
+import { getRoutingProxyBaseUrl } from '@config/service-base-urls';
 
 export function requireBaseUrl(
   envVar:
     | 'TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL'
     | 'TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL'
     | 'TRADE_IMPORTS_INS_FRONTEND_BASE_URL'
-    | 'TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL'
-    | 'TRADE_IMPORTS_ROUTING_PROXY_URL',
+    | 'TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL',
 ): string {
   const baseUrl = process.env[envVar];
   if (!baseUrl) {
@@ -164,29 +164,28 @@ export class BasePage {
     return this.journeyStrip.locator('.govuk-body');
   }
 
-  async navigateToFrontend(path: string = '/'): Promise<void> {
-    const baseUrl = requireBaseUrl('TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL');
+  private async openPathOn(baseUrl: string, path: string): Promise<void> {
     await this.page.goto(`${baseUrl}${path}`);
+  }
+
+  async navigateToFrontend(path: string = '/'): Promise<void> {
+    await this.openPathOn(requireBaseUrl('TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL'), path);
   }
 
   async navigateToAdminPortal(path: string = '/'): Promise<void> {
-    const baseUrl = requireBaseUrl('TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL');
-    await this.page.goto(`${baseUrl}${path}`);
+    await this.openPathOn(requireBaseUrl('TRADE_IMPORTS_INS_ADMINISTRATION_BASE_URL'), path);
   }
 
   async navigateToInsFrontend(path: string = '/'): Promise<void> {
-    const baseUrl = requireBaseUrl('TRADE_IMPORTS_INS_FRONTEND_BASE_URL');
-    await this.page.goto(`${baseUrl}${path}`);
+    await this.openPathOn(requireBaseUrl('TRADE_IMPORTS_INS_FRONTEND_BASE_URL'), path);
   }
 
   async navigateToPlantsFrontend(path: string = '/'): Promise<void> {
-    const baseUrl = requireBaseUrl('TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL');
-    await this.page.goto(`${baseUrl}${path}`);
+    await this.openPathOn(requireBaseUrl('TRADE_IMPORTS_PLANTS_FRONTEND_BASE_URL'), path);
   }
 
   async navigateToRoutingProxy(path: string = '/'): Promise<void> {
-    const baseUrl = requireBaseUrl('TRADE_IMPORTS_ROUTING_PROXY_URL');
-    await this.page.goto(`${baseUrl}${path}`);
+    await this.openPathOn(getRoutingProxyBaseUrl(), path);
   }
 
   protected async leaveOriginThenSignIn(origin: string, activate: () => Promise<void>): Promise<void> {

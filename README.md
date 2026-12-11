@@ -454,12 +454,13 @@ For the security (OWASP ZAP) profiles against this stack, see
 
 The `@idm` specs sign in through the INS auth service, the IDM stub and the
 routing proxy on :3004, so they need the stack's every default profile plus the
-opt-in `idm` and `auth` ones, on images that serve `/auth/next`. Until the front
-door's and routing proxy's `/auth/next` changes are on `main`, start it from
-their branch images, then run the specs:
+opt-in `idm` and `auth` ones. They reach three services through the proxy: the
+INS front door's `/auth/next`, the proxy's own `/administration/next`
+forwarding, and ins-administration's `/next/session`. To try a change to any of
+them, start the stack on your branch's images, then run the specs:
 
 ```bash
-tim docker up --branch feat/EUDPA-879-ins-auth-sign-in --profile database --profile infrastructure --profile servicebus --profile stubs --profile backend --profile frontend --profile idm --profile auth
+tim docker up --branch <your-branch> --profile database --profile infrastructure --profile servicebus --profile stubs --profile backend --profile frontend --profile idm --profile auth
 npm run test:docker-compose:idm
 ```
 
