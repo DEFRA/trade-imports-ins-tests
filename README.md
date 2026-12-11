@@ -90,7 +90,7 @@ This project uses **Playwright Test** as the test runner, with TypeScript for ty
 | `npm run test:docker-compose:browserstack`    | `@cross-browser` and `@ios` suites on BrowserStack                  | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
 | `npm run test:docker-compose:security`        | ZAP passive scan against the e2e suite                              | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
 | `npm run test:docker-compose:security:active` | Security (`@active`, ZAP passive + active scan) suite               | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:ci`              | E2E, for the workspace CI stack job                                 | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:ci`              | E2E, for the workspace CI stack job, excluding `@idm`               | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
 
 ### Running one domain
 
@@ -395,11 +395,22 @@ tests/<domain>/
   security/
 ```
 
-Folders only organise specs: type tags (`@a11y`, `@active`, `@compose`, `@dynamics`, `@visual`)
+Folders only organise specs: type tags (`@a11y`, `@active`, `@compose`, `@dynamics`, `@idm`, `@visual`)
 select the test type, and the directory selects the domain. A service tag, such as
 `@ins-backend`, is a different kind: it names a service whose pull request
 should also run the spec, whatever test type or domain the spec is in (see
 [GitHub Actions workflow](#github-actions-workflow)).
+
+`@idm` marks specs that sign in through the INS auth service, so they need the
+stack's `idm` and `auth` profiles. They run only through
+`npm run test:docker-compose:idm`: no pull request or CI job runs them.
+
+The docker-compose runs that take the whole suite (`test:docker-compose`,
+`test:docker-compose:ci` and the passive security run) set
+`LEAVE_OUT_OPT_IN_TAGS=true`, and `playwright.docker-compose.config.ts` then
+leaves out every spec tagged with one of its opt-in tags (`@a11y`, `@active`,
+`@dynamics`, `@idm`), and `@visual` too under `PROFILE=security`. A new opt-in
+tag goes in that list alone. A run of one opt-in tag picks it with `--grep`.
 
 `npm run lint` runs `lint:suite-tags` to keep the two in step: a test under `a11y/` must carry
 `@a11y`, one under `security/` must carry `@active`, and one under `e2e/` neither.

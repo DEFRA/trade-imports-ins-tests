@@ -32,9 +32,13 @@ applyServiceBaseUrls({
     'http://localhost:4566/000000000000/trade_imports_animals_eu_notifications_gateway-deadletter.fifo',
 });
 
+const optInTags = ['@a11y', '@active', '@dynamics', '@idm'];
+const leftOutTags = process.env.PROFILE === 'security' ? [...optInTags, '@visual'] : optInTags;
+
 const dockerComposeConfig = {
   ...sharedConfig,
   globalSetup: ['./utils/playwright/stack-owner-guard.ts', sharedConfig.globalSetup].flat(),
+  ...(process.env.LEAVE_OUT_OPT_IN_TAGS === 'true' && { grepInvert: new RegExp(leftOutTags.join('|')) }),
 };
 
 /**
@@ -42,6 +46,7 @@ const dockerComposeConfig = {
  * Stops before any test when another workspace clone owns the stack (stack-owner-guard); ALLOW_FOREIGN_STACK=1 skips that check.
  * In-container runs (PLAYWRIGHT_IN_CONTAINER=1) add a Chromium host-resolver rule for OIDC localhost redirects.
  * PROFILE=security or security:active routes traffic through ZAP's proxy.
+ * LEAVE_OUT_OPT_IN_TAGS=true leaves out every spec tagged with an opt-in tag, and @visual too under PROFILE=security.
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig(
