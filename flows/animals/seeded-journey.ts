@@ -21,6 +21,7 @@ import {
   type NotificationAnswers,
   type PartyAnswers,
 } from '@domain/animals/constants/journey-options';
+import { MANDATORY_COMMODITY_LINES } from '@domain/animals/constants/journey-commodity-line-answers';
 import { countryCodes } from '@domain/animals/constants/country-codes';
 import type { JourneyContext } from '@flows/shared/journey-context';
 import { SET_BASES } from '@page-objects/shared/sets';
@@ -66,6 +67,13 @@ export class AnimalsSeededJourney {
       await this.postSeedStep(`${CREATE_PATH}/${referenceNumber}/${step.slug}`, step);
     }
     return referenceNumber;
+  }
+
+  async createReadyDraftWithThreeUnidentifiedCattle(): Promise<string> {
+    return this.createDraftNotification('ready', {
+      ...MANDATORY_ANSWERS,
+      commodityLines: [{ species: MANDATORY_COMMODITY_LINES.cattle.species, noOfAnimals: 3 }],
+    });
   }
 
   private async postSeedStep(path: string, { form, returnsHtml }: SeedStep): Promise<void> {
