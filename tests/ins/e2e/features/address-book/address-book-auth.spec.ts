@@ -4,7 +4,7 @@ import { COLD_START } from '@fixtures/auth-state';
 
 test.use({ storageState: COLD_START });
 
-test.describe('Authentication (ins)', { tag: '@auth' }, () => {
+test.describe('Authentication (ins)', { tag: '@defra-id-sign-in' }, () => {
   test.beforeEach(async ({ animalsJourney, insPages }) => {
     await animalsJourney.toSignIn((attemptSignIn) => insPages.addressBookAddressType.open({ attemptSignIn }));
   });

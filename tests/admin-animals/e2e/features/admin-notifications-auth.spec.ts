@@ -4,7 +4,7 @@ import { COLD_START } from '@fixtures/auth-state';
 // These tests ARE the sign-in journey, so they start unauthenticated.
 test.use({ storageState: COLD_START });
 
-test.describe('Notifications (admin) (unauthenticated entry)', { tag: '@auth' }, () => {
+test.describe('Notifications (admin) (unauthenticated entry)', { tag: '@defra-id-sign-in' }, () => {
   test.beforeEach(async ({ adminPages }) => {
     await adminPages.notifications.open({ attemptSignIn: false });
   });
