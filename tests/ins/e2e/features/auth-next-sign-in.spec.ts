@@ -2,6 +2,7 @@ import { test, expect } from '@fixtures';
 import { COLD_START } from '@fixtures/auth-state';
 import { requireBaseUrl } from '@page-objects/shared/base-page';
 import { IDM_STUB_USERS } from '@domain/ins/constants/idm-stub-users';
+import { STACK_SESSION_SEALING_KEY_VERSION } from '@domain/ins/constants/auth-session';
 
 test.use({ storageState: COLD_START });
 
@@ -11,6 +12,8 @@ test.describe('Signing in through the INS auth service', { tag: ['@compose', '@i
     insPages,
   }) => {
     const routingProxyBaseUrl = requireBaseUrl('TRADE_IMPORTS_ROUTING_PROXY_URL');
+    const base64Url = '[\\w-]+';
+    const sealingKeyVersionThenSealedSession = new RegExp(`^${STACK_SESSION_SEALING_KEY_VERSION}\\.${base64Url}$`);
 
     await insPages.authNextSignInStart.open();
     await pages.idmStubSignIn.signInAs(IDM_STUB_USERS.lukeSkywalker.email);
@@ -20,6 +23,6 @@ test.describe('Signing in through the INS auth service', { tag: ['@compose', '@i
     const session = cookies.find(({ name }) => name === '__Host-ins-session');
     expect(cookies.map(({ name }) => name)).not.toContain('__Host-ins-signin-binding');
     expect(session).toMatchObject({ path: '/', secure: true, httpOnly: true, sameSite: 'Lax' });
-    expect(session?.value).toMatch(/^1\.[\w-]+$/);
+    expect(session?.value).toMatch(sealingKeyVersionThenSealedSession);
   });
 });

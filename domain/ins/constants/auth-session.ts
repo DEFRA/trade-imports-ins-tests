@@ -1,0 +1,1 @@
+export const STACK_SESSION_SEALING_KEY_VERSION = 1;

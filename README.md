@@ -451,6 +451,12 @@ Naming one `--profile` starts only the profiles named, so name them all. The
 workspace's `docker/stack/AGENTS.md`, "Signing in end to end through the auth
 service", says more.
 
+`IDM_STUB_USERS` (`domain/ins/constants/idm-stub-users.ts`) copies users from
+the workspace's `docker/stack/idm/accounts.json`, which the IDM stub seeds.
+`STACK_SESSION_SEALING_KEY_VERSION`
+(`domain/ins/constants/auth-session.ts`) is the auth service's default
+`SESSION_SEALING_KEY_VERSION`, which the stack does not override.
+
 #### Workspace stack commands (run from the workspace root)
 
 | Command                     | Purpose                                                |
