@@ -144,8 +144,8 @@ export const test = base.extend<PageFixtures, AuthWorkerFixtures>({
   adminNavigation: async ({ adminPages }, use) => {
     await use(new AdminNavigation(adminPages));
   },
-  insJourney: async ({ insPages }, use) => {
-    await use(new InsJourney(insPages));
+  insJourney: async ({ insPages, pages }, use) => {
+    await use(new InsJourney(insPages, pages));
   },
   plantsJourney: async ({ plantsPages, journeyContext }, use) => {
     await use(new PlantsJourney(plantsPages, journeyContext));

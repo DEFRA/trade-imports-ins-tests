@@ -1,4 +1,4 @@
-import type { InsPages } from '@page-objects';
+import type { InsPages, SharedPages } from '@page-objects';
 import type { OpenOptions } from '@page-objects/shared/base-page';
 import type { AddressDetails } from '@page-objects/ins/address-book/form-page';
 import type { PrivateTransporterDetails } from '@page-objects/ins/address-book/private-transporter-page';
@@ -14,7 +14,17 @@ const defaultAddressType = addressTypes.originOrConsignor;
 const defaultTransporterType = transporterTypes.private;
 
 export class InsJourney {
-  constructor(private readonly insPages: InsPages) {}
+  constructor(
+    private readonly insPages: InsPages,
+    private readonly pages: SharedPages,
+  ) {}
+
+  /** Opens the session page with no session, signs in at the IDM stub, and waits to land back on it. */
+  async toSessionPageSignedInAs(email: string): Promise<void> {
+    await this.insPages.authNextSession.open();
+    await this.pages.idmStubSignIn.signInAs(email);
+    await this.insPages.authNextSession.heading.waitFor();
+  }
 
   /** Opens the address type page directly and waits for it. */
   async toAddressType(options: OpenOptions = {}): Promise<void> {
