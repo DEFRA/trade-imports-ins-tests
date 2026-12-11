@@ -6,6 +6,7 @@ import { applyServiceBaseUrls } from './utils/playwright/apply-service-base-urls
 import { cdpServiceUrl } from './utils/playwright/cdp-service-url';
 import { withZapProxy } from './utils/playwright/with-zap-proxy';
 import { sessionReuseEnabled } from './utils/playwright/session-reuse';
+import { leavingOutOptInTags } from './utils/playwright/opt-in-tags';
 
 const environment = getEnvironment();
 
@@ -44,6 +45,7 @@ const CDP_WORKERS_WITHOUT_SESSION_REUSE = 4;
 export default defineConfig(
   withZapProxy({
     ...cdpConfig,
+    ...leavingOutOptInTags(['@compose']),
     ...(sessionReuseEnabled() ? {} : { workers: CDP_WORKERS_WITHOUT_SESSION_REUSE }),
     timeout: CDP_TEST_TIMEOUT_MS,
     expect: { timeout: CDP_EXPECT_TIMEOUT_MS },

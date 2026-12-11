@@ -4,6 +4,7 @@ import { withContainerHostResolver } from './utils/playwright/with-container-hos
 import { applyDomainBaseUrls } from './utils/playwright/domain-base-urls';
 import { applyServiceBaseUrls } from './utils/playwright/apply-service-base-urls';
 import { withZapProxy } from './utils/playwright/with-zap-proxy';
+import { leavingOutOptInTags } from './utils/playwright/opt-in-tags';
 
 applyDomainBaseUrls(
   {
@@ -32,13 +33,10 @@ applyServiceBaseUrls({
     'http://localhost:4566/000000000000/trade_imports_animals_eu_notifications_gateway-deadletter.fifo',
 });
 
-const optInTags = ['@a11y', '@active', '@dynamics', '@idm'];
-const leftOutTags = process.env.PROFILE === 'security' ? [...optInTags, '@visual'] : optInTags;
-
 const dockerComposeConfig = {
   ...sharedConfig,
   globalSetup: ['./utils/playwright/stack-owner-guard.ts', sharedConfig.globalSetup].flat(),
-  ...(process.env.LEAVE_OUT_OPT_IN_TAGS === 'true' && { grepInvert: new RegExp(leftOutTags.join('|')) }),
+  ...leavingOutOptInTags(),
 };
 
 /**

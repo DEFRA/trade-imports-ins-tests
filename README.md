@@ -75,23 +75,23 @@ To keep TypeScript checks and editor behaviour consistent with this repository a
 
 This project uses **Playwright Test** as the test runner, with TypeScript for type-safe test development.
 
-| Command                                       | Test scope                                                          | Target                                                   | Config                                | Generates Report |
-| --------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------- | ---------------- |
-| `npm test`                                    | E2E suite, excluding `@compose`, `@a11y`, `@active` and `@dynamics` | CDP                                                      | `playwright.config.ts`                | ✓                |
-| `npm run test:a11y`                           | Accessibility (`@a11y`) test suite                                  | CDP                                                      | `playwright.config.ts`                | ✓                |
-| `npm run test:dynamics`                       | Dynamics integration (`@dynamics`) test suite                       | CDP                                                      | `playwright.config.ts`                | ✓                |
-| `npm run test:cross-browser`                  | Cross-browser (`@cross-browser`) suite                              | CDP                                                      | `playwright.config.ts`                | ✓                |
-| `npm run test:browserstack`                   | `@cross-browser` and `@ios` suites on BrowserStack                  | CDP (from your machine, set `RUN_ID`)                    | `playwright.config.ts`                | ✓                |
-| `npm run test:docker-compose`                 | E2E + E2E integration (`@compose`) test suites, excluding `@idm`    | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:idm`             | Sign-in through the INS auth service (`@idm`)                       | docker-compose stack plus `--profile idm --profile auth` | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:idm:ci`          | The same, with the CI reporter, for the e2e workflow                | docker-compose stack plus `--profile idm --profile auth` | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:a11y`            | Accessibility (`@a11y`) test suite                                  | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:visual`          | Visual regression (`@visual`) suite                                 | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:cross-browser`   | Cross-browser (`@cross-browser`) suite                              | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:browserstack`    | `@cross-browser` and `@ios` suites on BrowserStack                  | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:security`        | ZAP passive scan against the e2e suite                              | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:security:active` | Security (`@active`, ZAP passive + active scan) suite               | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:ci`              | E2E, for the workspace CI stack job, excluding `@idm`               | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
+| Command                                       | Test scope                                                       | Target                                                   | Config                                | Generates Report |
+| --------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------- | ---------------- |
+| `npm test`                                    | E2E suite, excluding `@compose` and the opt-in tags              | CDP                                                      | `playwright.config.ts`                | ✓                |
+| `npm run test:a11y`                           | Accessibility (`@a11y`) test suite                               | CDP                                                      | `playwright.config.ts`                | ✓                |
+| `npm run test:dynamics`                       | Dynamics integration (`@dynamics`) test suite                    | CDP                                                      | `playwright.config.ts`                | ✓                |
+| `npm run test:cross-browser`                  | Cross-browser (`@cross-browser`) suite                           | CDP                                                      | `playwright.config.ts`                | ✓                |
+| `npm run test:browserstack`                   | `@cross-browser` and `@ios` suites on BrowserStack               | CDP (from your machine, set `RUN_ID`)                    | `playwright.config.ts`                | ✓                |
+| `npm run test:docker-compose`                 | E2E + E2E integration (`@compose`) test suites, excluding `@idm` | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:idm`             | Sign-in through the INS auth service (`@idm`)                    | docker-compose stack plus `--profile idm --profile auth` | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:idm:ci`          | The same, with the CI reporter, for the e2e workflow             | docker-compose stack plus `--profile idm --profile auth` | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:a11y`            | Accessibility (`@a11y`) test suite                               | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:visual`          | Visual regression (`@visual`) suite                              | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:cross-browser`   | Cross-browser (`@cross-browser`) suite                           | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:browserstack`    | `@cross-browser` and `@ios` suites on BrowserStack               | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:security`        | ZAP passive scan against the e2e suite                           | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:security:active` | Security (`@active`, ZAP passive + active scan) suite            | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:ci`              | E2E, for the workspace CI stack job, excluding `@idm`            | docker-compose stack                                     | `playwright.docker-compose.config.ts` | ✓                |
 
 ### Running one domain
 
@@ -409,12 +409,13 @@ workflow runs them through `npm run test:docker-compose:idm:ci`, in a job of
 their own, for the repos whose entry in its `config/e2e-tests-pr-scope.json`
 sets `idm`.
 
-The docker-compose runs that take the whole suite (`test:docker-compose`,
-`test:docker-compose:ci` and the passive security run) set
-`LEAVE_OUT_OPT_IN_TAGS=true`, and `playwright.docker-compose.config.ts` then
-leaves out every spec tagged with one of its opt-in tags (`@a11y`, `@active`,
-`@dynamics`, `@idm`), and `@visual` too under `PROFILE=security`. A new opt-in
-tag goes in that list alone. A run of one opt-in tag picks it with `--grep`.
+The runs that take the whole suite (`test` and `test:security` on CDP;
+`test:docker-compose`, `test:docker-compose:ci` and the passive security run on
+the stack) set `LEAVE_OUT_OPT_IN_TAGS=true`. Both Playwright configs then leave
+out every spec tagged with an opt-in tag (`@a11y`, `@active`, `@dynamics`,
+`@idm`), and `@visual` too under `PROFILE=security`; the CDP config also leaves
+out `@compose`. The list lives in `utils/playwright/opt-in-tags.ts`, so a new
+opt-in tag goes there alone. A run of one opt-in tag picks it with `--grep`.
 
 `npm run lint` runs `lint:suite-tags` to keep the two in step: a test under `a11y/` must carry
 `@a11y`, one under `security/` must carry `@active`, and one under `e2e/` neither.
