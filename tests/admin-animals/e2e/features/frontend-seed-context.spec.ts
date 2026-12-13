@@ -1,8 +1,6 @@
 import { notificationStatuses } from '@domain/animals/models/api/notification-status';
 import { test, expect } from '@fixtures';
-import { MongoDbClient } from '@adapters/db/mongodb-client';
-import type { NotificationDocument } from '@domain/animals/models/db/notification-document';
-import { timeouts } from '@config/timeouts';
+import { storedNotification } from '@adapters/db/animals-backend-notification';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 import { CREATE_PATH, CREATED_AT_ORIGIN } from '@flows/animals/seeded-journey';
 import { CPH_NUMBER, MANDATORY_ANSWERS as answers } from '@domain/animals/constants/journey-options';
@@ -33,23 +31,15 @@ test.describe('Frontend seed context', { tag: '@mongodb' }, () => {
       internalReferenceNumber: 'Imports456GB',
     });
 
-    const client = new MongoDbClient();
-    try {
-      await client.connect();
-      const collection = client.collection<NotificationDocument>('trade-imports-animals-backend', 'notification');
-      await expect.poll(() => collection.countDocuments({ referenceNumber }), { timeout: timeouts.short }).toBe(1);
+    const doc = await storedNotification(referenceNumber);
 
-      const [doc] = await collection.find({ referenceNumber }).toArray();
-      expect(doc.notification.origin).toEqual({
-        countryCode: 'FR',
-        requiresRegionCode: 'no',
-        regionOfOriginCode: '',
-        internalReference: 'Imports456GB',
-      });
-      expect(doc.fulfilments?.length).toBeGreaterThan(0);
-    } finally {
-      await client.close();
-    }
+    expect(doc.notification.origin).toEqual({
+      countryCode: 'FR',
+      requiresRegionCode: 'no',
+      regionOfOriginCode: '',
+      internalReference: 'Imports456GB',
+    });
+    expect(doc.fulfilments?.length).toBeGreaterThan(0);
   });
 
   test('refuses a page the frontend rejected, rather than seeding half a notification', async ({ frontendForms }) => {
@@ -71,56 +61,48 @@ test.describe('Frontend seed context', { tag: '@mongodb' }, () => {
 
       const referenceNumber = await animalsSeededJourney.createDraftNotification();
 
-      const client = new MongoDbClient();
-      try {
-        await client.connect();
-        const collection = client.collection<NotificationDocument>('trade-imports-animals-backend', 'notification');
-        await expect.poll(() => collection.countDocuments({ referenceNumber }), { timeout: timeouts.short }).toBe(1);
+      const doc = await storedNotification(referenceNumber);
 
-        const [doc] = await collection.find({ referenceNumber }).toArray();
-        const { notification } = doc;
-        const commodities = notification.commodities;
-        expect(commodities).toHaveLength(1);
-        const cow = commodities[0];
-        const [species] = cow.species;
+      const { notification } = doc;
+      const commodities = notification.commodities;
+      expect(commodities).toHaveLength(1);
+      const cow = commodities[0];
+      const [species] = cow.species;
 
-        expect(doc.status).toBe(notificationStatuses.draft);
-        expect(notification.origin.countryCode).toBe(answers.countryCode.value);
-        expect(cow.name).toBe(storedCommodityNames[cowLine.species.commodityCode]);
-        expect(cow.commodityCode).toBe(cowLine.species.commodityCode);
-        expect(species.text).toBe(cowLine.species.latinName);
-        expect(species.earTag).toBe(cowLine.earTag);
-        expect(cow.totalNoOfAnimals).toBe(cowLine.noOfAnimals);
-        expect(notification.reasonForImport).toBe(answers.importReason.value);
-        expect(notification.additionalDetails.unweanedAnimals).toBe(answers.unweanedAnimals.toLowerCase());
-        // Each party is a copy of the record picked, with no link back to the book.
-        expect(notification.consignor).not.toHaveProperty('addressId');
-        expect(notification.consignor?.name).toBe(consignor.name);
-        expect(notification.placeOfOrigin?.name).toBe(placeOfOrigin.name);
-        expect(notification.placeOfOrigin?.address?.postcode).toBe(placeOfOrigin.postcode);
-        expect(notification.cphNumber).toBe(CPH_NUMBER);
-        expect(notification.transport.portOfEntry).toBe(answers.pointOfEntry.value);
-        expect(notification.transport.arrivalDate).toBeDefined();
-        expect(notification.transport.transporter?.approvalNumber).toBe('ES-T2-45001294');
-        expect(Object.keys(notification).sort()).toEqual(
-          [
-            'additionalDetails',
-            'commodities',
-            'consignee',
-            'consignor',
-            'cphNumber',
-            'destination',
-            'importer',
-            'origin',
-            'placeOfOrigin',
-            'purposeInInternalMarket',
-            'reasonForImport',
-            'transport',
-          ].sort(),
-        );
-      } finally {
-        await client.close();
-      }
+      expect(doc.status).toBe(notificationStatuses.draft);
+      expect(notification.origin.countryCode).toBe(answers.countryCode.value);
+      expect(cow.name).toBe(storedCommodityNames[cowLine.species.commodityCode]);
+      expect(cow.commodityCode).toBe(cowLine.species.commodityCode);
+      expect(species.text).toBe(cowLine.species.latinName);
+      expect(species.earTag).toBe(cowLine.earTag);
+      expect(cow.totalNoOfAnimals).toBe(cowLine.noOfAnimals);
+      expect(notification.reasonForImport).toBe(answers.importReason.value);
+      expect(notification.additionalDetails.unweanedAnimals).toBe(answers.unweanedAnimals.toLowerCase());
+      // Each party is a copy of the record picked, with no link back to the book.
+      expect(notification.consignor).not.toHaveProperty('addressId');
+      expect(notification.consignor?.name).toBe(consignor.name);
+      expect(notification.placeOfOrigin?.name).toBe(placeOfOrigin.name);
+      expect(notification.placeOfOrigin?.address?.postcode).toBe(placeOfOrigin.postcode);
+      expect(notification.cphNumber).toBe(CPH_NUMBER);
+      expect(notification.transport.portOfEntry).toBe(answers.pointOfEntry.value);
+      expect(notification.transport.arrivalDate).toBeDefined();
+      expect(notification.transport.transporter?.approvalNumber).toBe('ES-T2-45001294');
+      expect(Object.keys(notification).sort()).toEqual(
+        [
+          'additionalDetails',
+          'commodities',
+          'consignee',
+          'consignor',
+          'cphNumber',
+          'destination',
+          'importer',
+          'origin',
+          'placeOfOrigin',
+          'purposeInInternalMarket',
+          'reasonForImport',
+          'transport',
+        ].sort(),
+      );
     },
   );
 });

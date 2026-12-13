@@ -1,5 +1,4 @@
 import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
-import { randomUUID } from 'node:crypto';
 import { test, expect } from '@fixtures';
 import { addressFormCountryNames } from '@resources/reference-data/reference-data';
 import { skipUnlessComposeEnvironment, skipUnlessNonStubStackEnvironment } from '@utils/playwright/environment';
@@ -7,6 +6,7 @@ import { expectRolesOptions } from '@utils/roles-options-assertions';
 import type { AnimalsJourney } from '@flows/animals/journey';
 import { type InsAddressBookAddPage } from '@page-objects/ins/address-book/add-page';
 import { type AddressDetails } from '@page-objects/ins/address-book/form-page';
+import { HANDSHAKE_ADDRESS, newHandshakeAddress, uniqueToken } from '@domain/ins/constants/trader-address';
 import { ADDRESS_FORM_FIELD_LABELS_IN_ORDER, ADDRESS_FORM_VALIDATION_MESSAGES } from '@domain/ins/constants/address-form';
 import { journeyRolesQuestion, rolesQuestionLabels } from '@domain/ins/constants/address-book-types';
 import {
@@ -31,26 +31,6 @@ const ROLES_HELD_BY_PARTY: Record<PartyRole, HeldRoles> = {
   Importer: heldAsImporter,
   'Place of destination': heldAsPlaceOfDestination,
 };
-
-function uniqueToken(): string {
-  return `${Date.now()}-${randomUUID().slice(0, 8)}`;
-}
-
-const HANDSHAKE_ADDRESS = {
-  addressLine1: '9 Handshake Lane',
-  townOrCity: 'Carlisle',
-  postcode: 'CA2 7AA',
-  phone: '01228 555 0199',
-};
-
-function newHandshakeAddress(label: string, token: string = uniqueToken()): AddressDetails {
-  return {
-    ...HANDSHAKE_ADDRESS,
-    name: `Handshake ${label} ${token}`,
-    country: 'United Kingdom',
-    email: `handshake-${token}@example.co.uk`,
-  };
-}
 
 function addressAlreadyInTheBookFor(role: PartyRole, token: string) {
   return {
@@ -89,7 +69,7 @@ test.describe('Add an address from the journey via INS', () => {
       { tag: ['@address-book', '@ins-frontend'] },
       async ({ animalsJourney, pages, animalsPages, insPages, addressBookApi }) => {
         const addPage = insPages.addressBookAdd;
-        const details = newHandshakeAddress(role);
+        const details = newHandshakeAddress({ label: role });
         const insOrigin = originOf('TRADE_IMPORTS_INS_FRONTEND_BASE_URL');
 
         await arriveOnInsAddPageAndFill(animalsJourney, addPage, role, details);
@@ -127,7 +107,7 @@ test.describe('Add an address from the journey via INS', () => {
         const addPage = insPages.addressBookAdd;
         const picker = animalsJourney.partyPicker(role);
         const token = uniqueToken();
-        const details = newHandshakeAddress(role, token);
+        const details = newHandshakeAddress({ label: role, token });
         const alreadyInTheBook = await addressBookApi.createAddress(addressAlreadyInTheBookFor(role, token));
 
         await animalsJourney.toPartyPicker(role);
@@ -153,7 +133,7 @@ test.describe('Add an address from the journey via INS', () => {
       async ({ animalsJourney, animalsPages, insPages }) => {
         const addPage = insPages.addressBookAdd;
         const picker = animalsJourney.partyPicker(role);
-        const details = newHandshakeAddress(role);
+        const details = newHandshakeAddress({ label: role });
 
         await arriveOnInsAddPageAndFill(animalsJourney, addPage, role, details);
         await addPage.linkCancelAndReturnToHub.click();
@@ -179,7 +159,7 @@ test.describe('Add an address from the journey via INS', () => {
     async ({ animalsJourney, pages, animalsPages, insPages }) => {
       const addPage = insPages.addressBookAdd;
 
-      const details = newHandshakeAddress('Consignor');
+      const details = newHandshakeAddress({ label: 'Consignor' });
 
       await arriveOnInsAddPageAndFill(animalsJourney, addPage, 'Consignor', details);
       await pages.page.clock.install();
@@ -269,7 +249,7 @@ test.describe('Add an address from the journey via INS', () => {
     { tag: ['@address-book', '@ins-frontend'] },
     async ({ animalsJourney, animalsPages, insPages, addressBookApi }) => {
       const addPage = insPages.addressBookAdd;
-      const details = newHandshakeAddress('Consignee');
+      const details = newHandshakeAddress({ label: 'Consignee' });
 
       await animalsJourney.toInsAddAddressFromPicker(addPage, 'Consignee');
       await expect(addPage.rolesGroup(journeyRolesQuestion.legend)).toHaveAccessibleDescription(journeyRolesQuestion.consigneeHint);
@@ -294,7 +274,7 @@ test.describe('Add an address from the journey via INS', () => {
     { tag: ['@address-book', '@ins-frontend'] },
     async ({ animalsJourney, insPages, addressBookApi }) => {
       const addPage = insPages.addressBookAdd;
-      const details = newHandshakeAddress('Consignee');
+      const details = newHandshakeAddress({ label: 'Consignee' });
 
       await animalsJourney.toInsAddAddressFromPicker(addPage, 'Consignee');
       await addPage.fill({ ...details, addressLine1: '', townOrCity: '', postcode: '', email: '', phone: '' });

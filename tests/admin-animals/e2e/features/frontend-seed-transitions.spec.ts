@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { withOutbox } from '@flows/animals/outbox';
+import { withOutbox } from '@adapters/db/animals-backend-outbox';
 import { timeouts } from '@config/timeouts';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 import { NOTIFICATION_SUBMISSION_DELETED } from '@domain/animals/models/db/outbox-event-document';

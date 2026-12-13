@@ -11,6 +11,7 @@ import { AnimalsConfirmationPage } from '@page-objects/animals/confirmation-page
 import { AnimalsCphNumberPage } from '@page-objects/animals/cph-number-page';
 import { AnimalsDashboardPage } from '@page-objects/animals/dashboard-page';
 import { AnimalsDeclarationPage } from '@page-objects/animals/declaration-page';
+import { AnimalsDeleteDocumentPage } from '@page-objects/animals/delete-document-page';
 import { AnimalsDeleteNotificationPage } from '@page-objects/animals/delete-notification-page';
 import { AnimalsImportReasonPage } from '@page-objects/animals/import-reason-page';
 import { AnimalsNotificationAmendPage } from '@page-objects/animals/notification-amend-page';
@@ -59,6 +60,7 @@ export function createAnimalsPages(page: Page) {
     notificationView: new AnimalsNotificationViewPage(page),
     declaration: new AnimalsDeclarationPage(page),
     confirmation: new AnimalsConfirmationPage(page),
+    deleteDocument: (uploadId: string) => new AnimalsDeleteDocumentPage(page, uploadId),
     deleteNotification: new AnimalsDeleteNotificationPage(page),
     notificationAmend: new AnimalsNotificationAmendPage(page),
     notificationCancelAmend: new AnimalsNotificationCancelAmendPage(page),

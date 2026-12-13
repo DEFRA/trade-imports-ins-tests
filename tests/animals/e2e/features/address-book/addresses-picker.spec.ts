@@ -2,14 +2,15 @@ import { test, expect } from '@fixtures';
 import { addressRoles, heldAsConsignee, heldAsConsignor, heldAsPlaceOfOrigin } from '@domain/shared/constants/address-types';
 import { addressWithLineTwoAndCounty } from '@domain/ins/constants/trader-address';
 import { AnimalsAddressesPage } from '@page-objects/animals/addresses-page';
-import { consignorFixture, frenchConsignorFixture, saveAddressThenExpectCountrySearchListsIt } from '@flows/shared/address-book-seed';
+import { saveAddressThenExpectCountrySearchListsIt } from '@flows/animals/address-picker-search';
+import { consignorFixture, frenchConsignorFixture } from '@flows/shared/address-book-seed';
 import {
   ADDRESSES_A_PAGE,
   expectChosenAddressNamedAboveResults,
   expectedPickerAddressCellText,
   pickerResultsCount,
   RESULTS_COUNT,
-} from '@page-objects/shared/address-picker-results';
+} from '@page-objects/animals/address-picker-results';
 
 test.describe('Addresses picker', { tag: ['@duplicated-in-frontend', '@address-book'] }, () => {
   test('lists only addresses saved for the role; a record saved for two roles is listed on both', async ({

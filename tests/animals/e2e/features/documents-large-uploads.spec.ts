@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@fixtures';
 import { writePaddedPdf } from '@resources/file-upload/padded-pdf';
-import { DOCUMENT_ISSUE_DATE, MAX_FILE_SIZE_BYTES } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE, MAX_FILE_SIZE_BYTES } from '@domain/animals/constants/file-upload';
 import { fileUploadTimeouts } from '@config/file-upload-timeouts';
 
 test.describe('Documents at the full file size', () => {

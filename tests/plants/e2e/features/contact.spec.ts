@@ -4,7 +4,7 @@ import { test, expect } from '@fixtures';
 import { portByCode } from '@resources/reference-data/reference-data';
 import type { PlantsPages } from '@page-objects';
 import { nurseryAddress, type PlantsJourney } from '@flows/plants/journey';
-import { ADDRESSES_A_PAGE, expectChosenAddressNamedAboveResults, pickerResultsCount } from '@page-objects/shared/address-picker-results';
+import { ADDRESSES_A_PAGE, expectChosenAddressNamedAboveResults, pickerResultsCount } from '@page-objects/plants/address-picker-results';
 import { expectSaveControlsLayout } from '@page-objects/shared/journey-checks';
 
 const CONTACT = 'Contact address for consignment';

@@ -1,7 +1,7 @@
 import { test, expect } from '@fixtures';
 import { fileUploadTimeouts } from '@config/file-upload-timeouts';
 import { fileUploadPaths } from '@resources/file-upload/paths';
-import { firstScanStatus } from '@utils/scan-status';
+import { firstScanStatus } from '@flows/animals/scan-status';
 
 const issueDate = '03/01/2026';
 

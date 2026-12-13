@@ -1,6 +1,6 @@
 import { test, expect } from '@fixtures';
 import { SET_BASES } from '@page-objects/shared/sets';
-import { expectNothingAboveReference } from '@page-objects/shared/view-header';
+import { expectNothingAboveReference } from '@page-objects/animals/view-header';
 
 test.describe('Cancel amendment through the UI', () => {
   test.describe('from an amending notification', () => {

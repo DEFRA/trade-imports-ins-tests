@@ -1,6 +1,5 @@
 import type { Locator } from '@playwright/test';
 import { test as base, expect } from '@fixtures';
-import type { ViewHeader } from '@page-objects/shared/view-header';
 
 export const test = base.extend<{ skipOffLinux: void }>({
   skipOffLinux: [
@@ -23,10 +22,4 @@ export async function pinText(locator: Locator, text: string): Promise<void> {
 
 export async function pinDateText(locator: Locator): Promise<void> {
   await pinText(locator, '1 November 2026');
-}
-
-export async function pinDraftViewHeader(viewHeader: ViewHeader): Promise<void> {
-  await pinText(viewHeader.reference, 'GBN-AG-26-AAAAAA');
-  await pinText(viewHeader.notificationReferenceValue, 'GBN-AG-26-AAAAAA');
-  await pinText(viewHeader.dateCreated, 'Date created: 1 January 2026');
 }

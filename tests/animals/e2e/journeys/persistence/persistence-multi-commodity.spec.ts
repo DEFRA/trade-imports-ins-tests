@@ -1,8 +1,6 @@
 import { test, expect } from '@fixtures';
 import { notificationStatuses } from '@domain/animals/models/api/notification-status';
-import { MongoDbClient } from '@adapters/db/mongodb-client';
-import { type NotificationDocument } from '@domain/animals/models/db/notification-document';
-import { timeouts } from '@config/timeouts';
+import { storedNotification } from '@adapters/db/animals-backend-notification';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 import { ALL_COMMODITY_LINES } from '@domain/animals/constants/journey-commodity-line-answers';
 import { storedCommodityNames } from '@domain/animals/constants/commodity-names';
@@ -18,58 +16,49 @@ test.describe('Notification persistence — multiple commodities', { tag: '@mong
     const answers: AllAnswers = { ...ALL_ANSWERS, commodityLines: [...ALL_ANSWERS.commodityLines, ALL_COMMODITY_LINES.domesticCat] };
     const [cowLine, catLine] = answers.commodityLines;
     await animalsJourney.submitNotification(answers);
-    const referenceNumber = journeyContext.referenceNumber;
-    const client = new MongoDbClient();
 
-    try {
-      await client.connect();
-      const collection = client.collection<NotificationDocument>('trade-imports-animals-backend', 'notification');
-      await expect.poll(() => collection.countDocuments({ referenceNumber }), { timeout: timeouts.short }).toBe(1);
+    const doc = await storedNotification(journeyContext.referenceNumber);
 
-      const [doc] = await collection.find({ referenceNumber }).toArray();
-      const storedCommodities = doc.notification.commodities;
-      expect(storedCommodities).toHaveLength(2);
+    const storedCommodities = doc.notification.commodities;
+    expect(storedCommodities).toHaveLength(2);
 
-      expect(storedCommodities).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            name: storedCommodityNames[cowLine.species.commodityCode],
-            commodityCode: cowLine.species.commodityCode,
-            species: expect.arrayContaining([
-              expect.objectContaining({
-                text: cowLine.species.latinName,
-                animalIdentifiers: [
-                  expect.objectContaining({
-                    answers: expect.objectContaining({ EAR_TAG: cowLine.earTag, PASSPORT: cowLine.passportNumber }),
+    expect(storedCommodities).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: storedCommodityNames[cowLine.species.commodityCode],
+          commodityCode: cowLine.species.commodityCode,
+          species: expect.arrayContaining([
+            expect.objectContaining({
+              text: cowLine.species.latinName,
+              animalIdentifiers: [
+                expect.objectContaining({
+                  answers: expect.objectContaining({ EAR_TAG: cowLine.earTag, PASSPORT: cowLine.passportNumber }),
+                }),
+              ],
+            }),
+          ]),
+        }),
+        expect.objectContaining({
+          name: storedCommodityNames[catLine.species.commodityCode],
+          commodityCode: catLine.species.commodityCode,
+          species: expect.arrayContaining([
+            expect.objectContaining({
+              text: catLine.species.latinName,
+              animalIdentifiers: [
+                expect.objectContaining({
+                  answers: expect.objectContaining({
+                    PASSPORT: catLine.passportNumber,
+                    MICROCHIP: catLine.microchip,
+                    TATTOO: catLine.tattoo,
                   }),
-                ],
-              }),
-            ]),
-          }),
-          expect.objectContaining({
-            name: storedCommodityNames[catLine.species.commodityCode],
-            commodityCode: catLine.species.commodityCode,
-            species: expect.arrayContaining([
-              expect.objectContaining({
-                text: catLine.species.latinName,
-                animalIdentifiers: [
-                  expect.objectContaining({
-                    answers: expect.objectContaining({
-                      PASSPORT: catLine.passportNumber,
-                      MICROCHIP: catLine.microchip,
-                      TATTOO: catLine.tattoo,
-                    }),
-                  }),
-                ],
-              }),
-            ]),
-          }),
-        ]),
-      );
+                }),
+              ],
+            }),
+          ]),
+        }),
+      ]),
+    );
 
-      expect(doc.status).toBe(notificationStatuses.submitted);
-    } finally {
-      await client.close();
-    }
+    expect(doc.status).toBe(notificationStatuses.submitted);
   });
 });

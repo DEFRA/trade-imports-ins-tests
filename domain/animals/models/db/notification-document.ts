@@ -30,6 +30,12 @@ type StoredSpecies = {
   commonName?: string;
   noOfAnimals: number;
   noOfPackages: number;
+  quantity?: number;
+  totalGrossWeight?: string;
+  donorNameOrId?: string;
+  collectionDate?: string;
+  productionDate?: string;
+  identificationMark?: string;
   earTag?: string;
   passport?: string;
   microchip?: string;
@@ -42,6 +48,7 @@ type StoredCommodityComplement = {
   description?: string;
   totalNoOfAnimals: number;
   totalNoOfPackages?: number;
+  temperature?: string;
   species: StoredSpecies[];
 };
 
@@ -111,6 +118,8 @@ export type NotificationDocument = {
   fulfilments?: unknown[];
   /** Pre-amend snapshot of notification content. Present only during an in-flight amendment. */
   preAmendNotification?: NotificationContent;
+  /** The enum constant name the frontend's set id maps to, such as `GERMINAL_PRODUCTS`. Absent on a record stored with none. */
+  category?: string;
   status: string;
   created: Date;
   updated: Date;

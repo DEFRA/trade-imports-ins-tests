@@ -1,26 +1,32 @@
 import { test, expect } from '@fixtures';
-import { handTypedPrivateTransporter, TRANSPORTERS_A_PAGE, transporters } from '@domain/animals/constants/transporters';
+import { handTypedPrivateTransporter, transporters } from '@domain/animals/constants/transporters';
+import { addressBookCommercialTransporterRequest } from '@domain/ins/constants/address-book-transporters';
 
 test.describe('Saving and cancelling a transporter add form', () => {
-  test('a complete save returns to the list with the new transporter first and checked, under a one-time success banner, and persists it for the organisation', async ({
+  test('a complete save shows the new transporter in the Selected transporter summary under a one-time success banner, shows it first and checked after Change, and persists it for the organisation', async ({
     animalsJourney,
     animalsPages,
     addressBookApi,
   }) => {
+    const prefix = `Saved private transporter ${Date.now()}`;
+    const earlierName = `${prefix} earlier`;
+    await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(earlierName));
     await animalsJourney.toTransporter();
-    const namesBeforeAdding = await animalsPages.transporter.listedTransporterNames.allTextContents();
     const referenceNumber = animalsPages.transporter.referenceNumberFromUrl();
 
     await animalsJourney.chooseTransporterType('Private');
     await animalsPages.privateTransporter.heading.waitFor();
-    const name = `Saved private transporter ${Date.now()}`;
+    const name = `${prefix} added`;
     await animalsJourney.fillAndSavePrivateTransporterAddForm(handTypedPrivateTransporter(name));
     await addressBookApi.trackTransporterNamed(name);
 
     await expect(animalsPages.transporter.heading).toBeVisible();
     await expect(animalsPages.transporter.successBanner).toContainText(`${name} transporter added`);
-    const namesAfterAdding = await animalsPages.transporter.listedTransporterNames.allTextContents();
-    expect(namesAfterAdding).toEqual([name, ...namesBeforeAdding].slice(0, TRANSPORTERS_A_PAGE));
+    await expect(animalsPages.transporter.selectedTransporterHeading).toBeVisible();
+    await expect(animalsPages.transporter.selectedTransporter).toContainText(name);
+    await animalsJourney.changeTransporter();
+    await animalsPages.transporter.searchBox.fill(prefix);
+    await expect(animalsPages.transporter.listedTransporterNames).toHaveText([name, earlierName]);
     await expect(animalsPages.transporter.transporter(name)).toBeChecked();
 
     await animalsPages.transporter.open(referenceNumber);
@@ -42,6 +48,7 @@ test.describe('Saving and cancelling a transporter add form', () => {
 
     await animalsPages.overview.task('Transport details').click();
     const referenceNumber = animalsPages.transporter.referenceNumberFromUrl();
+    await animalsJourney.changeTransporter();
     await animalsJourney.chooseTransporterType('Commercial');
     await animalsPages.commercialTransporter.heading.waitFor();
     await animalsPages.commercialTransporter.nameOrOrganisationName.fill(typedName);
@@ -52,6 +59,8 @@ test.describe('Saving and cancelling a transporter add form', () => {
     expect(await addressBookApi.listTransporters(typedName)).toEqual([]);
 
     await animalsPages.transporter.open(referenceNumber);
+    await expect(animalsPages.transporter.selectedTransporter).toContainText(chosen);
+    await animalsJourney.changeTransporter();
     await expect(animalsPages.transporter.transporter(chosen)).toBeChecked();
   });
 });

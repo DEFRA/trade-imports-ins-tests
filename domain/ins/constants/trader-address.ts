@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { heldAsPlaceOfOrigin } from '@domain/shared/constants/address-types';
 import { type AddressDetails } from '@page-objects/ins/address-book/form-page';
 
@@ -29,3 +30,19 @@ export const addFormAddressWithLineTwoAndCounty = (name: string, country: string
   const { addressLine1, addressLine2, townOrCity, county, postcode, email, phone } = addressWithLineTwoAndCounty(name);
   return { name, addressLine1, addressLine2, townOrCity, county, postcode, country, email, phone };
 };
+
+export const HANDSHAKE_ADDRESS = {
+  addressLine1: '9 Handshake Lane',
+  townOrCity: 'Carlisle',
+  postcode: 'CA2 7AA',
+  phone: '01228 555 0199',
+};
+
+export const uniqueToken = (): string => `${Date.now()}-${randomUUID().slice(0, 8)}`;
+
+export const newHandshakeAddress = ({ label = 'address', token = uniqueToken() } = {}): AddressDetails => ({
+  ...HANDSHAKE_ADDRESS,
+  name: `Handshake ${label} ${token}`,
+  country: 'United Kingdom',
+  email: `handshake-${token}@example.co.uk`,
+});

@@ -7,6 +7,7 @@ import {
   journeyReturnUrlFor,
   ownRoleByParty,
 } from '@domain/ins/constants/address-book-journey';
+import { originOf } from '@page-objects/shared/base-page';
 
 const UNITED_KINGDOM = 'United Kingdom';
 
@@ -33,10 +34,14 @@ test.describe('INS address book add reached from a germinal products notificatio
     );
 
     await insPages.addressBookAdd.fill(addFormAddressWithLineTwoAndCounty(name, UNITED_KINGDOM));
+    const returnPath = new URL(journeyReturnUrlFor(handshake)).pathname;
+    await pages.page.route(`${originOf('TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL')}/**`, (route) =>
+      route.fulfill({ status: 200, body: '' }),
+    );
+    const returnRequest = pages.page.waitForRequest((request) => new URL(request.url()).pathname === returnPath);
     await insPages.addressBookAdd.btnSaveAndSelect.click();
 
-    await expect(pages.page).toHaveURL((url) => url.pathname === new URL(journeyReturnUrlFor(handshake)).pathname);
-    const returnUrl = new URL(pages.page.url());
+    const returnUrl = new URL((await returnRequest).url());
     expect(returnUrl.searchParams.get('landing')).toBe('select');
     expect(returnUrl.searchParams.get('addressId')).toBeTruthy();
 

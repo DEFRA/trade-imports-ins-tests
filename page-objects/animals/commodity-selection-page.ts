@@ -2,7 +2,7 @@ import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { speciesLabel, type CommodityLine } from '@domain/animals/constants/commodity-lines';
 import { resultsGroupCommodityNames } from '@domain/animals/constants/commodity-names';
-import { SEARCH_HINT } from '@domain/animals/constants/commodity-selection-page';
+import { COMMODITY_SEARCH_LABEL, COMMODITY_SELECTION_HEADING, SEARCH_HINT } from '@domain/animals/constants/commodity-selection-page';
 
 export class AnimalsCommoditySelectionPage extends NotificationPage {
   constructor(page: Page) {
@@ -10,7 +10,7 @@ export class AnimalsCommoditySelectionPage extends NotificationPage {
   }
 
   get heading(): Locator {
-    return this.page.getByRole('heading', { level: 1, name: 'What are you importing?' });
+    return this.page.getByRole('heading', { level: 1, name: COMMODITY_SELECTION_HEADING });
   }
 
   get itahcInset(): Locator {
@@ -21,7 +21,7 @@ export class AnimalsCommoditySelectionPage extends NotificationPage {
   }
 
   get searchBox(): Locator {
-    return this.page.getByLabel('Search for a commodity');
+    return this.page.getByLabel(COMMODITY_SEARCH_LABEL);
   }
 
   get searchHint(): Locator {

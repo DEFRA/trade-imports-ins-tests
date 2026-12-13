@@ -3,7 +3,7 @@ import { type Locator, type Page } from '@playwright/test';
 import { test, expect } from '@fixtures';
 import { createAnimalsPages } from '@page-objects';
 import { writePaddedPdf } from '@resources/file-upload/padded-pdf';
-import { DOCUMENT_ISSUE_DATE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE } from '@domain/animals/constants/file-upload';
 import { fileUploadTimeouts } from '@config/file-upload-timeouts';
 
 // Distinct lengths are what this test needs, not large ones: a document serving

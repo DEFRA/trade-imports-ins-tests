@@ -16,7 +16,7 @@ import {
   pickerSearchBox,
   pickerSearchButton,
   pickerSearchRow,
-} from '@page-objects/shared/address-picker-results';
+} from '@page-objects/animals/address-picker-results';
 
 export class AnimalsPartyPickerPage extends NotificationPage {
   constructor(

@@ -1,6 +1,6 @@
 import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage, originOf } from '@page-objects/shared/base-page';
-import { pickerSearchBox, pickerSearchButton } from '@page-objects/shared/address-picker-results';
+import { pickerSearchBox, pickerSearchButton } from '@page-objects/animals/address-picker-results';
 
 type MarkedWindow = Window & { __noReloadMarker?: boolean };
 
@@ -84,5 +84,35 @@ export class AnimalsTransporterPage extends NotificationPage {
 
   get addTransporter(): Locator {
     return this.page.getByRole('button', { name: 'Add a transporter' });
+  }
+
+  get checkedTransporters(): Locator {
+    return this.page.getByRole('radio', { checked: true });
+  }
+
+  get selectedTransporterHeading(): Locator {
+    return this.page.getByRole('heading', { level: 2, name: 'Selected transporter' });
+  }
+
+  /** The summary of the transporter the notification holds, shown in place of the list. */
+  get selectedTransporter(): Locator {
+    return this.page.locator('[data-selected-transporter] .govuk-inset-text');
+  }
+
+  selectedInListInset(name: string): Locator {
+    return this.page.locator('[data-transporter-results] .govuk-inset-text').filter({ hasText: `Selected transporter: ${name}` });
+  }
+
+  get changeLink(): Locator {
+    return this.page.getByRole('link', { name: 'Change transporter', exact: true });
+  }
+
+  get removeButton(): Locator {
+    return this.page.getByRole('button', { name: 'Remove transporter', exact: true });
+  }
+
+  /** The radio of the listed row with this name and an address that includes `addressText`, for names more than one row shares. */
+  radioOfRowAt(name: string, addressText: string): Locator {
+    return this.rowFor(name).filter({ hasText: addressText }).getByRole('radio');
   }
 }

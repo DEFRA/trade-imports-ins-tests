@@ -1,3 +1,7 @@
+import { randomUUID } from 'node:crypto';
+import type { AddressBookApiClient } from '@adapters/http/address-book-api-client';
+import { TRANSPORTERS_A_PAGE } from '@domain/animals/constants/transporters';
+import { addressBookCommercialTransporterRequest } from '@domain/ins/constants/address-book-transporters';
 import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
 import { pageLoadWait } from '@config/timeouts';
 import { type Locator, expect, test } from '@playwright/test';
@@ -29,6 +33,7 @@ import {
 import { certificationPurposes } from '@domain/animals/constants/certification-purposes';
 import { internalMarketPurposes } from '@domain/animals/constants/internal-market-purposes';
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
+import { COMMODITY_TASK, ORIGIN_TASK } from '@domain/animals/constants/overview-tasks';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
 import { DEFAULT_REGION_CODE } from '@domain/animals/constants/origin-page';
 import { pointOfEntries } from '@domain/animals/constants/point-of-entries';
@@ -81,8 +86,8 @@ export type SpeciesAnimalCount = {
 };
 
 export const AIR_OR_SEA_OVERVIEW_TASKS = [
-  'Where is this consignment coming from?',
-  'What are you importing?',
+  ORIGIN_TASK,
+  COMMODITY_TASK,
   IMPORT_REASON_TASK,
   'Commodity details',
   'Identification details',
@@ -94,8 +99,8 @@ export const AIR_OR_SEA_OVERVIEW_TASKS = [
 ] as const;
 
 export const OVERLAND_OVERVIEW_TASKS = [
-  'Where is this consignment coming from?',
-  'What are you importing?',
+  ORIGIN_TASK,
+  COMMODITY_TASK,
   IMPORT_REASON_TASK,
   'Commodity details',
   'Identification details',
@@ -170,16 +175,14 @@ export class AnimalsJourney {
 
   async saveOrigin(): Promise<string> {
     const referenceNumber = await this.createNotificationAtOrigin();
-    await this.fillOriginOfImport();
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport();
     await this.animalsPages.commoditySelection.heading.waitFor();
     return referenceNumber;
   }
 
   async startNotification(): Promise<string> {
     const referenceNumber = await this.createNotificationAtOrigin();
-    await this.fillOriginOfImport();
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport();
     await this.animalsPages.originOfImport.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
     await this.animalsPages.overview.open(referenceNumber);
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
@@ -204,14 +207,20 @@ export class AnimalsJourney {
     return reference;
   }
 
-  async backToInsTypeQuestionAndChoose(notificationTypePage: InsNotificationTypePage, type: NotificationTypeOption): Promise<void> {
+  /** Starts a live animals draft from the INS question, answers origin and species, reopens origin, follows Back to the question and returns the draft's reference. */
+  async toInsTypeQuestionFromAnsweredLiveAnimalsNotification(
+    notificationTypePage: InsNotificationTypePage,
+    selectedSpecies: CommodityLine[],
+  ): Promise<string> {
+    const reference = await this.startNotificationFromInsTypeQuestion(notificationTypePage, LIVE_ANIMALS);
+    await this.answerOriginAndSelectSpecies(selectedSpecies);
+    await this.animalsPages.originOfImport.openOnTrail(reference, ['ins']);
     await this.backToInsTypeQuestion();
-    await notificationTypePage.chooseNotificationType(type);
+    return reference;
   }
 
   async answerOriginAndSelectSpecies(speciesList: CommodityLine[], options: OriginOptions = {}): Promise<void> {
-    await this.fillOriginOfImport(options);
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport(options);
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
     await this.checkSpeciesAndSave(speciesList);
     await this.animalsPages.commoditySelection.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
@@ -237,13 +246,17 @@ export class AnimalsJourney {
     await this.animalsPages.originOfImport.saveAndContinue.click();
   }
 
-  async fillAndSaveOriginWithRegionCode(regionCode: string, options: OriginOptions = {}): Promise<void> {
-    await this.fillOriginOfImport({ ...options, requiresRegionCode: 'Yes', regionCode });
+  async answerOriginOfImport(options: OriginOptions = {}): Promise<void> {
+    await this.fillOriginOfImport(options);
     await this.saveOriginOfImport();
   }
 
+  async fillAndSaveOriginWithRegionCode(regionCode: string, options: OriginOptions = {}): Promise<void> {
+    await this.answerOriginOfImport({ ...options, requiresRegionCode: 'Yes', regionCode });
+  }
+
   async openOriginFromOverview(): Promise<void> {
-    await this.animalsPages.overview.task('Where is this consignment coming from?').click();
+    await this.animalsPages.overview.task(ORIGIN_TASK).click();
     await this.animalsPages.originOfImport.heading.waitFor(pageLoadWait);
   }
 
@@ -254,8 +267,7 @@ export class AnimalsJourney {
 
   async answerOrigin(answers: NotificationAnswers = MANDATORY_ANSWERS): Promise<void> {
     await this.openOriginFromOverview();
-    await this.fillOriginOfImport(answers);
-    await this.saveOriginOfImport();
+    await this.answerOriginOfImport(answers);
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
     await this.openCurrentOverview();
   }
@@ -326,7 +338,7 @@ export class AnimalsJourney {
 
   async answerCommodity(answers: NotificationAnswers = MANDATORY_ANSWERS): Promise<void> {
     const { commodityLines: lines } = answers;
-    await this.animalsPages.overview.task('What are you importing?').click();
+    await this.animalsPages.overview.task(COMMODITY_TASK).click();
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
     await this.chooseSpeciesAndOpenDetails(lines.map((line) => line.species));
     for (const line of lines) {
@@ -438,10 +450,16 @@ export class AnimalsJourney {
     await this.animalsPages.arrivalDetails.transportDocumentReference.fill(documentReference);
   }
 
-  async uploadScannedDocument(): Promise<Locator> {
-    const reference = timestampedReference('PW');
+  async uploadScannedDocument(reference: string = timestampedReference('PW')): Promise<Locator> {
     await this.animalsPages.accompanyingDocuments.uploadDocumentAndWaitForScan({ ...ALL_ANSWERS.accompanyingDocument, reference });
     return this.animalsPages.accompanyingDocuments.documentRow(reference);
+  }
+
+  async removeDocument(reference: string): Promise<void> {
+    const deleteDocument = this.animalsPages.deleteDocument(await this.animalsPages.accompanyingDocuments.uploadIdOf(reference));
+    await this.animalsPages.accompanyingDocuments.removeLink(reference).click();
+    await deleteDocument.confirmDelete.click();
+    await this.animalsPages.accompanyingDocuments.heading.waitFor();
   }
 
   async reachTransporterFromHub(): Promise<void> {
@@ -457,6 +475,24 @@ export class AnimalsJourney {
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
     await this.animalsPages.overview.task('Transport details').click();
     await this.animalsPages.transporter.heading.waitFor(pageLoadWait);
+  }
+
+  async changeTransporter(): Promise<void> {
+    await this.animalsPages.transporter.changeLink.click();
+    await this.animalsPages.transporter.resultsHeading.waitFor(pageLoadWait);
+  }
+
+  async saveTransporterFoundBySearch(searchTerm: string, name: string, addressText?: string): Promise<void> {
+    const { transporter, overview } = this.animalsPages;
+    await this.startNotification();
+    await this.answerCommodity();
+    await this.reachTransporterFromHub();
+    await transporter.searchBox.fill(searchTerm);
+    const radio = addressText ? transporter.radioOfRowAt(name, addressText) : transporter.transporter(name);
+    await expect(radio).toHaveCount(1);
+    await radio.check();
+    await transporter.saveAndReturnToOverview.click();
+    await overview.heading.waitFor(pageLoadWait);
   }
 
   async saveTransporterDetailsToOverview(form: { saveAndContinue: Locator }): Promise<void> {
@@ -519,7 +555,7 @@ export class AnimalsJourney {
 
   async toCommoditySelection(): Promise<void> {
     await this.startNotification();
-    await this.animalsPages.overview.task('What are you importing?').click();
+    await this.animalsPages.overview.task(COMMODITY_TASK).click();
     await this.animalsPages.commoditySelection.heading.waitFor(pageLoadWait);
   }
 
@@ -542,7 +578,7 @@ export class AnimalsJourney {
 
   async addCommodityToCurrentNotificationAndFillEveryAnimalCountToOne(line: CommodityLine): Promise<void> {
     await this.openCurrentOverview();
-    await this.animalsPages.overview.task('What are you importing?').click();
+    await this.animalsPages.overview.task(COMMODITY_TASK).click();
     await this.chooseSpeciesAndOpenDetails([line]);
     await this.animalsPages.consignmentDetails.fillEveryAnimalCount('1');
     await this.saveCountsAndReturnToOverview();
@@ -735,6 +771,35 @@ export class AnimalsJourney {
     await this.animalsPages.transporter.heading.waitFor(pageLoadWait);
   }
 
+  /** Adds one more commercial transporter than fit on a page, all carrying the returned search token. */
+  async addTransportersPastOnePage(addressBookApi: AddressBookApiClient): Promise<string> {
+    const token = `Paged${randomUUID().slice(0, 8)}`;
+    for (let position = 1; position <= TRANSPORTERS_A_PAGE + 1; position += 1) {
+      await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(`Paged Haulage ${position} ${token}`));
+    }
+    return token;
+  }
+
+  async searchForTokenAndWaitForItsRows(token: string): Promise<void> {
+    const { transporter } = this.animalsPages;
+    await transporter.searchBox.fill(token);
+    await expect(transporter.listedTransporterNames.first().locator('strong')).toHaveText(token);
+  }
+
+  /** Returns the name of the transporter ticked on the first page of a search, now showing the next page. */
+  async toTransporterListPageTwoWithFirstRowTicked(addressBookApi: AddressBookApiClient): Promise<string> {
+    const { transporter } = this.animalsPages;
+    const token = await this.addTransportersPastOnePage(addressBookApi);
+    await this.toTransporter();
+    await this.searchForTokenAndWaitForItsRows(token);
+    await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
+    const tickedName = (await transporter.listedTransporterNames.first().innerText()).trim();
+    await transporter.transporter(tickedName).check();
+    await transporter.nextPageLink.click();
+    await expect(transporter.previousPageLink).toBeVisible();
+    return tickedName;
+  }
+
   async toCommercialTransporter(): Promise<void> {
     await this.toTransporter();
     await this.chooseTransporterType('Commercial');
@@ -748,7 +813,7 @@ export class AnimalsJourney {
   }
 
   /** Fills and saves the open private transporter add form, landing back on the
-   * transporter list with the saved transporter first and already chosen. */
+   * transporter page showing the saved transporter in its "Selected transporter" summary. */
   async fillAndSavePrivateTransporterAddForm(details: PrivateTransporterDetails): Promise<void> {
     await this.animalsPages.privateTransporter.fill(details);
     await this.animalsPages.privateTransporter.saveAndContinue.click();
@@ -867,7 +932,7 @@ export class AnimalsJourney {
     await pages.transporter.saveAndContinue.click();
 
     await pages.accompanyingDocuments.heading.waitFor(pageLoadWait);
-    await this.animalsPages.accompanyingDocuments.uploadDocumentAndWaitForScan(document);
+    await pages.accompanyingDocuments.uploadDocumentAndWaitForScan(document);
     await pages.accompanyingDocuments.continueButton.click();
 
     await pages.addresses.heading.waitFor(pageLoadWait);

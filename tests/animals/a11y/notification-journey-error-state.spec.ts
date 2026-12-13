@@ -6,11 +6,11 @@ import {
   govukConditionalRevealRadioOnOrigin,
   govukConditionalRevealRadiosOnReason,
   govukFileUploadButtonOnDocuments,
-} from '@utils/a11y-exclusions';
+} from '@page-objects/animals/a11y-exclusions';
 import { getRelativeDatePickerValue } from '@utils/date-utils';
 import { fileUploadPaths } from '@resources/file-upload/paths';
 import { writePaddedPdf } from '@resources/file-upload/padded-pdf';
-import { DOCUMENT_ISSUE_DATE, MAX_FILE_SIZE_BYTES, OVERSIZE_FILE_MESSAGE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE, MAX_FILE_SIZE_BYTES, OVERSIZE_FILE_MESSAGE } from '@domain/animals/constants/file-upload';
 
 const IDENTIFIER_MAX_LENGTH = 58;
 
@@ -125,7 +125,7 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
       const reference = await animalsPages.accompanyingDocuments.uploadInfectedDocumentAndWaitForVirusFound();
       await expect(errorSummaryHeading).toBeVisible();
       await runA11yScan({ exclude: govukFileUploadButtonOnDocuments });
-      await animalsPages.accompanyingDocuments.removeDocument(1).click();
+      await animalsJourney.removeDocument(reference);
       await expect(animalsPages.accompanyingDocuments.documentRow(reference)).toHaveCount(0);
       await runA11yScan({ exclude: govukFileUploadButtonOnDocuments });
       await animalsPages.overview.open(animalsPages.accompanyingDocuments.referenceNumberFromUrl());

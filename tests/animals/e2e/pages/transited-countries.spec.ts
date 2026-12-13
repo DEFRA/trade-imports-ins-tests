@@ -1,7 +1,7 @@
 import { test, expect } from '@fixtures';
 import { TRANSIT_COUNTRIES_PAGE_TITLE, TRANSIT_COUNTRY_SEARCH_PLACEHOLDER } from '@domain/animals/constants/transit-countries-page';
 import { countryCodes } from '@domain/animals/constants/country-codes';
-import { expectEmptyTransitList } from '@utils/transit-countries-assertions';
+import { expectEmptyTransitList } from '@flows/animals/transit-countries-assertions';
 
 test.describe('Transited countries page', { tag: '@duplicated-in-frontend' }, () => {
   test.beforeEach(async ({ animalsJourney }) => {

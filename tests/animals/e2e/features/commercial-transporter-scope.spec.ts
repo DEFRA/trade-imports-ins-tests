@@ -21,6 +21,7 @@ test.describe('Commercial transporter scope', { tag: '@duplicated-in-frontend' }
     await animalsJourney.fillAndSaveCommercialTransporterAddFormToOverview(commercialTransporter);
 
     await animalsJourney.openTransporterFromOverview();
+    await animalsJourney.changeTransporter();
     await animalsJourney.chooseTransporterType('Commercial');
     await expect(animalsPages.commercialTransporter.heading).toBeVisible();
     await expect(animalsPages.commercialTransporter.approvalNumber).toHaveValue(commercialTransporter.approvalNumber);
@@ -28,6 +29,7 @@ test.describe('Commercial transporter scope', { tag: '@duplicated-in-frontend' }
     await animalsJourney.saveTransporterDetailsToOverview(animalsPages.commercialTransporter);
 
     await animalsJourney.openTransporterFromOverview();
+    await animalsJourney.changeTransporter();
     await animalsJourney.chooseTransporterType('Private');
     await expect(animalsPages.privateTransporter.heading).toBeVisible();
     const privateTransporterName = `Commercial scope private transporter ${Date.now()}`;
@@ -38,6 +40,7 @@ test.describe('Commercial transporter scope', { tag: '@duplicated-in-frontend' }
     await expect(animalsPages.overview.heading).toBeVisible();
 
     await animalsJourney.openTransporterFromOverview();
+    await animalsJourney.changeTransporter();
     await animalsJourney.chooseTransporterType('Commercial');
     await expect(animalsPages.commercialTransporter.heading).toBeVisible();
     await expect(animalsPages.commercialTransporter.approvalNumber).toHaveValue('');

@@ -2,7 +2,7 @@ import { test, expect } from '@fixtures';
 import { PLANTS_FOR_PLANTING, POTATOES, nurseryAddress } from '@flows/plants/journey';
 import { ALREADY_ARRIVED } from '@domain/plants/constants/arrival-status-page';
 import { addressRoles } from '@domain/shared/constants/address-types';
-import { expectChosenAddressNamedAboveResults, pickerResultsCount, RESULTS_COUNT } from '@page-objects/shared/address-picker-results';
+import { expectChosenAddressNamedAboveResults, pickerResultsCount, RESULTS_COUNT } from '@page-objects/plants/address-picker-results';
 
 const DESTINATION_TASK_ROW = 'Place of destination';
 

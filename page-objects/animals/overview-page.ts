@@ -22,6 +22,18 @@ export class AnimalsOverviewPage extends NotificationPage {
     return this.region('Packages summary');
   }
 
+  get totalCards(): Locator {
+    return this.commodityTotalsRegion.getByRole('region');
+  }
+
+  get totalValues(): Locator {
+    return this.totalCards.locator('.app-commodity-total__value');
+  }
+
+  get totalLabels(): Locator {
+    return this.totalCards.getByRole('heading');
+  }
+
   get sectionRegions(): Locator {
     return this.taskListRegion.getByRole('region');
   }
@@ -59,6 +71,13 @@ export class AnimalsOverviewPage extends NotificationPage {
       .locator('.govuk-task-list__item')
       .filter({ has: this.page.getByRole('link', { name, exact: true }) })
       .locator('.govuk-task-list__status');
+  }
+
+  taskHint(name: string): Locator {
+    return this.page
+      .locator('.govuk-task-list__item')
+      .filter({ has: this.page.getByRole('link', { name, exact: true }) })
+      .locator('.govuk-task-list__hint');
   }
 
   async taskStatusAfterReopening(referenceNumber: string, name: string): Promise<Locator> {
