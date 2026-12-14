@@ -14,6 +14,10 @@ import {
 import { E2E_ADDRESS_BOOK_FIXTURES } from '@flows/shared/address-book-seed';
 import { commercialTransporterDetails, transporterRequestOf } from '@domain/ins/constants/trader-transporter';
 import { transporterTypes } from '@domain/ins/constants/transporter-types';
+import { addressRoles } from '@domain/shared/constants/address-types';
+import { traderAddress } from '@domain/ins/constants/trader-address';
+import type { AddressBookApiClient } from '@adapters/http/address-book-api-client';
+import { expectAddressBookTab } from './expect-address-book-list';
 import { createRunAddresses, runAddressesOnTab } from './run-addresses';
 
 test.describe('Address book tabs API', () => {
@@ -107,6 +111,57 @@ test.describe('Address book tabs', () => {
 
       await expect(insPages.addressBookList.rolesCell(name)).toHaveText(rolesLabelOf(roles));
     }
+  });
+});
+
+test.describe('Address book tab after leaving an address', () => {
+  const createDestinationAddress = async (api: AddressBookApiClient, label: string) => {
+    const name = `Tab Return ${label} ${Date.now()}`;
+    const created = await api.createAddress({ ...traderAddress(name), roles: [addressRoles.consignee] });
+    return { name, id: created.id };
+  };
+
+  test('Back on a destination, consignee or importer address returns to the Destination, Consignee and Importer tab', async ({
+    pages,
+    insPages,
+    addressBookApi,
+  }) => {
+    const { id } = await createDestinationAddress(addressBookApi, 'Back');
+
+    await insPages.addressBookView.open(id);
+    await insPages.addressBookView.linkBack.click();
+
+    await expectAddressBookTab({ pages, insPages }, destinationConsigneeOrImporterTab);
+  });
+
+  test('saving an edit to a destination, consignee or importer address returns to its tab and confirms the update', async ({
+    pages,
+    insPages,
+    addressBookApi,
+  }) => {
+    const { name, id } = await createDestinationAddress(addressBookApi, 'Save');
+    const renamed = `${name} Renamed`;
+
+    await insPages.addressBookEdit.open(id);
+    await insPages.addressBookEdit.inputName.fill(renamed);
+    await insPages.addressBookEdit.save();
+
+    await expectAddressBookTab({ pages, insPages }, destinationConsigneeOrImporterTab);
+    await expect(insPages.addressBookList.successBanner).toContainText(`${renamed} address updated`);
+  });
+
+  test('confirming the delete of a destination, consignee or importer address returns to its tab and confirms the deletion', async ({
+    pages,
+    insPages,
+    addressBookApi,
+  }) => {
+    const { name, id } = await createDestinationAddress(addressBookApi, 'Delete');
+
+    await insPages.addressBookDelete.open(id);
+    await insPages.addressBookDelete.confirm();
+
+    await expectAddressBookTab({ pages, insPages }, destinationConsigneeOrImporterTab);
+    await expect(insPages.addressBookList.successBanner).toContainText(`${name} address deleted`);
   });
 });
 

@@ -5,7 +5,8 @@ import {
   ADDRESS_FORM_VALIDATION_MESSAGES,
 } from '@domain/ins/constants/address-form';
 import { addressRoles, rolesFieldOf } from '@domain/shared/constants/address-types';
-import { expectAddressBookList } from './expect-address-book-list';
+import { expectAddressBookList, expectAddressBookTab } from './expect-address-book-list';
+import { originOrConsignorTab } from '@domain/ins/constants/address-book-types';
 import { expectOtherOrganisationAddressReturnsToList } from './expect-other-organisation-address-returns-to-list';
 import { MALFORMED_ADDRESS_ID, UNKNOWN_ADDRESS_ID } from './unknown-address-id';
 import {
@@ -42,7 +43,7 @@ test.describe('Address book edit', () => {
     await insPages.addressBookEdit.fill(detailsWithOptionalFieldsBlank);
     await insPages.addressBookEdit.save();
 
-    await expectAddressBookList({ pages, insPages });
+    await expectAddressBookTab({ pages, insPages }, originOrConsignorTab);
     await expect(insPages.addressBookList.successBanner).toContainText(`${renamed} address updated`);
 
     const stored = await addressBookApi.getAddress(created.id);
