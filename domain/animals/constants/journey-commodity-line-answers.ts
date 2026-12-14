@@ -9,6 +9,12 @@ export type CommodityLineAnswer = {
   passportNumber?: string;
   microchip?: string;
   tattoo?: string;
+  identificationNumber?: string;
+  flockId?: string;
+  /** The classification's stored code, as the dropdown's option value. */
+  classification?: string;
+  /** `d/m/yyyy`, as the date picker takes it. */
+  hatchingDate?: string;
   identificationDetails?: string;
   description?: string;
   permanentAddress?: PermanentAddressAnswer;
@@ -64,6 +70,11 @@ export const MANDATORY_COMMODITY_LINES = {
     noOfAnimals: 1,
     identificationDetails: 'Scar on left wing',
   },
+  chicken: {
+    species: commodityLines.chicken,
+    noOfAnimals: 1,
+    flockId: 'FLOCK-2026-001',
+  },
 } satisfies Record<string, CommodityLineAnswer>;
 
 /** One animal per line, answering every field the frontend offers that species. */
@@ -72,7 +83,7 @@ export const ALL_COMMODITY_LINES = {
     ...MANDATORY_COMMODITY_LINES.cattle,
     noOfPackages: 5,
     passportNumber: 'PASSPORT-0001',
-    tattoo: 'CT1234',
+    identificationNumber: 'ID-0001',
   },
   domesticCat: {
     ...MANDATORY_COMMODITY_LINES.domesticCat,
@@ -88,5 +99,12 @@ export const ALL_COMMODITY_LINES = {
   ostrich: {
     ...MANDATORY_COMMODITY_LINES.ostrich,
     description: 'Dark plumage',
+  },
+  chicken: {
+    ...MANDATORY_COMMODITY_LINES.chicken,
+    classification: 'LAYING_PULLETS',
+    hatchingDate: '27/3/2026',
+    description: 'Brown feathered',
+    identificationDetails: 'Hatchery batch 12',
   },
 } satisfies Record<string, CommodityLineAnswer>;

@@ -43,6 +43,18 @@ const identificationForm = (lines: CommodityLineAnswer[]): FormFields => {
     if (line.tattoo) {
       form[`animalIdentifierTattoo-${index}`] = line.tattoo;
     }
+    if (line.identificationNumber) {
+      form[`animalIdentifierIdentificationNumber-${index}`] = line.identificationNumber;
+    }
+    if (line.flockId) {
+      form[`animalIdentifierFlockId-${index}`] = line.flockId;
+    }
+    if (line.classification) {
+      form[`animalIdentifierClassification-${index}`] = line.classification;
+    }
+    if (line.hatchingDate) {
+      form[`animalIdentifierHatchingDate-${index}`] = line.hatchingDate;
+    }
     if (line.identificationDetails) {
       form[`identificationDetails-${index}`] = line.identificationDetails;
     }

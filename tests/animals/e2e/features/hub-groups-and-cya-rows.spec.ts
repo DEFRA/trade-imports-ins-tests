@@ -131,13 +131,13 @@ test.describe('Hub groups and check-your-answers rows', { tag: '@duplicated-in-f
     );
     await expect(speciesBlock.getByRole('heading', { name: 'Identification details' })).toBeVisible();
     await expect(speciesBlock.getByRole('link', { name: 'Change identification details' })).toBeVisible();
+    await expect(speciesBlock.getByRole('columnheader', { name: 'Passport' })).toBeVisible();
     await expect(speciesBlock.getByRole('columnheader', { name: 'Ear tag' })).toBeVisible();
-    await expect(speciesBlock.getByRole('columnheader', { name: 'Tattoo' })).toBeVisible();
+    await expect(speciesBlock.getByRole('columnheader', { name: 'Tattoo' })).toHaveCount(0);
     await expect(speciesBlock.getByRole('cell', { name: `${cowLine.species.latinName} 1`, exact: true })).toBeVisible();
-    const { earTag, passportNumber, tattoo } = cowLine;
+    const { earTag, passportNumber } = cowLine;
     await expect(speciesBlock.getByRole('cell', { name: earTag, exact: true })).toBeVisible();
     await expect(speciesBlock.getByRole('cell', { name: passportNumber, exact: true })).toBeVisible();
-    await expect(speciesBlock.getByRole('cell', { name: tattoo, exact: true })).toBeVisible();
 
     const arrivalDetails = animalsPages.notificationView.arrivalDetailsCard;
     await expect(animalsPages.notificationView.summaryValue(arrivalDetails, 'Port of entry')).toHaveText(answers.pointOfEntry.display);

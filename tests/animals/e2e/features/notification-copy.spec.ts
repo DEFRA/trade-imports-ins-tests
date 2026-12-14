@@ -36,6 +36,7 @@ test.describe('Notification copy', () => {
       'Total number of animals in this consignment',
     ]);
     await expect(animalsPages.overview.packagesTotalRegion.locator('> *')).toHaveText([
+      '0',
       'Packages/boxes',
       'Total number of packages in this consignment',
     ]);
