@@ -1,11 +1,10 @@
+import { REFERENCE_NUMBER_PATTERN } from '@domain/animals/constants/reference-number-patterns';
 import { notificationStatuses } from '@domain/animals/models/api/notification-status';
 import { NOTIFICATION_CREATED, NOTIFICATION_EDITED } from '@domain/animals/models/db/outbox-event-document';
 import { test, expect } from '@fixtures';
 import { actorWithNullableFields, EXPECTED_ACTOR, withOutbox } from '@flows/animals/outbox';
 import { consignorFixture } from '@flows/shared/address-book-seed';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
-
-const REFERENCE_NUMBER_PATTERN = /GBN-AG-\d{2}-[0-9A-Z]{6}/;
 
 test.describe('Notification created outbox event', { tag: '@mongodb' }, () => {
   test.beforeEach(() => {
@@ -24,7 +23,7 @@ test.describe('Notification created outbox event', { tag: '@mongodb' }, () => {
     expect(doc.aggregateType).toBe('Notification');
     expect(doc.subType).toBe('GBN-AG');
     expect(doc.timestamp).toBeInstanceOf(Date);
-    expect(doc.metadata.schemaVersion).toBe('1');
+    expect(doc.metadata.schemaVersion).toBe('1.0.0');
     expect(doc.metadata.correlationId).toBeDefined();
     expect(doc.data.exchangedDocument.identifier).toBe(referenceNumber);
     expect(doc.data.exchangedDocument.notificationStatusCode).toBe(notificationStatuses.draft);

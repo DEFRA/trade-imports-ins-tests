@@ -34,7 +34,7 @@ test.describe('Notification outbox event', { tag: '@mongodb' }, () => {
     expect(doc.aggregateType).toBe('Notification');
     expect(doc.subType).toBe('GBN-AG');
     expect(doc.timestamp).toBeInstanceOf(Date);
-    expect(doc.metadata.schemaVersion).toBe('1');
+    expect(doc.metadata.schemaVersion).toBe('1.0.0');
     expect(doc.metadata.correlationId).toBeDefined();
     expect(data.$model).toBe('defra/certificate-internal/1');
     expect(data.$type).toBe('gbn-ag');
