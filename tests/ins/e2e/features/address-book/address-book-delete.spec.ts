@@ -5,7 +5,9 @@ import { createInsPages } from '@page-objects';
 import { users } from '@config/users';
 import { urlWithReturn } from '@page-objects/ins/address-book/url-with-return';
 import { expectAddressBookList, expectAddressBookTab, expectNoMatchesListed } from './expect-address-book-list';
-import { originOrConsignorTab } from '@domain/ins/constants/address-book-types';
+import { destinationConsigneeOrImporterTab, originOrConsignorTab } from '@domain/ins/constants/address-book-types';
+import { addressRoles } from '@domain/shared/constants/address-types';
+import { createAddressHolding } from './run-addresses';
 import { UNKNOWN_ADDRESS_ID } from './unknown-address-id';
 import { addressWithLineTwoAndCounty, traderAddress } from '@domain/ins/constants/trader-address';
 
@@ -89,13 +91,13 @@ test.describe('Address book delete', () => {
     });
 
     test("a return to the deleted address's own page lands on the address's tab", async ({ pages, insPages, addressBookApi }) => {
-      const name = `Delete Own Page Farm ${Date.now()}`;
-      const created = await addressBookApi.createAddress(traderAddress(name));
+      const name = `Delete Own Page Importer ${Date.now()}`;
+      const created = await createAddressHolding(addressBookApi, { name, roles: [addressRoles.importer] });
 
       await insPages.addressBookDelete.openWithReturn(created.id, `/address-book/${created.id}`);
       await insPages.addressBookDelete.confirm();
 
-      await expectAddressBookTab({ pages, insPages }, originOrConsignorTab);
+      await expectAddressBookTab({ pages, insPages }, destinationConsigneeOrImporterTab);
       await expect(insPages.addressBookList.successBanner).toContainText(`${name} address deleted`);
     });
   });
