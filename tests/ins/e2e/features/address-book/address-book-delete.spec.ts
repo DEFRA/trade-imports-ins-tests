@@ -4,7 +4,10 @@ import { COLD_START } from '@fixtures/auth-state';
 import { createInsPages } from '@page-objects';
 import { users } from '@config/users';
 import { urlWithReturn } from '@page-objects/ins/address-book/url-with-return';
-import { expectAddressBookList, expectNoMatchesListed } from './expect-address-book-list';
+import { expectAddressBookList, expectAddressBookTab, expectNoMatchesListed } from './expect-address-book-list';
+import { destinationConsigneeOrImporterTab, originOrConsignorTab } from '@domain/ins/constants/address-book-types';
+import { addressRoles } from '@domain/shared/constants/address-types';
+import { createAddressHolding } from './run-addresses';
 import { UNKNOWN_ADDRESS_ID } from './unknown-address-id';
 import { addressWithLineTwoAndCounty, traderAddress } from '@domain/ins/constants/trader-address';
 
@@ -17,7 +20,7 @@ test.describe('Address book delete', () => {
     await expect(insPages.addressBookDelete.heading).toBeVisible();
     await insPages.addressBookDelete.confirm();
 
-    await expectAddressBookList({ pages, insPages });
+    await expectAddressBookTab({ pages, insPages }, originOrConsignorTab);
     await expect(insPages.addressBookList.successBanner).toContainText(`${name} address deleted`);
     await insPages.addressBookList.search(name, { submitWith: 'button' });
     await expectNoMatchesListed(insPages.addressBookList);
@@ -87,14 +90,14 @@ test.describe('Address book delete', () => {
       expect((await addressBookApi.getAddress(created.id)).deleted).toBe(true);
     });
 
-    test("a return to the deleted address's own page lands on the address book", async ({ pages, insPages, addressBookApi }) => {
-      const name = `Delete Own Page Farm ${Date.now()}`;
-      const created = await addressBookApi.createAddress(traderAddress(name));
+    test("a return to the deleted address's own page lands on the address's tab", async ({ pages, insPages, addressBookApi }) => {
+      const name = `Delete Own Page Importer ${Date.now()}`;
+      const created = await createAddressHolding(addressBookApi, { name, roles: [addressRoles.importer] });
 
       await insPages.addressBookDelete.openWithReturn(created.id, `/address-book/${created.id}`);
       await insPages.addressBookDelete.confirm();
 
-      await expectAddressBookList({ pages, insPages });
+      await expectAddressBookTab({ pages, insPages }, destinationConsigneeOrImporterTab);
       await expect(insPages.addressBookList.successBanner).toContainText(`${name} address deleted`);
     });
   });
@@ -145,7 +148,7 @@ test.describe('Address book delete', () => {
 
     await insPages.addressBookDelete.open(created.id, { userId: users.andrew.crn });
     await insPages.addressBookDelete.confirm();
-    await expectAddressBookList({ pages, insPages });
+    await expectAddressBookTab({ pages, insPages }, originOrConsignorTab);
     expect((await addressBookApi.getAddress(created.id)).deleted).toBe(true);
     await insPages.addressBookList.search(name, { submitWith: 'button' });
     await expectNoMatchesListed(insPages.addressBookList);
