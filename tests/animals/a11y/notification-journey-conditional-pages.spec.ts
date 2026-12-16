@@ -94,10 +94,10 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
     });
 
     await test.step('Identification details for the horse and cat identifier sets, filled in', async () => {
-      await horseCard.getByLabel('Microchip', { exact: true }).fill('985112345678901');
+      await horseCard.getByLabel('Microchip or transponder', { exact: true }).fill('985112345678901');
       await horseCard.getByLabel('Passport', { exact: true }).fill('HORSE-PASSPORT-1');
       await horseCard.getByLabel('Horse name', { exact: true }).fill('Bramble');
-      await catCard.getByLabel('Microchip', { exact: true }).fill('985112345678902');
+      await catCard.getByLabel('Microchip or transponder', { exact: true }).fill('985112345678902');
       await catCard.getByLabel('Passport', { exact: true }).fill('CAT-PASSPORT-1');
       await catCard.getByLabel('Tattoo', { exact: true }).fill('TATTOO-1');
       await runA11yScan();

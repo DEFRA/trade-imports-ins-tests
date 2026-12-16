@@ -1,5 +1,7 @@
 import type { ObjectId } from 'mongodb';
 
+import type { AnimalIdentifierOf } from '@domain/animals/models/animal-identifier';
+
 type StoredAddress = {
   addressLine1: string;
   addressLine2?: string;
@@ -20,20 +22,7 @@ type StoredParty = {
   address?: StoredAddress;
 };
 
-/**
- * One animal-identifier unit on a species line — every unit, not just the
- * first.
- */
-type StoredAnimalIdentifier = {
-  microchip?: string;
-  passport?: string;
-  tattoo?: string;
-  earTag?: string;
-  horseName?: string;
-  identificationDetails?: string;
-  description?: string;
-  permanentAddress?: StoredParty;
-};
+export type StoredAnimalIdentifier = AnimalIdentifierOf<StoredParty>;
 
 type StoredSpecies = {
   value: string;

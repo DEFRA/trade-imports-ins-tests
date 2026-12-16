@@ -1,7 +1,8 @@
 import { test, expect } from '@fixtures';
 import { expectOtherOrganisationAddressReturnsToList } from './expect-other-organisation-address-returns-to-list';
 import { originOf } from '@page-objects/shared/base-page';
-import { expectAddressBookList } from './expect-address-book-list';
+import { expectAddressBookList, expectAddressBookTab } from './expect-address-book-list';
+import { originOrConsignorTab } from '@domain/ins/constants/address-book-types';
 import { MALFORMED_ADDRESS_ID, UNKNOWN_ADDRESS_ID } from './unknown-address-id';
 import { addressWithLineTwoAndCounty, traderAddress } from '@domain/ins/constants/trader-address';
 
@@ -65,7 +66,7 @@ test.describe('Address book view', () => {
       await insPages.addressBookView.openWithReturn(created.id, `${plantsOrigin}/high-risk-plants`);
       await insPages.addressBookView.linkBack.click();
 
-      await expectAddressBookList({ pages, insPages });
+      await expectAddressBookTab({ pages, insPages }, originOrConsignorTab);
     });
   });
 
