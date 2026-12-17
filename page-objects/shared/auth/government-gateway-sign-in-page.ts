@@ -2,7 +2,7 @@ import { Page, Locator } from '@playwright/test';
 import { defaultPassword, defaultUser } from '@config/users';
 import { errorSummaryOn } from '@page-objects/shared/govuk-banners';
 
-export class SignInPage {
+export class GovernmentGatewaySignInPage {
   readonly expectedUrl = new RegExp('/dcidmtest.onmicrosoft.com/oauth2/authresp$');
   readonly headingName = 'Sign in using Government Gateway';
 
@@ -36,14 +36,13 @@ export class SignInPage {
     if (process.env.PWDEBUG) {
       await this.inputPassword.fill(password);
     } else {
-      await this.fillSensitiveInput(this.inputPassword, password);
+      await this.fillWithoutTracingValue(this.inputPassword, password);
     }
 
     await this.btnSignIn.click();
   }
 
-  // evaluate() instead of fill() — avoids logging the value in traces.
-  private async fillSensitiveInput(input: Locator, value: string): Promise<void> {
+  private async fillWithoutTracingValue(input: Locator, value: string): Promise<void> {
     await input.waitFor({ state: 'visible' });
     await input.evaluate((el, val) => {
       const element = el as HTMLInputElement;
