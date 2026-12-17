@@ -3,7 +3,6 @@ import { SET_BASES } from '@page-objects/shared/sets';
 import { test, expect } from '@fixtures';
 import { COLD_START } from '@fixtures/auth-state';
 
-// These tests ARE the sign-in journey, so they start unauthenticated.
 test.use({ storageState: COLD_START });
 
 test.describe('Authentication', { tag: '@defra-id-sign-in' }, () => {
@@ -55,6 +54,8 @@ test.describe('Authentication', { tag: '@defra-id-sign-in' }, () => {
 
   test('does not display the signed in user after signing in', async ({ pages, animalsPages }) => {
     await pages.governmentGatewaySignIn.signIn();
+    await expect(pages.page).toHaveURL(animalsPages.dashboard.expectedUrl);
+    await expect(animalsPages.dashboard.heading).toBeVisible();
     await expect(animalsPages.dashboard.user()).toHaveCount(0);
   });
 

@@ -71,8 +71,6 @@ const adminTarget: AuthTarget = {
   landingHeading: (page) => new AdminDashboardPage(page).heading,
 };
 
-// The sign-in failure page also has an h1, so each target asserts its own landing
-// heading — a bare level-1 check would save an unauthenticated state file.
 export const AUTH_TARGETS: Record<string, AuthTarget> = {
   animals: { landingPath: '/', landingHeading: (page) => new AnimalsDashboardPage(page).heading },
   admin: adminTarget,
@@ -88,8 +86,6 @@ export const AUTH_TARGETS: Record<string, AuthTarget> = {
 
 const slug = (baseUrl: string): string => baseUrl.replace(/^https?:\/\//, '').replace(/[^a-z0-9]+/gi, '-');
 
-// The services share the localhost cookie domain but keep separate session-store
-// prefixes, so a sid minted against one is a cache miss against the others.
 const authStatePath = (targetName: string, baseUrl: string, workerIndex: number): string =>
   resolve(AUTH_STATE_DIR, `${targetName}-${slug(baseUrl)}-w${workerIndex}.json`);
 
@@ -108,8 +104,6 @@ export const createAuthState = async (browser: Browser, mint: AuthMint): Promise
     throw new Error(`No auth target named "${targetName}" — add one to AUTH_TARGETS in fixtures/auth-state.ts.`);
   }
 
-  // browser.newContext() does not inherit project-level options: without these a
-  // security-profile mint bypasses the ZAP proxy and a CDP mint fails TLS.
   const contextOptions: BrowserContextOptions = { baseURL, proxy, ignoreHTTPSErrors };
 
   mkdirSync(AUTH_STATE_DIR, { recursive: true });
@@ -145,7 +139,7 @@ export const createAuthState = async (browser: Browser, mint: AuthMint): Promise
 
 export type AuthStateFor = (domain: Domain) => Promise<string>;
 
-/** A worker runs specs from every domain, so each domain's session is minted on first use and reused for the rest of the worker. */
+/** Returns a function that resolves to the path of a domain's saved session file, signing in to that domain on its first call only. */
 export const createWorkerAuthStates = (browser: Browser, workerInfo: WorkerInfo): AuthStateFor => {
   const { proxy, ignoreHTTPSErrors } = workerInfo.project.use;
   const states = new Map<Domain, Promise<string>>();
@@ -165,7 +159,7 @@ export const createWorkerAuthStates = (browser: Browser, workerInfo: WorkerInfo)
   };
 };
 
-/** The yar `session` cookie carries per-user journey state that would bleed across a worker's tests. */
+/** Keeps only the named cookie and no origins; throws when the state holds no cookie of that name. */
 export const stripToAuthCookie = (state: StorageState, baseUrl: string, cookieName: string = AUTH_COOKIE_NAME): StorageState => {
   const cookies = state.cookies.filter((cookie) => cookie.name === cookieName);
   if (cookies.length === 0) {
@@ -174,7 +168,6 @@ export const stripToAuthCookie = (state: StorageState, baseUrl: string, cookieNa
   return { cookies, origins: [] };
 };
 
-// Restoring the file here fails a bad strip at mint time, not in every test that later restores it.
 const verifySavedState = async (
   browser: Browser,
   contextOptions: BrowserContextOptions,

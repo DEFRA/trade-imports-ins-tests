@@ -74,6 +74,7 @@ Ports are the compose stack's; on CDP each service is a per-service subdomain. D
 
 - **Sign-in round trip.** `/auth/sign-in` and `/auth/sign-in-oidc` are in scope, and every other spec starts pre-authenticated, so `address-book-auth.spec.ts` is the only spec that drives them. It also holds the only check that INS renders a sign-out link: if the sign-out step fails, check that first before assuming the route moved.
 - **Record lifecycle.** `address-book.spec.ts` adds one address through `/address-book/add`, and views, edits and deletes it through `/address-book/{addressId}`; the `addressId` dataDrivenNode has nothing to fold without them. It also opens a tab and filters it by a role, so the scan reaches the list's `addressType` and `role` parameters.
+- **Animals sign-in round trip.** The animals frontend's `/auth/sign-in` and `/auth/sign-in-oidc` are in scope too, and every other animals security spec starts pre-authenticated, so `tests/animals/security/frontend-auth.spec.ts` is the only spec that drives them through ZAP. Both sign-in specs start from `COLD_START` for that reason.
 - **Handshake query parameters.** `address-book.spec.ts` also opens the add page with `journey-type`, `notification-id`, `fulfilment-id` and `handshake-token`, which no other spec sends. Only the rejected-guard path is provable here; extend it to a real accepted token if seeding one becomes possible.
 
 ## Gating

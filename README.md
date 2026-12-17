@@ -307,7 +307,30 @@ instead of driving the identity provider every time (`fixtures/auth-state.ts`).
 Saved state lives under `playwright/.auth/` (gitignored, removed by `_clean`),
 holds only the `sid` auth cookie, and is never written unless a fresh context
 has proved it restores to a signed-in landing page. A spec that must start
-unauthenticated opts out with `test.use({ storageState: COLD_START })`.
+unauthenticated opts out with `test.use({ storageState: COLD_START })`: a spec
+that drives the sign-in journey itself starts from `COLD_START`.
+
+How a worker's sessions are minted:
+
+- Each domain's session is minted on first use and reused for the rest of the
+  worker, because a worker runs specs from every domain.
+- The services share the localhost cookie domain but keep separate
+  session-store prefixes, so a session minted against one is a cache miss
+  against the others. Each domain and base URL gets its own state file.
+- Each target asserts its own landing page heading after sign-in, not any
+  level-1 heading, because the sign-in failure page has one too and would
+  otherwise be saved as a signed-in state.
+- `browser.newContext()` does not inherit the project's options, so the mint
+  passes the project's `proxy` and `ignoreHTTPSErrors` on. Without them a
+  security-profile mint bypasses the ZAP proxy and a CDP mint fails TLS.
+- Only the auth cookie is saved. The yar `session` cookie carries per-user
+  journey state that would bleed across a worker's tests.
+- The saved file is restored into a fresh context before it is kept, so a bad
+  strip fails at mint time, not in every test that later restores it.
+
+The Government Gateway sign-in page object sets the password field's value
+from inside the page rather than with `fill()`, because `fill()` records the
+value in Playwright traces. Under `PWDEBUG` it uses `fill()`.
 
 The fixtures that sign in have their own timeout, longer than a test's, because
 signing in takes longer than a test's own budget.
@@ -471,8 +494,8 @@ service", says more.
 `IDM_STUB_USERS` (`domain/ins/constants/idm-stub-users.ts`) copies users from
 the workspace's `docker/stack/idm/accounts.json`, which the IDM stub seeds.
 `STACK_SESSION_SEALING_KEY_VERSION`
-(`domain/ins/constants/auth-session.ts`) is the auth service's default
-`SESSION_SEALING_KEY_VERSION`, which the stack does not override.
+(`domain/ins/constants/auth-session.ts`) is the `SESSION_SEALING_KEY_VERSION`
+the workspace stack sets on `trade-imports-auth`.
 
 #### Workspace stack commands (run from the workspace root)
 

@@ -3,7 +3,6 @@ import { COLD_START } from '@fixtures/auth-state';
 
 const GENERIC_INVALID_CREDENTIALS = 'Enter a valid 10-digit customer reference number (CRN) and password';
 
-// These tests ARE the plants sign-in journey, so they start unauthenticated.
 test.use({ storageState: COLD_START });
 
 test.describe('Authentication (plants)', { tag: '@defra-id-sign-in' }, () => {
