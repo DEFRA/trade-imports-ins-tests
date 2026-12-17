@@ -92,6 +92,8 @@ test.describe('Import notification submitted page after a document other than th
   });
 });
 
+const FILLED_CHICKEN_FLOCK_LINE = { ...ALL_COMMODITY_LINES.chicken, noOfAnimals: CHICKEN_FLOCK_LINE.noOfAnimals };
+
 const IDENTIFICATION_FIELD_CASES = [
   {
     title: 'lists the identifier item after the ITAHC when a horse has a microchip and no passport',
@@ -99,8 +101,13 @@ const IDENTIFICATION_FIELD_CASES = [
     outstandingItems: [...ITAHC_STILL_TO_UPLOAD, ...IDENTIFIER_STILL_TO_COMPLETE],
   },
   {
+    title: 'lists only the ITAHC when a chicken flock of many animals has one record with every identification field filled',
+    commodityLines: [FILLED_CHICKEN_FLOCK_LINE],
+    outstandingItems: ITAHC_STILL_TO_UPLOAD,
+  },
+  {
     title: 'lists the identifier item after the ITAHC when a chicken flock of many animals has a flock ID and no description',
-    commodityLines: [CHICKEN_FLOCK_LINE],
+    commodityLines: [{ ...FILLED_CHICKEN_FLOCK_LINE, description: undefined }],
     outstandingItems: [...ITAHC_STILL_TO_UPLOAD, ...IDENTIFIER_STILL_TO_COMPLETE],
   },
   {

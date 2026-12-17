@@ -220,7 +220,7 @@ test.describe('Animal identification sections and species cards', { tag: '@dupli
   });
 });
 
-test.describe('Animal identification of a chicken flock identified once for its species', () => {
+test.describe('Animal identification of a chicken flock identified once for its species', { tag: '@duplicated-in-frontend' }, () => {
   test('asks a flock of many chickens for one record under the species heading alone, and shows only that record once it is saved', async ({
     animalsJourney,
     animalsPages,
