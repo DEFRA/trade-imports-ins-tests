@@ -12,7 +12,7 @@ export type OutboxEventDocument = {
   metadata: {
     correlationId: string;
     schemaVersion: string;
-    schemaUrl?: string;
+    schemaUri: string;
   };
   _class?: string;
 };
@@ -49,7 +49,7 @@ export type GbnAgExchangedDocument = {
   identifier: string;
   traderAssignedId?: string;
   notificationStatusCode?: string;
-  versionId?: number;
+  versionId?: string;
   issueDateTime?: string;
   firstSignatoryAuthentication?: { includedClause: GbnAgClause[] };
   referenceDocument?: GbnAgReferencedDocument[];

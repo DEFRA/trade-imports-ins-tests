@@ -12,6 +12,8 @@ const LIVE_BOVINE_LINE_DESCRIPTION = 'Live bovine animals';
 const SUBDIVISION_FUNCTION_TYPE_CODE = '106';
 const VETERINARY_CERTIFICATE_TYPE_CODE = '853';
 const ANIMAL_IDENTIFIER_TYPES = 'https://codelists.tbc.defra.gov.uk/animal_identifier_types';
+const GBN_AG_DOCUMENT_TYPES = 'https://refdata.tbc.defra.gov.uk/gbn-ag-document-types';
+const ROAD_CONSIGNMENT_NOTE_TYPE_CODE = '730';
 
 test.describe('Notification outbox event', { tag: '@mongodb' }, () => {
   test.beforeEach(() => {
@@ -34,7 +36,7 @@ test.describe('Notification outbox event', { tag: '@mongodb' }, () => {
     expect(doc.aggregateType).toBe('Notification');
     expect(doc.subType).toBe('GBN-AG');
     expect(doc.timestamp).toBeInstanceOf(Date);
-    expect(doc.metadata.schemaVersion).toBe('1');
+    expect(doc.metadata.schemaVersion).toBe('1.0.0');
     expect(doc.metadata.correlationId).toBeDefined();
     expect(data.$model).toBe('defra/certificate-internal/1');
     expect(data.$type).toBe('gbn-ag');
@@ -43,7 +45,7 @@ test.describe('Notification outbox event', { tag: '@mongodb' }, () => {
     expect(data.exchangedDocument.referenceDocument).toEqual([
       {
         typeCode: VETERINARY_CERTIFICATE_TYPE_CODE,
-        urlId: 'https://refdata.tbc.defra.gov.uk/gbn-ag-document-types',
+        urlId: GBN_AG_DOCUMENT_TYPES,
         identifier: answers.accompanyingDocument.reference,
         issueDateTime: '2026-01-03',
       },
@@ -82,7 +84,8 @@ test.describe('Notification outbox event', { tag: '@mongodb' }, () => {
     expect(data.specifiedConsignment.isOrHasUnweanedAnimals).toBe(true);
     const [movement] = data.specifiedConsignment.mainCarriageLogisticsTransportMovement ?? [];
     const [transportDocument] = movement.transportContractRelatedReferencedDocument ?? [];
-    expect(transportDocument.typeCode).toBe('730');
+    expect(transportDocument.typeCode).toBe(ROAD_CONSIGNMENT_NOTE_TYPE_CODE);
+    expect(transportDocument.urlId).toBe(GBN_AG_DOCUMENT_TYPES);
     expect(transportDocument.identifier).toBe(answers.transportDocumentReference);
     const tradeLines = data.specifiedConsignment.includedConsignmentItem?.[0].includedTradeLineItem ?? [];
     expect(tradeLines).toHaveLength(1);
@@ -170,7 +173,7 @@ test.describe('Notification outbox event', { tag: '@mongodb' }, () => {
     expect(doc.data.exchangedDocument.referenceDocument).toEqual([
       {
         typeCode: VETERINARY_CERTIFICATE_TYPE_CODE,
-        urlId: 'https://refdata.tbc.defra.gov.uk/gbn-ag-document-types',
+        urlId: GBN_AG_DOCUMENT_TYPES,
         identifier: documentReference,
         issueDateTime: '2026-01-03',
       },
