@@ -5,8 +5,8 @@ import { COLD_START } from '@fixtures/auth-state';
 test.use({ storageState: COLD_START });
 
 test.describe('Authentication (ins)', { tag: '@defra-id-sign-in' }, () => {
-  test.beforeEach(async ({ animalsJourney, insPages }) => {
-    await animalsJourney.toSignIn((attemptSignIn) => insPages.addressBookAddressType.open({ attemptSignIn }));
+  test.beforeEach(async ({ insJourney }) => {
+    await insJourney.toSignInFromAddressType();
   });
 
   test('lands on the sign in page when opening a page past the address book landing page', async ({ pages }) => {

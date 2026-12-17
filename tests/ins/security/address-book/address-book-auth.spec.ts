@@ -5,8 +5,8 @@ import { COLD_START } from '@fixtures/auth-state';
 test.use({ storageState: COLD_START });
 
 test.describe('Security scan (ins, auth)', { tag: '@active' }, () => {
-  test('routes the sign-in redirect round trip through the ZAP proxy', async ({ animalsJourney, pages, insPages }) => {
-    await animalsJourney.toSignIn((attemptSignIn) => insPages.addressBookAddressType.open({ attemptSignIn }));
+  test('completes the sign-in redirect round trip', async ({ insJourney, pages, insPages }) => {
+    await insJourney.toSignInFromAddressType();
     await expect(pages.governmentGatewaySignIn.heading).toBeVisible();
 
     await pages.governmentGatewaySignIn.signIn({ userId: 'invalid' });

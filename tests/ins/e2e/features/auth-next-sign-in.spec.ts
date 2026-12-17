@@ -2,6 +2,7 @@ import { type Page, type Response } from '@playwright/test';
 import { test, expect } from '@fixtures';
 import { COLD_START } from '@fixtures/auth-state';
 import { getRoutingProxyBaseUrl } from '@config/service-base-urls';
+import { routingProxyCookie } from '@utils/routing-proxy-cookie';
 import { IDM_STUB_USERS } from '@domain/ins/constants/idm-stub-users';
 import { INS_SESSION_COOKIE, INS_SIGNIN_BINDING_COOKIE, STACK_SESSION_SEALING_KEY_VERSION } from '@domain/ins/constants/auth-session';
 
@@ -20,8 +21,8 @@ test.describe('Signing in through the INS auth service', { tag: ['@compose', '@i
     await pages.idmStubSignIn.signInAs(IDM_STUB_USERS.lukeSkywalker.email);
 
     await expect(pages.page).toHaveURL(`${getRoutingProxyBaseUrl()}/`);
-    const session = await signInStart.routingProxyCookie(INS_SESSION_COOKIE);
-    expect(await signInStart.routingProxyCookie(INS_SIGNIN_BINDING_COOKIE)).toBeUndefined();
+    const session = await routingProxyCookie(pages.page.context(), INS_SESSION_COOKIE);
+    expect(await routingProxyCookie(pages.page.context(), INS_SIGNIN_BINDING_COOKIE)).toBeUndefined();
     expect(session).toMatchObject({ path: '/', secure: true, httpOnly: true, sameSite: 'Lax' });
     expect(session?.value).toMatch(sealingKeyVersionThenSealedSession);
   });
@@ -39,7 +40,7 @@ test.describe('Loading a page on a live INS session', { tag: ['@compose', '@idm'
 
     await adminNavigation.toSessionPageSignedInAs(luke.email);
 
-    await expect(pages.page).toHaveURL(`${getRoutingProxyBaseUrl()}${sessionPage.path}`);
+    await expect(pages.page).toHaveURL(`${getRoutingProxyBaseUrl()}${sessionPage.expectedUrl}`);
     await expect(sessionPage.name).toHaveText(luke.displayName);
     await expect(sessionPage.organisation).toHaveText(`${luke.firstOrganisation.name} (${luke.firstOrganisation.id})`);
     await expect(sessionPage.roles).toHaveText(luke.firstOrganisation.approvedRoles.join(', '));
@@ -64,16 +65,16 @@ test.describe('Loading a page on a live INS session', { tag: ['@compose', '@idm'
     const sessionPage = adminPages.session;
     const signInStart = insPages.authNextSignInStart;
     await adminNavigation.toSessionPageSignedInAs(luke.email);
-    const firstSession = (await signInStart.routingProxyCookie(INS_SESSION_COOKIE))?.value;
+    const firstSession = (await routingProxyCookie(pages.page.context(), INS_SESSION_COOKIE))?.value;
     await pages.page.context().clearCookies({ name: INS_SESSION_COOKIE });
 
     const signInAgain = pages.page.waitForRequest(`${getRoutingProxyBaseUrl()}${signInStart.path}?*`);
     await sessionPage.open();
 
     await signInAgain;
-    await expect(pages.page).toHaveURL(`${getRoutingProxyBaseUrl()}${sessionPage.path}`);
+    await expect(pages.page).toHaveURL(`${getRoutingProxyBaseUrl()}${sessionPage.expectedUrl}`);
     await expect(sessionPage.name).toHaveText(luke.displayName);
-    expect((await signInStart.routingProxyCookie(INS_SESSION_COOKIE))?.value).not.toEqual(firstSession);
+    expect((await routingProxyCookie(pages.page.context(), INS_SESSION_COOKIE))?.value).not.toEqual(firstSession);
   });
 });
 

@@ -3,10 +3,10 @@ import { BasePage } from '@page-objects/shared/base-page';
 import { valueOfTerm } from '@page-objects/shared/summary-list';
 
 export class AdminSessionPage extends BasePage {
-  readonly path = '/administration/next/session';
+  readonly expectedUrl = '/administration/next/session';
 
   async open(): Promise<void> {
-    await this.navigateToRoutingProxy(this.path);
+    await this.navigateToRoutingProxy(this.expectedUrl);
   }
 
   get heading(): Locator {
