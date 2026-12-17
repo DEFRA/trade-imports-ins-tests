@@ -1,15 +1,13 @@
 import { CONSIGNMENT_ADDRESSES_INCOMPLETE, ADDRESSES_SECTION } from '@domain/animals/constants/consignment-addresses-page';
 import { commodityLines } from '@domain/animals/constants/commodity-lines';
 import { ITAHC_DOCUMENT_TYPE_LABEL } from '@domain/animals/constants/document-types';
+import { REFERENCE_NUMBER_PATTERN, WHOLE_REFERENCE_NUMBER_PATTERN } from '@domain/animals/constants/reference-number-patterns';
 import { test, expect } from '@fixtures';
 import type { AnimalsSeededJourney } from '@flows/animals/seeded-journey';
 import type { AnimalsPages } from '@page-objects';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
 import { expectImportReferencesAsText } from '@page-objects/shared/view-header';
 import { todayOrYesterdayServiceDisplayDatePattern } from '@utils/date-utils';
-
-const REFERENCE_NUMBER_PATTERN = /GBN-AG-\d{2}-[0-9A-Z]{6}/;
-const EXACT_REFERENCE_NUMBER_PATTERN = /^GBN-AG-\d{2}-[0-9A-Z]{6}$/;
 
 const expectDeleteOpensConfirmation = async (animalsPages: AnimalsPages): Promise<void> => {
   await animalsPages.notificationView.viewHeader.btnDelete.click();
@@ -205,7 +203,7 @@ test.describe('Notification view states', { tag: '@duplicated-in-frontend' }, ()
 
       await animalsPages.overview.heading.waitFor();
       const copiedReferenceNumber = (await animalsPages.notificationView.journeyStrip.textContent())?.match(REFERENCE_NUMBER_PATTERN)?.[0];
-      expect(copiedReferenceNumber).toMatch(EXACT_REFERENCE_NUMBER_PATTERN);
+      expect(copiedReferenceNumber).toMatch(WHOLE_REFERENCE_NUMBER_PATTERN);
       expect(copiedReferenceNumber).not.toEqual(originalReferenceNumber);
     });
 

@@ -1,4 +1,4 @@
-import type { InsPages } from '@page-objects';
+import type { InsPages, SharedPages } from '@page-objects';
 import type { OpenOptions } from '@page-objects/shared/base-page';
 import type { AddressDetails } from '@page-objects/ins/address-book/form-page';
 import type { PrivateTransporterDetails } from '@page-objects/ins/address-book/private-transporter-page';
@@ -14,7 +14,16 @@ const defaultAddressType = addressTypes.originOrConsignor;
 const defaultTransporterType = transporterTypes.private;
 
 export class InsJourney {
-  constructor(private readonly insPages: InsPages) {}
+  constructor(
+    private readonly insPages: InsPages,
+    private readonly pages: SharedPages,
+  ) {}
+
+  /** Opens the address type page signed out and waits for the Government Gateway sign-in page it sends the browser to. */
+  async toSignInFromAddressType(): Promise<void> {
+    await this.insPages.addressBookAddressType.open({ attemptSignIn: false });
+    await this.pages.governmentGatewaySignIn.heading.waitFor();
+  }
 
   /** Opens the address type page directly and waits for it. */
   async toAddressType(options: OpenOptions = {}): Promise<void> {
