@@ -45,7 +45,7 @@ const CDP_WORKERS_WITHOUT_SESSION_REUSE = 4;
 export default defineConfig(
   withZapProxy({
     ...cdpConfig,
-    ...leavingOutOptInTags(['@compose']),
+    ...leavingOutOptInTags({ profile: process.env.PROFILE, alsoLeftOut: ['@compose'] }),
     ...(sessionReuseEnabled() ? {} : { workers: CDP_WORKERS_WITHOUT_SESSION_REUSE }),
     timeout: CDP_TEST_TIMEOUT_MS,
     expect: { timeout: CDP_EXPECT_TIMEOUT_MS },
