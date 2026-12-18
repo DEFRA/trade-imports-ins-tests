@@ -27,7 +27,7 @@ A DAST scan with [OWASP ZAP](https://www.zaproxy.org/) as a proxy. Playwright dr
 
 Reports land in `zap-report/` (gitignored). Each run clears the reports first, so two domains run back to back keep only the second. `_zap_clean` never removes the folder itself, because ZAP bind-mounts it.
 
-ZAP writes its own log to `zap-report/zap.log`; `docker logs -f trade-imports-zap-1` shows it live. Locally and on GitHub Actions, `zap-log.html` and the gate's error and warning counts cover only this run: emptying a file ZAP holds open pads it with NUL bytes on a Mac, so the gate starts reading at an offset `_zap_prime_context` records. On CDP, `entrypoint.sh` publishes the whole log once ZAP has exited.
+ZAP writes its own log to `zap-report/zap.log`; `docker logs -f trade-imports-zap-1` shows it live. Locally and on GitHub Actions, `zap-log.html` and the gate's error count cover only this run: emptying a file ZAP holds open pads it with NUL bytes on a Mac, so the gate starts reading at an offset `_zap_prime_context` records. On CDP, `entrypoint.sh` publishes the whole log once ZAP has exited.
 
 > **Docker Desktop for Mac:** ZAP needs `network_mode: host` to resolve the stack's `localhost` OIDC redirects. OrbStack supports this out of the box; Docker Desktop needs 4.34+ with host networking turned on in Settings.
 
@@ -75,7 +75,7 @@ Every other spec starts signed in, so `tests/ins/security/address-book/address-b
 - **A context with no traffic, or an unfinished passive scan** (passive profile): every context in scope, the APIs included.
 - **An error**: a failed ZAP plan, a ZAP API error or a missing JSON report.
 
-`_zap_prime_context` starts a new ZAP session, so a run holds nothing from the one before. The gate writes `index.html` before it exits. Its Failures box lists scan problems, and an error shows its stack; a failing High shows in the sites table and ZAP's own report. The gate's error and `zap-report/gate-counts.txt` give only counts, by risk and by kind of failure, and those counts are all a failing nightly run writes to the public Actions log.
+`_zap_prime_context` starts a new ZAP session, so a run holds nothing from the one before. The gate writes `index.html` before it exits. Its Failures box lists scan problems, and an error shows its stack; a failing High shows in the sites table and ZAP's own report. The gate's error gives only counts, by risk and by kind of failure, and those counts are all a failing nightly run writes to the public Actions log.
 
 On CDP, `entrypoint.sh` runs the gate even when the passive specs fail: `PLAYWRIGHT_OUTCOME=failure` makes `index.html` say the run was partial, and the run stays red. Its fallback `index.html` appears only when the gate stopped before writing one.
 

@@ -1,17 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-export interface ZapLogCounts {
-  errors: number;
-  warnings: number;
-}
-
-export function countErrorsAndWarnings(zapLog: string): ZapLogCounts {
-  const levels = zapLog.split('\n').map((line) => /^\S+ \S+ \[[^\]]*\] (ERROR|WARN) /.exec(line)?.[1]);
-  return {
-    errors: levels.filter((level) => level === 'ERROR').length,
-    warnings: levels.filter((level) => level === 'WARN').length,
-  };
+export function countErrors(zapLog: string): number {
+  return zapLog.split('\n').filter((line) => /^\S+ \S+ \[[^\]]*\] ERROR /.test(line)).length;
 }
 
 const ZAP_LOG_FILE = 'zap.log';

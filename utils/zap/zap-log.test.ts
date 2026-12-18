@@ -3,10 +3,10 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
-import { countErrorsAndWarnings, readRunLog, recordRunLogStart } from '@utils/zap/zap-log';
+import { countErrors, readRunLog, recordRunLogStart } from '@utils/zap/zap-log';
 
-describe('countErrorsAndWarnings', () => {
-  test('counts ERROR and WARN log lines and leaves out INFO lines and stack-trace lines', () => {
+describe('countErrors', () => {
+  test('counts ERROR log lines and leaves out WARN, INFO and stack-trace lines', () => {
     const zapLog = [
       '2026-12-18 14:18:14,253 [main ] INFO  DaemonBootstrap - ZAP 2.17.0 started',
       '2026-12-18 14:20:01,001 [ZAP-ActiveScanner-1] ERROR AbstractPlugin - scan failed',
@@ -17,7 +17,7 @@ describe('countErrorsAndWarnings', () => {
       '',
     ].join('\n');
 
-    assert.deepEqual(countErrorsAndWarnings(zapLog), { errors: 2, warnings: 1 });
+    assert.equal(countErrors(zapLog), 2);
   });
 });
 

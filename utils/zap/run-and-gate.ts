@@ -15,7 +15,7 @@ import {
   type ZapAlert,
 } from '@utils/zap/gate-checks';
 import { escapeHtml, renderFailuresSection } from '@utils/zap/index-html';
-import { countErrorsAndWarnings, readRunLog, type ZapLogCounts } from '@utils/zap/zap-log';
+import { countErrors, readRunLog } from '@utils/zap/zap-log';
 import { activelyScannedContexts, resolveZapScope, zapAutomationPlan, zapContexts, zapProfile, type ZapScope } from '@config/zap';
 
 const pathFromHere = (relativePath: string): string => fileURLToPath(new URL(relativePath, import.meta.url));
@@ -25,7 +25,6 @@ const PLAYWRIGHT_REPORT_DIR = pathFromHere('../../playwright-report');
 const REPORT_NAME = 'security-scan';
 const ZAP_LOG_ARTEFACT = 'zap-log.html';
 const JSON_REPORT_ARTEFACT = `${REPORT_NAME}-json.html`;
-const GATE_COUNTS_FILE = 'gate-counts.txt';
 
 interface ZapReport {
   site?: Array<{ '@name'?: string; alerts?: ZapAlert[] }>;
@@ -70,11 +69,11 @@ async function wrapAsHtml(title: string, readContent: () => Promise<string>, tar
   }
 }
 
-async function readZapLogCounts(): Promise<ZapLogCounts | undefined> {
+async function readZapLogErrorCount(): Promise<number | undefined> {
   try {
-    return countErrorsAndWarnings(await readRunLog(REPORT_DIR));
+    return countErrors(await readRunLog(REPORT_DIR));
   } catch (error) {
-    console.error('could not read zap.log to count its errors and warnings', error);
+    console.error('could not read zap.log to count its errors', error);
     return undefined;
   }
 }
@@ -127,8 +126,8 @@ async function writeIndexHtml(
 
   await wrapAsHtml('zap.log', () => readRunLog(REPORT_DIR), ZAP_LOG_ARTEFACT);
   await wrapAsHtml(`${REPORT_NAME}.json`, () => fs.readFile(path.join(REPORT_DIR, `${REPORT_NAME}.json`), 'utf8'), JSON_REPORT_ARTEFACT);
-  const zapLogCounts = await readZapLogCounts();
-  const zapLogSummary = zapLogCounts ? `${zapLogCounts.errors} errors, ${zapLogCounts.warnings} warnings` : 'not available';
+  const zapLogErrorCount = await readZapLogErrorCount();
+  const zapLogSummary = zapLogErrorCount === undefined ? 'not available' : `${zapLogErrorCount} errors`;
 
   try {
     await fs.cp(PLAYWRIGHT_REPORT_DIR, path.join(REPORT_DIR, 'playwright-report'), { recursive: true });
@@ -278,8 +277,6 @@ async function main(): Promise<void> {
   const summaries = (await runOrRecordFailure(failures, "counting each site's messages", () => summariseSites(client, sites))) ?? [];
   const failingAlertCount = summaries.reduce((total, summary) => total + summary.failCount, 0);
   const failed = failures.length > 0 || failingAlertCount > 0;
-  const gateCounts = describeGateCounts(sites, failures);
-  await fs.writeFile(path.join(REPORT_DIR, GATE_COUNTS_FILE), `${gateCounts}\n`, 'utf8');
 
   await writeIndexHtml(
     summaries,
@@ -292,7 +289,7 @@ async function main(): Promise<void> {
   );
 
   if (failed) {
-    throw new Error(`ZAP security scan failed, see index.html: ${gateCounts}`);
+    throw new Error(`ZAP security scan failed, see index.html: ${describeGateCounts(sites, failures)}`);
   }
 }
 
