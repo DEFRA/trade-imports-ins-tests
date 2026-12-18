@@ -21,7 +21,6 @@
  *     npm run lint:suite-tags
  */
 import { execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { SERVICE_TAG_DOMAINS } from '@config/service-tags';
 
 type Spec = { title: string; file: string; line: number; tags: string[] };
@@ -33,10 +32,9 @@ const TYPE_TAGS = Object.values(TYPE_TAG);
 const MAX_LIST_BYTES = 64 * 1024 * 1024;
 
 const listSpecs = (): Spec[] => {
-  const testRunner = createRequire(import.meta.url).resolve('@playwright/test/cli');
   const json = execFileSync(
-    process.execPath,
-    [testRunner, 'test', '--list', '--reporter=json', '--config=playwright.docker-compose.config.ts'],
+    'npm',
+    ['run', '--silent', 'playwright', '--', 'test', '--list', '--reporter=json', '--config=playwright.docker-compose.config.ts'],
     {
       encoding: 'utf8',
       maxBuffer: MAX_LIST_BYTES,
