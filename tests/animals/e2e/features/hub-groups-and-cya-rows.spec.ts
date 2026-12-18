@@ -1,4 +1,9 @@
-import { CONSIGNMENT_ADDRESSES, ADDRESSES_SECTION } from '@domain/animals/constants/consignment-addresses-page';
+import {
+  CONSIGNMENT_ADDRESSES,
+  ADDRESSES_SECTION,
+  CONSIGNMENT_ADDRESSES_INCOMPLETE,
+} from '@domain/animals/constants/consignment-addresses-page';
+import { IDENTIFICATION_DETAILS_INCOMPLETE } from '@domain/animals/constants/identification-details-page';
 import { test, expect } from '@fixtures';
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
 import { commodityCardTitle, commodityLines, speciesBlockHeading } from '@domain/animals/constants/commodity-lines';
@@ -275,7 +280,7 @@ test.describe('Hub groups and check-your-answers rows', { tag: '@duplicated-in-f
     }
   });
 
-  test('the review names each of two cattle species short of an identifier and links to its species block', async ({
+  test('the review names identification details once for two cattle species with no identifier, linking to the Identification details page', async ({
     animalsJourney,
     animalsPages,
   }) => {
@@ -286,13 +291,17 @@ test.describe('Hub groups and check-your-answers rows', { tag: '@duplicated-in-f
       { species: bison, animalCount: 1 },
     ]);
 
-    for (const species of [cattle, bison]) {
-      const heading = speciesBlockHeading(species);
-      await animalsPages.notificationView.errorSummary
-        .getByRole('link', { name: `Enter at least 1 animal identifier for ${species.latinName.toLowerCase()}` })
-        .click();
-      await expect(animalsPages.notificationView.speciesBlock(species)).toBeFocused();
-      await expect(animalsPages.notificationView.speciesBlock(species).getByRole('heading', { name: heading })).toBeVisible();
-    }
+    await expect(animalsPages.notificationView.errorSummaryLinks).toHaveText([
+      'Complete main import reason',
+      IDENTIFICATION_DETAILS_INCOMPLETE,
+      'Complete additional details',
+      'Complete arrival details',
+      'Complete transport details',
+      CONSIGNMENT_ADDRESSES_INCOMPLETE,
+    ]);
+    await animalsPages.notificationView.errorSummaryLink(IDENTIFICATION_DETAILS_INCOMPLETE).click();
+    await expect(animalsPages.animalIdentification.heading).toBeVisible();
+    await expect(animalsPages.animalIdentification.speciesCard(cattle)).toBeVisible();
+    await expect(animalsPages.animalIdentification.speciesCard(bison)).toBeVisible();
   });
 });

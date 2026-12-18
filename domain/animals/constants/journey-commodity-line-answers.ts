@@ -65,6 +65,11 @@ export const MANDATORY_COMMODITY_LINES = {
     noOfAnimals: 1,
     passportNumber: 'UK135792468',
   },
+  horseByMicrochip: {
+    species: commodityLines.horse,
+    noOfAnimals: 1,
+    microchip: '900123456789012',
+  },
   ostrich: {
     species: commodityLines.ostrich,
     noOfAnimals: 1,
@@ -108,3 +113,9 @@ export const ALL_COMMODITY_LINES = {
     identificationDetails: 'Hatchery batch 12',
   },
 } satisfies Record<string, CommodityLineAnswer>;
+
+/** A line of many animals identified once for their species, answering that one record's flock ID only. */
+export const CHICKEN_FLOCK_LINE = {
+  ...MANDATORY_COMMODITY_LINES.chicken,
+  noOfAnimals: 500,
+} satisfies CommodityLineAnswer;

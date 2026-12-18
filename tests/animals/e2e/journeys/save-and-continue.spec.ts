@@ -1,5 +1,6 @@
 import { basename } from 'node:path';
 import { CONSIGNMENT_ADDRESSES_INCOMPLETE } from '@domain/animals/constants/consignment-addresses-page';
+import { IDENTIFICATION_DETAILS_INCOMPLETE } from '@domain/animals/constants/identification-details-page';
 import { commodityLines, speciesBlockHeading } from '@domain/animals/constants/commodity-lines';
 import { openReviewFromCompleteOverview } from '@page-objects/shared/journey-checks';
 import { TRAIL_START } from '@page-objects/shared/base-page';
@@ -98,6 +99,7 @@ test.describe('Save and continue through a new notification', () => {
     await expect(animalsPages.cphNumber.heading).toBeHidden();
     await expect(animalsPages.notificationView.errorSummaryLinks).toHaveText([
       'Complete main import reason',
+      IDENTIFICATION_DETAILS_INCOMPLETE,
       'Complete additional details',
       'Complete arrival details',
       CONSIGNMENT_ADDRESSES_INCOMPLETE,

@@ -980,6 +980,7 @@ export class AnimalsJourney {
     await pages.consignmentDetails.saveAndContinue.click();
 
     await pages.animalIdentification.heading.waitFor(pageLoadWait);
+    await this.fillAnimalIdentifiers(pages.animalIdentification.speciesCard(commodityLines.chicken), MANDATORY_COMMODITY_LINES.chicken);
     await pages.animalIdentification.saveAndContinue.click();
 
     await pages.additionalDetails.heading.waitFor(pageLoadWait);
