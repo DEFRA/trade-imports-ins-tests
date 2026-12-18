@@ -14,7 +14,7 @@ A DAST scan with [OWASP ZAP](https://www.zaproxy.org/) as a proxy. Playwright dr
 ## Where it runs
 
 - **CDP portal.** `PROFILE` (`security` or `<domain>:security`) runs `entrypoint.sh` with `playwright.config.ts` against the deployed environment. It refuses `security:active`, since the `@active` suite deletes notifications, documents and DLQ messages and the scan replays each with fuzzed payloads, and it refuses prod. Both refusals come before ZAP starts.
-- **GitHub Actions.** `.github/workflows/scheduled-security-scan.yml` calls the workspace's `security-active-scan.yml` at 01:00 UTC on weekdays and on manual dispatch. It runs the full `security:active` profile against the stack on the runner, publishes the report to GitHub Pages under `security-active/<date>/`, encrypted with the `ZAP_REPORT_PASSWORD` secret, and prunes reports older than 7 days.
+- **GitHub Actions.** `.github/workflows/scheduled-security-active-scan.yml` calls the workspace's `security-active-scan.yml` at 01:00 UTC on weekdays and on manual dispatch. It runs the full `security:active` profile against the stack on the runner, publishes the report to GitHub Pages under `security-active/<date>/`, encrypted with the `ZAP_REPORT_PASSWORD` secret, and prunes reports older than 7 days.
 - **Locally**, with `playwright.docker-compose.config.ts`, as below.
 
 ## Running locally

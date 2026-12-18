@@ -1,4 +1,4 @@
-name: Scheduled Active Security Scan
+name: Scheduled Security Active Scan
 
 on:
   schedule:
@@ -7,6 +7,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  active-security-scan:
+  security-active-scan:
     uses: DEFRA/trade-imports-workspace/.github/workflows/security-active-scan.yml@main
     secrets: inherit
