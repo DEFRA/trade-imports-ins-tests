@@ -21,7 +21,7 @@ End-to-end, accessibility and security tests for the trade imports services — 
 
 ## Prerequisites
 
-- Node.js 26.13.1, the version in `.nvmrc`
+- Node.js 26.15.1, the version in `.nvmrc`
 - npm package manager
 
 ## Installation
