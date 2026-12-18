@@ -21,7 +21,7 @@ End-to-end, accessibility and security tests for the trade imports services — 
 
 ## Prerequisites
 
-- Node.js 26.13.1, the version in `.nvmrc`
+- Node.js 26.15.1, the version in `.nvmrc`
 - npm package manager
 
 ## Installation
@@ -48,13 +48,13 @@ End-to-end, accessibility and security tests for the trade imports services — 
 4. Install Playwright browsers:
 
    ```bash
-   npx playwright install
+   npm run playwright -- install
    ```
 
    Or install only Chromium (for faster setup):
 
    ```bash
-   npx playwright install chromium
+   npm run playwright -- install chromium
    ```
 
    The Chromium-only install skips Firefox and WebKit, which the
@@ -129,10 +129,10 @@ Optional: append these Playwright parameters to the command you're running (e.g.
 
 ### Test Reports
 
-| Command                      | Report                 | Generates Report |
-| ---------------------------- | ---------------------- | ---------------- |
-| `npx playwright show-report` | Open HTML report       | n/a              |
-| `npm run report`             | Generate Allure report | ✓                |
+| Command                             | Report                 | Generates Report |
+| ----------------------------------- | ---------------------- | ---------------- |
+| `npm run playwright -- show-report` | Open HTML report       | n/a              |
+| `npm run report`                    | Generate Allure report | ✓                |
 
 After tests run, Playwright results and report are generated automatically, and Allure results are also generated automatically. Run `npm run report` to generate the Allure report.
 
@@ -705,7 +705,7 @@ This project uses **Husky** and **lint-staged** to automatically validate code q
 
 ### Tests fail with browser not found
 
-Run `npx playwright install` to install required browsers.
+Run `npm run playwright -- install` to install required browsers.
 
 ### TypeScript errors
 
