@@ -1,92 +1,38 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { planContexts } from '@utils/zap/check-context-sync';
 import { createZapClient, runAutomationPlan, type ZapClient } from '@utils/zap/client';
-import { resolveZapScope, zapAutomationPlan, zapProfile, type ZapScope } from '@config/zap';
+import { activeScanCapMins } from '@utils/zap/plans';
+import { countMessages, findContextsWithNoTraffic, findUnfinishedPassiveScan, findUnscannedContexts } from '@utils/zap/context-checks';
+import {
+  describeGateCounts,
+  findTruncatedActiveScans,
+  runOrRecordFailure,
+  summariseSite,
+  type GateFailure,
+  type SiteAlerts,
+  type SiteSummary,
+  type ZapAlert,
+} from '@utils/zap/gate-checks';
+import { escapeHtml, renderFailuresSection } from '@utils/zap/index-html';
+import { countErrorsAndWarnings, readRunLog, type ZapLogCounts } from '@utils/zap/zap-log';
+import { activelyScannedContexts, resolveZapScope, zapAutomationPlan, zapContexts, zapProfile, type ZapScope } from '@config/zap';
 
 const pathFromHere = (relativePath: string): string => fileURLToPath(new URL(relativePath, import.meta.url));
 
-const RULES_FILE = pathFromHere('../../zap/rules.tsv');
-// zap-report/ is bind-mounted into the ZAP container (see
-// docker/stack/security.compose.yml) so ZAP's report job and this
-// host-side read see the same files.
 const REPORT_DIR = pathFromHere('../../zap-report');
-// shared-config.ts's html reporter always writes here (no outputFolder
-// override, either config) — nested under REPORT_DIR below so it publishes
-// alongside everything else, with no separate S3 path needed on CDP.
 const PLAYWRIGHT_REPORT_DIR = pathFromHere('../../playwright-report');
-// Matches reportFile in automation-*.yaml — one combined report
-// covering every site ZAP touched this run.
 const REPORT_NAME = 'security-scan';
-// CDP's report viewer 403s anything that isn't .html, and GitHub Actions'
-// staticrypt password gate (security-active-scan.yml) only wraps .html
-// files — so ZAP's own log and its JSON report both get escaped into a
-// minimal <pre> page under these names rather than published as-is.
-// Linked from index.html below; see wrapAsHtml.
 const ZAP_LOG_ARTEFACT = 'zap-log.html';
 const JSON_REPORT_ARTEFACT = `${REPORT_NAME}-json.html`;
-
-type RuleAction = 'IGNORE' | 'WARN' | 'FAIL';
-
-interface ZapAlert {
-  pluginid: string;
-  alert?: string;
-  name?: string;
-  riskcode: string;
-  riskdesc?: string;
-  // ZAP's own occurrence count for this alert type — how many pages/
-  // requests it was found on, not how many distinct alert types exist.
-  count?: string;
-}
+const GATE_COUNTS_FILE = 'gate-counts.txt';
 
 interface ZapReport {
   site?: Array<{ '@name'?: string; alerts?: ZapAlert[] }>;
 }
 
-// zap/rules.tsv — OWASP's own convention (from zap-baseline.py/
-// zap-full-scan.py): <ruleId>\t<IGNORE|WARN|FAIL>\t(comment).
-async function loadRules(): Promise<Map<string, RuleAction>> {
-  const rules = new Map<string, RuleAction>();
-  let content: string;
-  try {
-    content = await fs.readFile(RULES_FILE, 'utf8');
-  } catch {
-    return rules;
-  }
-
-  for (const line of content.split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const [ruleId, action] = trimmed.split('\t');
-    if (ruleId && (action === 'IGNORE' || action === 'WARN' || action === 'FAIL')) {
-      rules.set(ruleId.trim(), action);
-    }
-  }
-  return rules;
-}
-
-function resolveAction(alert: ZapAlert, rules: Map<string, RuleAction>): RuleAction {
-  const configured = rules.get(alert.pluginid);
-  if (configured) return configured;
-  // Unclassified High-risk (riskcode 3) defaults to FAIL, else WARN — High
-  // is the least noisy risk tier, the safest bar for a new, unproven gate.
-  // Escalate individual Medium findings via rules.tsv as they're triaged.
-  return Number(alert.riskcode) === 3 ? 'FAIL' : 'WARN';
-}
-
-interface SiteAlerts {
-  siteName: string;
-  alerts: ZapAlert[];
-}
-
-// ZAP's site tree can split the same host into more than one <site> node
-// (seen locally: two entries both named http://localhost:8085) — group by
-// name and dedupe by pluginid within each group so a finding recorded
-// under both nodes isn't double-counted, while the same pluginid on two
-// genuinely different hosts still counts separately. Both the site names
-// and the alerts come entirely from the report itself — nothing here is
-// cross-referenced against the ZAP_TRADE_IMPORTS_*_URL env vars.
+// ZAP's report can hold several site entries for one host, so each host's
+// alerts are grouped by name and kept once per pluginid.
 async function loadReportSites(): Promise<SiteAlerts[]> {
   const reportPath = path.join(REPORT_DIR, `${REPORT_NAME}.json`);
   const content = await fs.readFile(reportPath, 'utf8');
@@ -107,92 +53,35 @@ async function loadReportSites(): Promise<SiteAlerts[]> {
     .sort((a, b) => a.siteName.localeCompare(b.siteName));
 }
 
-// ZAP's own riskcode convention (see resolveAction's High-risk check below).
-const RISK_LABELS: Record<string, string> = { '3': 'High', '2': 'Medium', '1': 'Low', '0': 'Informational' };
-
-interface SiteSummary {
-  siteName: string;
-  counts: Record<string, number>;
-  failCount: number;
-  messageCount: number;
+async function summariseSites(client: ZapClient, sites: SiteAlerts[]): Promise<SiteSummary[]> {
+  return Promise.all(sites.map(async (site) => summariseSite(site, await countMessages(client, site.siteName))));
 }
 
-function summariseSite(site: SiteAlerts, rules: Map<string, RuleAction>, messageCount: number): SiteSummary {
-  const counts: Record<string, number> = { High: 0, Medium: 0, Low: 0, Informational: 0 };
-  let failCount = 0;
-  for (const alert of site.alerts) {
-    const label = RISK_LABELS[alert.riskcode] ?? 'Informational';
-    counts[label] += Number(alert.count ?? 1);
-    // Gated per alert type, not per instance — an 81-instance finding that
-    // fails the gate is one thing to fix, not 81.
-    if (resolveAction(alert, rules) === 'FAIL') failCount += 1;
-  }
-  return { siteName: site.siteName, counts, failCount, messageCount };
-}
-
-// Traffic volume, not an alert — reassurance that a site with few/no
-// alerts was actually reached through the proxy rather than silently
-// skipped. Queried live from ZAP rather than the static report, which
-// doesn't carry message counts at all.
-async function getMessageCount(client: ZapClient, siteName: string): Promise<number> {
-  const { numberOfMessages } = await client.core.numberOfMessages({ baseurl: siteName });
-  return Number(numberOfMessages);
-}
-
-/**
- * Fails the run when a declared context recorded no traffic — the one failure
- * mode that looks like success, since no requests means no site-tree node, no
- * alerts, and a clean-looking report section. Catches a context nothing drives,
- * a spec dropped from the corpus, and the quiet case where the API clients stop
- * inheriting `use.proxy` from Playwright's own `request` fixture.
- *
- * Reads the plan rather than the report: a context with no traffic is absent
- * from the report entirely, so the report cannot be asked what is missing.
- */
-async function findContextsWithNoTraffic(client: ZapClient, scopedContextNames?: readonly string[]): Promise<string[]> {
-  const contexts = await planContexts();
-  const inScope = scopedContextNames ? contexts.filter((context) => scopedContextNames.includes(context.name)) : contexts;
-  const empty: string[] = [];
-  for (const { name, urls } of inScope) {
-    const counts = await Promise.all(urls.map((url) => getMessageCount(client, url)));
-    if (counts.every((count) => count === 0)) {
-      empty.push(`${name} (${urls.join(', ')})`);
-    }
-  }
-  return empty;
-}
-
-// Escapes sourceName's content and wraps it in a minimal HTML page under
-// targetName, both relative to REPORT_DIR — see ZAP_LOG_ARTEFACT and
-// JSON_REPORT_ARTEFACT above for why. Silently no-ops if sourceName isn't
-// there: true on CDP for zap.log specifically, which isn't written to
-// REPORT_DIR until entrypoint.sh copies it in after this script has
-// already run (ZAP itself is still running at this point, so its log
-// isn't complete yet — entrypoint.sh writes the real zap-log.html once
-// it is).
-async function wrapAsHtml(sourceName: string, targetName: string): Promise<void> {
+async function wrapAsHtml(title: string, readContent: () => Promise<string>, targetName: string): Promise<void> {
   try {
-    const content = await fs.readFile(path.join(REPORT_DIR, sourceName), 'utf8');
-    const escaped = content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const content = await readContent();
     await fs.writeFile(
       path.join(REPORT_DIR, targetName),
-      `<!doctype html><meta charset="utf-8"><title>${sourceName}</title><pre>${escaped}</pre>`,
+      `<!doctype html><meta charset="utf-8"><title>${title}</title><pre>${escapeHtml(content)}</pre>`,
       'utf8',
     );
-  } catch {
-    console.error(`could not wrap ${sourceName} as HTML`);
+  } catch (error) {
+    console.error(`could not wrap ${title} as HTML`, error);
   }
 }
 
-// CDP's own "Report" link is driven by whichever directory gets published —
-// it looks for index.html inside it (see entrypoint.sh). This is that
-// landing page: one row per site the report covers, so anyone fixing a
-// finding in app code can see which host it's on. It's one combined file
-// covering every site, so the file links themselves live once in their own
-// table below, not repeated per row.
+async function readZapLogCounts(): Promise<ZapLogCounts | undefined> {
+  try {
+    return countErrorsAndWarnings(await readRunLog(REPORT_DIR));
+  } catch (error) {
+    console.error('could not read zap.log to count its errors and warnings', error);
+    return undefined;
+  }
+}
+
 async function writeIndexHtml(
   summaries: SiteSummary[],
-  truncatedScans: string[],
+  failures: GateFailure[],
   failed: boolean,
   started: string,
   finished: string,
@@ -225,38 +114,26 @@ async function writeIndexHtml(
     { Messages: 0, High: 0, Medium: 0, Low: 0, Informational: 0 },
   );
 
-  const truncationSection =
-    truncatedScans.length > 0
-      ? `<div class="callout fail"><h2 class="fail">Truncated scans</h2><ul>${truncatedScans.map((w) => `<li>${w}</li>`).join('')}</ul></div>`
-      : '';
+  const failuresSection = renderFailuresSection(failures);
 
-  // Undefined outside the GitHub Action (local, CDP): those lanes either
-  // never reach here on a failed run (CDP's && short-circuit) or aren't
-  // gated on partial traffic to begin with. 'success' is the only outcome
-  // that means every @active spec actually ran.
   const partialRunSection =
     specsOutcome && specsOutcome !== 'success'
       ? `<div class="callout fail"><h2 class="fail">Partial run</h2><p>The traffic-generation specs did not all succeed (outcome: ${specsOutcome}) — the findings below reflect whatever traffic ran before that, not full corpus coverage.</p></div>`
       : '';
 
-  // Per-domain active scripts set ZAP_SCOPE — warn callout (not fail) so a
-  // green scoped report is never mistaken for a full-corpus active scan.
   const scopedSection = scope
-    ? `<div class="callout warn"><h2 class="warn">Scoped scan</h2><p>Active scan limited to domain <code>${scope.domain}</code> (ZAP contexts: ${scope.contexts.join(', ')}). Other declared contexts were not driven and were not gated for traffic — not a full-corpus active scan.</p></div>`
+    ? `<div class="callout warn"><h2 class="warn">Scoped scan</h2><p>Scan limited to domain <code>${scope.domain}</code> (ZAP contexts: ${scope.contexts.join(', ')}). Other declared contexts were not driven and were not gated for traffic — not a full-corpus scan.</p></div>`
     : '';
 
-  await wrapAsHtml('zap.log', ZAP_LOG_ARTEFACT);
-  await wrapAsHtml(`${REPORT_NAME}.json`, JSON_REPORT_ARTEFACT);
+  await wrapAsHtml('zap.log', () => readRunLog(REPORT_DIR), ZAP_LOG_ARTEFACT);
+  await wrapAsHtml(`${REPORT_NAME}.json`, () => fs.readFile(path.join(REPORT_DIR, `${REPORT_NAME}.json`), 'utf8'), JSON_REPORT_ARTEFACT);
+  const zapLogCounts = await readZapLogCounts();
+  const zapLogSummary = zapLogCounts ? `${zapLogCounts.errors} errors, ${zapLogCounts.warnings} warnings` : 'not available';
 
-  // Copied whole, not just index.html: Playwright's HTML report embeds test
-  // results inline, but attachments (screenshots, traces) sit alongside it
-  // in data/ and would 404 without it. Publishing it is just a matter of
-  // it existing under REPORT_DIR before entrypoint.sh's one upload step —
-  // same for every environment.
   try {
     await fs.cp(PLAYWRIGHT_REPORT_DIR, path.join(REPORT_DIR, 'playwright-report'), { recursive: true });
-  } catch {
-    console.error(`could not copy Playwright's own report from ${PLAYWRIGHT_REPORT_DIR}`);
+  } catch (error) {
+    console.error(`could not copy Playwright's own report from ${PLAYWRIGHT_REPORT_DIR}`, error);
   }
 
   const profileLabel = scope ? `${zapProfile} (scoped: ${scope.domain})` : zapProfile;
@@ -310,6 +187,7 @@ tfoot td { font-weight: bold; border-top: 2px solid var(--border); }
 .callout.warn { border-color: var(--warn); background: var(--warn-bg); }
 .callout h2 { margin: 0 0 0.5rem; }
 .callout p, .callout ul { margin: 0; }
+.callout li { white-space: pre-wrap; }
 </style>
 </head>
 <body>
@@ -317,7 +195,8 @@ tfoot td { font-weight: bold; border-top: 2px solid var(--border); }
 <p>profile: ${profileLabel}</p>
 <p>started: ${started}</p>
 <p>finished: ${finished}</p>
-${truncationSection}
+<p>zap.log: ${zapLogSummary}</p>
+${failuresSection}
 ${partialRunSection}
 ${scopedSection}
 <h2>Sites</h2>
@@ -367,81 +246,53 @@ ${scopedSection}
   await fs.writeFile(path.join(REPORT_DIR, 'index.html'), html, 'utf8');
 }
 
-// Must match maxScanDurationInMins in automation-active.yaml (all
-// activeScan jobs — the passive plan has none, so this simply never
-// matches there). A scan that finished at (or within a few seconds of)
-// this ceiling almost certainly got cut off mid-way rather than completing
-// naturally — an incomplete scan reporting "no findings" is a false clean,
-// not a real one, so this is treated as a hard failure rather than a
-// warning. If it fires for real, the fix is to raise the cap, not to
-// ignore it.
-//
-// 60 is ~4.5x the slowest context measured (frontend 13m27s; 21m across all
-// five). See automation-active.yaml's frontend job for the headroom reasoning.
-const ACTIVE_SCAN_CAP_MINS = 60;
-const TRUNCATION_TOLERANCE_MINS = 0.5;
-
-function findTruncatedActiveScans(info: string[]): string[] {
-  const pattern = /^Job activeScan finished, time taken: (\d+):(\d+):(\d+)$/;
-  return info.filter((line) => {
-    const match = pattern.exec(line);
-    if (!match) return false;
-    const [, hours, minutes, seconds] = match;
-    const totalMins = Number(hours) * 60 + Number(minutes) + Number(seconds) / 60;
-    return totalMins >= ACTIVE_SCAN_CAP_MINS - TRUNCATION_TOLERANCE_MINS;
-  });
+function contextsInScope(contextNames: readonly string[], scope: ZapScope | undefined): readonly string[] {
+  return scope ? contextNames.filter((contextName) => scope.contexts.includes(contextName)) : contextNames;
 }
 
 async function main(): Promise<void> {
   const client = createZapClient();
   const scope = resolveZapScope();
-  const progress = await runAutomationPlan(client, zapAutomationPlan);
+  const failures: GateFailure[] = [];
 
-  const failures: string[] = [];
+  const progress = await runOrRecordFailure(failures, 'running the scan plan', () => runAutomationPlan(client, zapAutomationPlan));
 
-  const truncatedScans = findTruncatedActiveScans(progress.info);
+  const capMins =
+    zapProfile === 'active' ? await runOrRecordFailure(failures, 'reading the active scan cap', activeScanCapMins) : undefined;
+  const truncatedScans = capMins === undefined ? [] : findTruncatedActiveScans(progress?.info ?? [], capMins);
   if (truncatedScans.length > 0) {
-    failures.push(
-      `Active scan hit its ${ACTIVE_SCAN_CAP_MINS}-minute cap and was likely cut short before covering everything — increase maxScanDurationInMins in automation-active.yaml, don't treat this as a clean scan: ${truncatedScans.join('; ')}`,
-    );
+    failures.push({
+      check: 'time cap',
+      detail: `Active scan hit its ${capMins}-minute cap and was likely cut short before covering everything — raise maxScanDurationInMins on every activeScan job in automation-active.yaml, don't treat this as a clean scan: ${truncatedScans.join('; ')}`,
+    });
   }
 
-  const contextsWithNoTraffic = zapProfile === 'active' ? await findContextsWithNoTraffic(client, scope?.contexts) : [];
-  if (contextsWithNoTraffic.length > 0) {
-    failures.push(
-      `No traffic reached ${contextsWithNoTraffic.length} declared context(s), so their activeScan jobs scanned nothing and reported clean — drive them from a spec, or drop them from the plans: ${contextsWithNoTraffic.join('; ')}`,
-    );
+  if (zapProfile === 'active') {
+    failures.push(...(await findUnscannedContexts(client, contextsInScope(activelyScannedContexts, scope))));
+  } else {
+    failures.push(...(await findContextsWithNoTraffic(client, contextsInScope(zapContexts, scope))));
+    failures.push(...(await findUnfinishedPassiveScan(client)));
   }
 
-  const rules = await loadRules();
-  const sites = await loadReportSites();
-  const summaries = await Promise.all(sites.map(async (site) => summariseSite(site, rules, await getMessageCount(client, site.siteName))));
+  const sites = (await runOrRecordFailure(failures, 'reading the JSON report', loadReportSites)) ?? [];
+  const summaries = (await runOrRecordFailure(failures, "counting each site's messages", () => summariseSites(client, sites))) ?? [];
+  const failingAlertCount = summaries.reduce((total, summary) => total + summary.failCount, 0);
+  const failed = failures.length > 0 || failingAlertCount > 0;
+  const gateCounts = describeGateCounts(sites, failures);
+  await fs.writeFile(path.join(REPORT_DIR, GATE_COUNTS_FILE), `${gateCounts}\n`, 'utf8');
 
-  for (const site of sites) {
-    for (const alert of site.alerts) {
-      if (resolveAction(alert, rules) === 'FAIL') {
-        const description = alert.alert ?? alert.name ?? 'unknown alert';
-        failures.push(`[${site.siteName}] ${alert.pluginid} ${description} (${alert.riskdesc ?? alert.riskcode})`);
-      }
-    }
-  }
-
-  // Written before the throw below, not after — a failing run is exactly
-  // when someone most needs the report, and entrypoint.sh's publish step
-  // runs regardless of this script's exit code, so the index has to exist
-  // on disk either way.
   await writeIndexHtml(
     summaries,
-    truncatedScans,
-    failures.length > 0,
-    progress.started,
-    progress.finished,
+    failures,
+    failed,
+    progress?.started ?? 'unknown',
+    progress?.finished ?? 'unknown',
     process.env.PLAYWRIGHT_OUTCOME,
     scope,
   );
 
-  if (failures.length > 0) {
-    throw new Error(`ZAP security scan found ${failures.length} failure(s):\n${failures.join('\n')}`);
+  if (failed) {
+    throw new Error(`ZAP security scan failed, see index.html: ${gateCounts}`);
   }
 }
 

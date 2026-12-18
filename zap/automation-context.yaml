@@ -8,9 +8,9 @@
 # late for journeyId/addressId to be recognised as data rather than
 # structure. This plan runs first (via _zap_prime_context, before the
 # Playwright run) purely to get the contexts — and their structure rules —
-# registered on the daemon before any traffic exists. The real plans
-# re-declare the same contexts harmlessly afterwards and do the actual
-# scanning + reporting.
+# and the alert filters registered on the daemon before any traffic exists.
+# The real plans re-declare the same contexts harmlessly afterwards and do
+# the actual scanning + reporting.
 #
 # Keep this env block's contexts in sync with automation-active.yaml /
 # automation-passive.yaml (same duplication pattern already used
@@ -26,10 +26,12 @@ env:
         - '.*/health$'
         - '.*/public/.*'
         - '.*/favicon\.ico$'
+        - '.*/auth/sign-out$'
+        - '.*/auth/sign-out-oidc$'
       structure:
         dataDrivenNodes:
           - name: journeyId
-            regex: '(.*/notifications/)([^/]+)'
+            regex: '(.*/notifications/)(GBN-AG-\d{2}-[0-9A-Z]{6})'
           - name: uploadId
             regex: '(.*/accompanying-documents/)([^/]+)'
     - name: admin
@@ -39,6 +41,9 @@ env:
         - '.*/health$'
         - '.*/public/.*'
         - '.*/favicon\.ico$'
+        - '.*/auth/sign-out$'
+        - '.*/auth/sign-out-oidc$'
+        - '.*/signout$'
     - name: ins
       urls:
         - ${ZAP_TRADE_IMPORTS_INS_FRONTEND_URL}
@@ -46,10 +51,12 @@ env:
         - '.*/health$'
         - '.*/public/.*'
         - '.*/favicon\.ico$'
+        - '.*/auth/sign-out$'
+        - '.*/auth/sign-out-oidc$'
       structure:
         dataDrivenNodes:
           - name: addressId
-            regex: '(.*/address-book/)([^/]+)'
+            regex: '(.*/address-book/)([0-9a-f]{24})'
     - name: animals-backend
       urls:
         - ${ZAP_TRADE_IMPORTS_ANIMALS_BACKEND_URL}
@@ -100,8 +107,12 @@ env:
     progressToStdout: true
 
 jobs:
-  # No traffic exists yet at this point in the run, so there's nothing to
-  # wait for — this job only exists because a plan needs at least one job.
-  - type: passiveScan-wait
+  # Global filters, so they outlive the contexts the real plans re-create:
+  # ZAP filters only the alerts raised after this job runs. Each entry uses
+  # ZAP's own fields (ruleId, newRisk, url with urlRegex: true, and
+  # parameter, evidence or attack where they narrow it), with a one-line
+  # comment above it giving the reason.
+  - type: alertFilter
     parameters:
-      maxDuration: 0
+      deleteGlobalAlerts: true
+    alertFilters: []
