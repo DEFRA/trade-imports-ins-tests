@@ -1,8 +1,6 @@
 # Security testing
 
-A DAST (Dynamic Application Security Testing) scan using [OWASP ZAP](https://www.zaproxy.org/) as a proxy. Playwright drives real authenticated journeys through it rather than letting ZAP crawl, so it observes what a real session touches and then attacks that.
-
-Coverage is therefore **traffic-driven**: a route no spec drives is invisible to the scan. That is why the `@active` corpus is curated by hand rather than generated.
+A DAST scan with [OWASP ZAP](https://www.zaproxy.org/) as a proxy. Playwright drives real signed-in journeys through ZAP rather than letting it crawl, so ZAP sees what a real session touches and attacks that. A route no spec drives is invisible to the scan, which is why the `@active` specs are chosen by hand.
 
 ## Profiles
 
@@ -11,41 +9,34 @@ Coverage is therefore **traffic-driven**: a route no spec drives is invisible to
 | `security`        | The e2e suite, excluding `@active` | No — passive only | Cheap, run broadly              |
 | `security:active` | The `@active` suite only           | Yes               | Deliberate; docker-compose only |
 
-`@active` is excluded from the passive profile because it walks the same journeys a second time and includes destructive steps.
+`@active` is left out of the passive profile because it walks the same journeys a second time and includes destructive steps. The profile comes from the `PROFILE` environment variable rather than `--grep @active`, because Playwright's config cannot see `--grep`.
 
-## How it runs
+## Where it runs
 
-Three lanes, and they do not all use the same config or target:
-
-| Lane              | Triggered by                                                                                                | Playwright config                     | Target                    | Profiles                                |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------- | --------------------------------------- |
-| **Local**         | `npm run test:docker-compose[:<domain>]:security`, `npm run test:docker-compose[:<domain>]:security:active` | `playwright.docker-compose.config.ts` | localhost stack           | both; each also per domain (not plants) |
-| **GitHub Action** | `.github/workflows/scheduled-security-scan.yml` → workspace `security-active-scan.yml`                      | `playwright.docker-compose.config.ts` | stack on the runner       | `security:active` (full corpus)         |
-| **CDP portal**    | `PROFILE` env var → `entrypoint.sh`                                                                         | `playwright.config.ts`                | deployed `${ENVIRONMENT}` | `security` or `<domain>:security` only  |
-
-**`security:active` is refused on CDP.** The `@active` suite deletes notifications, documents and DLQ messages, and the active scan re-fires each with fuzzed payloads — fine against a disposable stack, destructive against a shared one. `entrypoint.sh` writes to `FAILED` rather than running it. The `throwIfProdEnvironment` guard is no help here: it stops `prod` alone, so `dev`, `test` and `perf-test` would all have run.
-
-The GitHub Action runs at 01:00 UTC on weekdays, and on manual dispatch. Its report publishes to GitHub Pages under `security-active/<date>/`, password-protected via the `ZAP_REPORT_PASSWORD` secret because that Pages site is otherwise public. Reports older than 7 days are pruned.
+- **CDP portal.** `PROFILE` (`security` or `<domain>:security`) runs `entrypoint.sh` with `playwright.config.ts` against the deployed environment. It refuses `security:active`, since the `@active` suite deletes notifications, documents and DLQ messages and the scan replays each with fuzzed payloads, and it refuses prod. Both refusals come before ZAP starts.
+- **GitHub Actions.** `.github/workflows/scheduled-security-active-scan.yml` calls the workspace's `security-active-scan.yml` at 01:00 UTC on weekdays and on manual dispatch. It runs the full `security:active` profile against the stack on the runner, publishes the report to GitHub Pages under `security-active/<date>/`, encrypted with the `ZAP_REPORT_PASSWORD` secret, and prunes reports older than 7 days.
+- **Locally**, with `playwright.docker-compose.config.ts`, as below.
 
 ## Running locally
 
-1. From the [workspace root](https://github.com/DEFRA/trade-imports-workspace), start the app stack: `tim docker up`
-2. Bring up ZAP too — additive, and waits for healthchecks so it returns only once ZAP is accepting requests: `tim docker up --profile security`
-3. Run a profile: `npm run test:docker-compose:security` or `npm run test:docker-compose:security:active`
-   - Per domain (passive or active): `test:docker-compose:animals:security[:active]`, `…:admin:…`, `…:admin-animals:…`, `…:ins:…`. Plants has no security specs yet.
-     `admin-animals-dlq` has only `test:docker-compose:admin-animals-dlq:security:active`, no passive profile.
-   - Full `security:active` is the authoritative clean bill of health. Per-domain active sets `ZAP_SCOPE` so the no-traffic gate only covers that domain's contexts; the report is labelled as scoped.
-4. Leave ZAP running between runs, or `docker stop trade-imports-zap-1`
+1. From the [workspace root](https://github.com/DEFRA/trade-imports-workspace), start the stack and ZAP: `tim docker up`, then `tim docker up --profile security`. The compose healthcheck waits until ZAP answers.
+2. Run `npm run test:docker-compose:security` or `npm run test:docker-compose:security:active`.
+   - Per domain: `test:docker-compose:<domain>:security[:active]` for `animals`, `admin`, `admin-animals` and `ins`, and `test:docker-compose:admin-animals-dlq:security:active`. `plants` and `admin-plants` have no local per-domain scripts yet; CDP accepts `plants:security` and `admin-plants:security`.
+   - A per-domain run sets `ZAP_SCOPE`, so the gate checks only that domain's contexts and the report says it is scoped. Only the full `security:active` run is a clean bill of health.
+3. Leave ZAP running between runs, or `docker stop trade-imports-zap-1`.
 
-Each run clears `zap-report/` first, so running two domains back to back keeps only the second domain's report.
+Reports land in `zap-report/` (gitignored). Each run clears the reports first, so two domains run back to back keep only the second. `_zap_clean` never removes the folder itself, because ZAP bind-mounts it.
 
-To watch ZAP's own log live: `docker logs -f trade-imports-zap-1`.
+ZAP writes its own log to `zap-report/zap.log`; `docker logs -f trade-imports-zap-1` shows it live. Locally and on GitHub Actions, `zap-log.html` and the gate's error count cover only this run: emptying a file ZAP holds open pads it with NUL bytes on a Mac, so the gate starts reading at an offset `_zap_prime_context` records. On CDP, `entrypoint.sh` publishes the whole log once ZAP has exited.
 
-Reports land in `zap-report/` (gitignored), created by ZAP on first `up`. `_zap_clean` clears its contents but never the directory — ZAP bind-mounts it at container start, so removing it mid-life breaks the mount.
+> **Docker Desktop for Mac:** ZAP needs `network_mode: host` to resolve the stack's `localhost` OIDC redirects. OrbStack supports this out of the box; Docker Desktop needs 4.34+ with host networking turned on in Settings.
 
-> **Docker Desktop for Mac:** ZAP needs `network_mode: host` to resolve the stack's `localhost` OIDC redirects. OrbStack supports this out of the box; Docker Desktop needs 4.34+ with host networking enabled in Settings (off by default).
+Locally ZAP is the `docker/stack/security.compose.yml` container. On CDP it is a background `zap.sh -daemon` in the test container, and `wait_for_zap` waits up to 120 seconds for its API. Both start it with `-silent`, so it makes no update, news or telemetry calls, and both give its heap half the container's memory by writing `-XX:MaxRAMPercentage=50.0` to `~/.ZAP/.ZAP_JVM.properties`, because `zap.sh` passes only `-Xmx` to the JVM.
 
-ZAP runs as part of the shared workspace stack (`docker/stack/security.compose.yml`). On CDP the same plan files and gate are reused, with ZAP as an in-process daemon rather than a container.
+- ZAP listens on port 9095, outside the 3000s range the Node apps use and the 8085-and-up range the Java services use.
+- On CDP `ZAP_PLAN_DIR` is absolute (`/app/zap`), because `zap.sh` changes directory to `/zap` before it starts.
+- The gate wraps `zap.log` and the JSON report as HTML, because CDP's report viewer answers 403 for a file that is not `.html` and staticrypt encrypts only `.html`.
+- The gate copies `playwright-report` whole, because its attachments sit in `data/`.
 
 ## What gets scanned
 
@@ -58,29 +49,38 @@ ZAP runs as part of the shared workspace stack (`docker/stack/security.compose.y
 | `trade-imports-plants-backend`     | 8091       | `plants-backend`  |
 | `trade-imports-address-book`       | 8089       | `address-book`    |
 
-The `@active` corpus is written against the three frontends. The three APIs are scanned all the same: every API client here is built from Playwright's own `request` fixture, which inherits the project's proxy, so the specs' seeding and assertion calls reach ZAP as real traffic.
+The active scan attacks only the three frontend contexts (`activelyScannedContexts` in `config/zap.ts`); their own calls carry attacks on to the APIs. The APIs are scanned passively: the API clients are `request.newContext` calls handed the project's proxy (`fixtures/seed-context.ts`), so seeding and assertion calls reach ZAP. `utils/playwright/global-setup.ts`'s calls do not go through ZAP. Fuzzing the APIs for other organisations' ids (IDOR) is off by choice.
 
-Ports are the compose stack's; on CDP each service is a per-service subdomain. Diagnostics are excluded rather than scanned: `/health` and static assets on the Node contexts, and the full actuator set (`/health`, `/info`, `/metrics`, `/cache`, `/env`) on the three Java services.
+Each context leaves out `/health` and static assets on the Node apps, and the actuator endpoints on the Java services. The frontend contexts also leave out sign-out (`/auth/sign-out`, `/auth/sign-out-oidc` and admin's `/signout`), because attacking it would end the session the scan relies on. Sign-in stays in scope.
 
-### What is not, and why
+The three `zap/automation-*.yaml` plans are hand-written and cannot share a block, so `utils/zap/plans.test.ts` (in `npm run test:unit:security-tooling`) keeps their contexts and jobs in step.
 
-| Service                              | Why                                                                                                                                                                                                                       |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trade-imports-defra-id-stub` (3007) | A temporary sign-in stub we do not own. Observed passively, never attacked. Our own `/auth/sign-in` and `/auth/sign-in-oidc` handlers **are** in scope — the OIDC callback and its `redirect` parameter outlive the stub. |
-| `cdp-uploader` (7337)                | A platform component. The browser posts uploads to the frontend, which forwards them server-side, so the uploader never enters the site tree.                                                                             |
-| `trade-imports-ins-backend` (8090)   | An SQS consumer with no HTTP controllers. Its risk boundary is the queue, which DAST cannot reach; the API that produces those events is scanned.                                                                         |
+The active scan cannot attack the animals upload form's body: ZAP 2.17 throws on a `multipart/form-data` body, so `automation-active.yaml`'s `activeScan-config` job turns that input vector off. The page's URL, path, headers and cookies are still attacked, and the passive scan sees all of it.
 
-### What the INS `@active` specs drive
+| Not scanned                          | Why                                                                                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `trade-imports-defra-id-stub` (3007) | A temporary stub we do not own, seen passively and never attacked. Our own `/auth/sign-in` and `/auth/sign-in-oidc` handlers are in scope. |
+| `cdp-uploader` (7337)                | A platform component. The frontend forwards uploads to it server-side, so it never enters the site tree.                                   |
+| `trade-imports-ins-backend` (8090)   | An SQS consumer with no HTTP routes. Its boundary is the queue, which DAST cannot reach; the API that produces its events is scanned.      |
 
-- **Sign-in round trip.** `/auth/sign-in` and `/auth/sign-in-oidc` are in scope, and every other spec starts pre-authenticated, so `address-book-auth.spec.ts` is the only spec that drives them. It also holds the only check that INS renders a sign-out link: if the sign-out step fails, check that first before assuming the route moved.
-- **Record lifecycle.** `address-book.spec.ts` adds one address through `/address-book/add`, and views, edits and deletes it through `/address-book/{addressId}`; the `addressId` dataDrivenNode has nothing to fold without them. It also opens a tab and filters it by a role, so the scan reaches the list's `addressType` and `role` parameters.
-- **Animals sign-in round trip.** The animals frontend's `/auth/sign-in` and `/auth/sign-in-oidc` are in scope too, and every other animals security spec starts pre-authenticated, so `tests/animals/security/frontend-auth.spec.ts` is the only spec that drives them through ZAP. Both sign-in specs start from `COLD_START` for that reason.
-- **Handshake query parameters.** `address-book.spec.ts` also opens the add page with `journey-type`, `notification-id`, `fulfilment-id` and `handshake-token`, which no other spec sends. Only the rejected-guard path is provable here; extend it to a real accepted token if seeding one becomes possible.
+Every other spec starts signed in, so `tests/ins/security/address-book/address-book-auth.spec.ts` and `tests/animals/security/frontend-auth.spec.ts` are the only specs that drive sign-in through ZAP, from `COLD_START`. The INS one also holds the only check that INS shows a sign-out link: if its sign-out step fails, check that before assuming the route moved.
 
 ## Gating
 
-`utils/zap/run-and-gate.ts` fails a run on any of three conditions:
+`utils/zap/run-and-gate.ts` fails a run on any of these:
 
-- **A FAIL-rated alert.** `zap/rules.tsv` maps ZAP plugin ids to `IGNORE`/`WARN`/`FAIL`; anything unlisted defaults to FAIL if High risk and WARN otherwise.
-- **A truncated scan.** Each context is capped at 60 minutes (`maxScanDurationInMins`), and `ACTIVE_SCAN_CAP_MINS` must match that number exactly. A scan that finishes at the ceiling was cut short, and an incomplete scan reporting no findings is a false clean.
-- **A context with no traffic.** Declared but undriven means its activeScan job scanned nothing and reported clean. Active profile only. Per-domain active (`ZAP_SCOPE`) gates only that domain's contexts; the report callout marks the run as scoped.
+- **A High alert** (riskcode 3). Every other risk only warns.
+- **A time cap.** Every `activeScan` job sets `maxScanDurationInMins: 90`, written in each job because ZAP 2.17 rejects a variable there with only an "Invalid value" log line. The gate reads the cap with `activeScanCapMins`, which refuses a plan whose jobs do not share one numeric cap. 90 minutes because the frontend job takes about 40 locally and CI runs 2-3 times slower. A scan that ends at the cap was cut short, and an incomplete scan with no findings is a false clean.
+- **An actively scanned context that was not scanned** (active profile): a context with an empty URL, no recorded traffic, or no active scan reaching its site.
+- **A context with no traffic, or an unfinished passive scan** (passive profile): every context in scope, the APIs included.
+- **An error**: a failed ZAP plan, a ZAP API error or a missing JSON report.
+
+`_zap_prime_context` starts a new ZAP session, so a run holds nothing from the one before. The gate writes `index.html` before it exits. Its Failures box lists scan problems, and an error shows its stack; a failing High shows in the sites table and ZAP's own report. The gate's error gives only counts, by risk and by kind of failure, and those counts are all a failing nightly run writes to the public Actions log.
+
+On CDP, `entrypoint.sh` runs the gate even when the passive specs fail: `PLAYWRIGHT_OUTCOME=failure` makes `index.html` say the run was partial, and the run stays red. Its fallback `index.html` appears only when the gate stopped before writing one.
+
+### Alert filters
+
+An accepted alert is a filter in the `alertFilter` job of `zap/automation-context.yaml`, which runs before the specs, since ZAP filters only alerts raised after the job. The filters are global, and `deleteGlobalAlerts: true` drops the previous run's. Use ZAP's own fields (`ruleId`, `newRisk`, `url` with `urlRegex: true`, and `parameter`, `evidence` or `attack` to narrow it), with a one-line YAML comment giving the reason. The list is empty: no alert is accepted.
+
+A `False Positive` filter sets the alert's confidence to 0, and every report job leaves confidence 0 out, so the alert leaves the JSON report the gate reads. A `newRisk: Info` filter keeps the alert at Info, which the gate only warns on.

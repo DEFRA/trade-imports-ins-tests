@@ -1,8 +1,7 @@
 import http from 'node:http';
 import { zapApiKey, zapPort } from '@config/zap';
 
-// Flat response, not nested — and `finished` is an ISO timestamp string
-// once the plan completes, empty string ('') while still running.
+// `finished` is empty while the plan runs, and a timestamp once it has finished.
 export interface ZapPlanProgress {
   planId: number;
   started: string;
@@ -18,9 +17,21 @@ export type ZapClient = {
     planProgress(args: { planid: string }): Promise<ZapPlanProgress>;
   };
   core: {
-    // ZAP's API returns counts as strings, not numbers — same convention
-    // as ZapAlert's riskcode/count elsewhere in this repo.
+    // ZAP's API returns counts as strings.
     numberOfMessages(args: { baseurl?: string }): Promise<{ numberOfMessages: string }>;
+    newSession(): Promise<{ Result: string }>;
+  };
+  context: {
+    // includeRegexs is a JSON array of regexes, held in a string.
+    context(args: { contextName: string }): Promise<{ context: { includeRegexs: string } }>;
+  };
+  ascan: {
+    scans(): Promise<{ scans: Array<{ id: string }> }>;
+    // Each host the scan covered, followed by its per-rule progress.
+    scanProgress(args: { scanId: string }): Promise<{ scanProgress: Array<string | object> }>;
+  };
+  pscan: {
+    recordsToScan(): Promise<{ recordsToScan: string }>;
   };
 };
 
@@ -28,21 +39,37 @@ export type ZapClient = {
 // cannot redirect these loopback API calls.
 const zapAgent = new http.Agent();
 
-// Call ZAP's JSON API directly on the daemon port. The old `zaproxy` npm
-// client sent Host: zap through an axios proxy to localhost — Node 24
-// rejects that Host/authority mismatch (seen on CDP at prime-context).
-function zapRequest<T>(path: string, params: Record<string, string> = {}): Promise<T> {
-  const url = new URL(`http://127.0.0.1:${zapPort}/JSON${path}`);
+async function zapRequest<T>(port: string, timeoutMs: number, path: string, params: Record<string, string> = {}): Promise<T> {
+  const url = new URL(`http://127.0.0.1:${port}/JSON${path}`);
   for (const [key, value] of Object.entries(params)) {
     url.searchParams.set(key, value);
   }
 
+  const connectionAttempts = 15;
+  const connectionRetryDelayMs = 2_000;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await zapGet<T>(url, timeoutMs);
+    } catch (err) {
+      if (!isConnectionRefused(err) || attempt === connectionAttempts) throw err;
+      console.warn(`ZAP API ${url.pathname} refused the connection (attempt ${attempt} of ${connectionAttempts}), retrying`, err);
+      await new Promise((resolve) => setTimeout(resolve, connectionRetryDelayMs));
+    }
+  }
+}
+
+function isConnectionRefused(err: unknown): boolean {
+  return (err as NodeJS.ErrnoException).code === 'ECONNREFUSED';
+}
+
+function zapGet<T>(url: URL, timeoutMs: number): Promise<T> {
   return new Promise((resolve, reject) => {
     const req = http.get(
       url,
       {
         headers: { 'X-ZAP-API-Key': zapApiKey },
         agent: zapAgent,
+        signal: AbortSignal.timeout(timeoutMs),
       },
       (res) => {
         const chunks: Buffer[] = [];
@@ -65,36 +92,47 @@ function zapRequest<T>(path: string, params: Record<string, string> = {}): Promi
   });
 }
 
-export function createZapClient(): ZapClient {
+export function createZapClient({
+  port = zapPort,
+  requestTimeoutMs = 30_000,
+}: { port?: string; requestTimeoutMs?: number } = {}): ZapClient {
+  const request = <T>(path: string, params?: Record<string, string>) => zapRequest<T>(port, requestTimeoutMs, path, params);
   return {
     automation: {
-      runPlan: ({ filepath }) => zapRequest('/automation/action/runPlan/', { filePath: filepath }),
-      planProgress: ({ planid }) => zapRequest('/automation/view/planProgress/', { planId: planid }),
+      runPlan: ({ filepath }) => request('/automation/action/runPlan/', { filePath: filepath }),
+      planProgress: ({ planid }) => request('/automation/view/planProgress/', { planId: planid }),
     },
     core: {
-      numberOfMessages: ({ baseurl } = {}) => zapRequest('/core/view/numberOfMessages/', baseurl ? { baseurl } : {}),
+      numberOfMessages: ({ baseurl } = {}) => request('/core/view/numberOfMessages/', baseurl ? { baseurl } : {}),
+      newSession: () => request('/core/action/newSession/'),
+    },
+    context: {
+      context: ({ contextName }) => request('/context/view/context/', { contextName }),
+    },
+    ascan: {
+      scans: () => request('/ascan/view/scans/'),
+      scanProgress: ({ scanId }) => request('/ascan/view/scanProgress/', { scanId }),
+    },
+    pscan: {
+      recordsToScan: () => request('/pscan/view/recordsToScan/'),
     },
   };
 }
 
 const PLAN_POLL_INTERVAL_MS = 2_000;
-// Headroom over the plan's worst case: every app's activeScan cap
-// (automation-active.yaml — the passive plan has none) plus
-// passive-wait/delay/report overhead. A safety ceiling on the whole run,
-// not a coverage cap — see run-and-gate.ts for that check.
+// A ceiling on the whole plan, above the sum of every activeScan job's cap.
 const PLAN_TIMEOUT_MS = 5 * 60 * 60 * 1000;
 
-// Runs against the already-running daemon via automation's runPlan, not
-// `zap.sh -cmd -autorun` (which would start a fresh ZAP with an empty site
-// tree) — this one sees what passive scanning already captured. Returns the
-// final progress so the caller can check for truncated jobs.
+/**
+ * Runs an Automation Framework plan on the running daemon, so it sees the
+ * traffic already recorded, and returns the plan's final progress.
+ */
 export async function runAutomationPlan(client: ZapClient, planFilePath: string): Promise<ZapPlanProgress> {
   const { planId } = await client.automation.runPlan({ filepath: planFilePath });
 
   const start = Date.now();
   while (Date.now() - start < PLAN_TIMEOUT_MS) {
     const progress = await client.automation.planProgress({ planid: String(planId) });
-    // `finished` is an ISO timestamp string once done, '' while still running.
     if (progress.finished !== '') {
       if (progress.error.length > 0) {
         throw new Error(`ZAP automation plan finished with errors: ${progress.error.join('; ')}`);
