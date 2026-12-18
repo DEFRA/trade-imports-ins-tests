@@ -1,6 +1,10 @@
 import { test, expect } from '@fixtures';
-import { ALL_ANSWERS, MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
-import { MANDATORY_COMMODITY_LINES } from '@domain/animals/constants/journey-commodity-line-answers';
+import { ALL_ANSWERS, ALL_ANSWERS_WITHOUT_DOCUMENT, MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
+import {
+  ALL_COMMODITY_LINES,
+  CHICKEN_FLOCK_LINE,
+  MANDATORY_COMMODITY_LINES,
+} from '@domain/animals/constants/journey-commodity-line-answers';
 
 const CUSTOMS_ENQUIRIES_HREF =
   'https://www.gov.uk/government/organisations/hm-revenue-customs/contact/customs-international-trade-and-excise-enquiries';
@@ -10,13 +14,17 @@ const IDENTIFIER_STILL_TO_COMPLETE = ['complete the animal identifier informatio
 
 test.describe('Import notification submitted page', { tag: '@duplicated-in-frontend' }, () => {
   test.beforeEach(async ({ animalsSeededJourney, animalsPages }) => {
-    const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
+    const referenceNumber = await animalsSeededJourney.createSubmittedNotification(ALL_ANSWERS_WITHOUT_DOCUMENT);
     await animalsSeededJourney.resumeInUi(referenceNumber, animalsPages.confirmation);
   });
 
-  test('lists the ITAHC as still to upload when no document was uploaded', { tag: '@cross-browser' }, async ({ animalsPages }) => {
-    await expect(animalsPages.confirmation.outstandingItems).toHaveText(ITAHC_STILL_TO_UPLOAD);
-  });
+  test(
+    'lists only the ITAHC as still to upload when no document was uploaded and every identification field is filled',
+    { tag: '@cross-browser' },
+    async ({ animalsPages }) => {
+      await expect(animalsPages.confirmation.outstandingItems).toHaveText(ITAHC_STILL_TO_UPLOAD);
+    },
+  );
 
   test('says the notification can be viewed or changed from the dashboard', async ({ animalsPages }) => {
     await expect(animalsPages.confirmation.viewOrChangeSentence).toHaveText(
@@ -55,12 +63,12 @@ test.describe('Import notification submitted page for a notification not yet sub
 });
 
 test.describe('Import notification submitted page after an ITAHC was uploaded', { tag: '@duplicated-in-frontend' }, () => {
-  test('shows only the transporting, view or amend and help sections once an ITAHC is uploaded', async ({
+  test('shows only the transporting, view or amend and help sections once an ITAHC is uploaded and every identification field is filled', async ({
     animalsSeededJourney,
     animalsPages,
   }) => {
     test.slow();
-    const referenceNumber = await animalsSeededJourney.createSubmittedWithItahcUploadedInUi(animalsPages);
+    const referenceNumber = await animalsSeededJourney.createSubmittedWithItahcUploadedInUi(animalsPages, ALL_ANSWERS_WITHOUT_DOCUMENT);
 
     await animalsPages.confirmation.open(referenceNumber);
 
@@ -84,24 +92,43 @@ test.describe('Import notification submitted page after a document other than th
   });
 });
 
-const IDENTIFIERS_INCOMPLETE_CASES = [
+const FILLED_CHICKEN_FLOCK_LINE = { ...ALL_COMMODITY_LINES.chicken, noOfAnimals: CHICKEN_FLOCK_LINE.noOfAnimals };
+
+const IDENTIFICATION_FIELD_CASES = [
   {
-    title: 'lists the identifier item after the ITAHC when a line holds fewer identified animals than it declares',
-    commodityLines: [{ ...MANDATORY_COMMODITY_LINES.cattle, noOfAnimals: 2 }],
+    title: 'lists the identifier item after the ITAHC when a horse has a microchip and no passport',
+    commodityLines: [MANDATORY_COMMODITY_LINES.horseByMicrochip],
+    outstandingItems: [...ITAHC_STILL_TO_UPLOAD, ...IDENTIFIER_STILL_TO_COMPLETE],
   },
   {
-    title: 'lists the identifier item after the ITAHC when a single-animal line has no identifier saved',
-    commodityLines: [{ species: MANDATORY_COMMODITY_LINES.cattle.species, noOfAnimals: 1 }],
+    title: 'lists only the ITAHC when a chicken flock of many animals has one record with every identification field filled',
+    commodityLines: [FILLED_CHICKEN_FLOCK_LINE],
+    outstandingItems: ITAHC_STILL_TO_UPLOAD,
+  },
+  {
+    title: 'lists the identifier item after the ITAHC when a chicken flock of many animals has a flock ID and no description',
+    commodityLines: [{ ...FILLED_CHICKEN_FLOCK_LINE, description: undefined }],
+    outstandingItems: [...ITAHC_STILL_TO_UPLOAD, ...IDENTIFIER_STILL_TO_COMPLETE],
+  },
+  {
+    title: 'lists the identifier item after the ITAHC when a chicken has every identifier and free-text field filled and no hatching date',
+    commodityLines: [{ ...ALL_COMMODITY_LINES.chicken, hatchingDate: undefined }],
+    outstandingItems: [...ITAHC_STILL_TO_UPLOAD, ...IDENTIFIER_STILL_TO_COMPLETE],
+  },
+  {
+    title: 'lists only the ITAHC when a chicken has every identification field filled, classification and hatching date included',
+    commodityLines: [ALL_COMMODITY_LINES.chicken],
+    outstandingItems: ITAHC_STILL_TO_UPLOAD,
   },
 ];
 
-test.describe('Import notification submitted page with animal identifiers incomplete', () => {
-  for (const { title, commodityLines } of IDENTIFIERS_INCOMPLETE_CASES) {
+test.describe('Import notification submitted page for each identification field left blank or filled', () => {
+  for (const { title, commodityLines, outstandingItems } of IDENTIFICATION_FIELD_CASES) {
     test(title, async ({ animalsSeededJourney, animalsPages }) => {
       const referenceNumber = await animalsSeededJourney.createSubmittedNotification({ ...MANDATORY_ANSWERS, commodityLines });
       await animalsSeededJourney.resumeInUi(referenceNumber, animalsPages.confirmation);
 
-      await expect(animalsPages.confirmation.outstandingItems).toHaveText([...ITAHC_STILL_TO_UPLOAD, ...IDENTIFIER_STILL_TO_COMPLETE]);
+      await expect(animalsPages.confirmation.outstandingItems).toHaveText(outstandingItems);
     });
   }
 });

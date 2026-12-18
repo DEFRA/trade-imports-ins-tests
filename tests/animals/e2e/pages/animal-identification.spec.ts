@@ -1,5 +1,7 @@
 import { commodityLines, speciesLabel } from '@domain/animals/constants/commodity-lines';
 import { test, expect } from '@fixtures';
+import { CHICKEN_FLOCK_LINE } from '@domain/animals/constants/journey-commodity-line-answers';
+import { MANDATORY_ANSWERS } from '@domain/animals/constants/journey-options';
 
 const EAR_TAG_ONE_OVER_LIMIT = 'X'.repeat(59);
 
@@ -215,5 +217,47 @@ test.describe('Animal identification sections and species cards', { tag: '@dupli
     await expect(animalsPages.animalIdentification.heading).toBeVisible();
     await expect(animalsPages.animalIdentification.selectedCommodities.bodyRows).toHaveCount(1);
     await expect(animalsPages.animalIdentification.selectedCommodities.rowFor(commodityLines.cattle)).toBeVisible();
+  });
+});
+
+test.describe('Animal identification of a chicken flock identified once for its species', { tag: '@duplicated-in-frontend' }, () => {
+  test('asks a flock of many chickens for one record under the species heading alone, and shows only that record once it is saved', async ({
+    animalsJourney,
+    animalsPages,
+  }) => {
+    const { chicken } = commodityLines;
+    const { animalIdentification } = animalsPages;
+    await animalsJourney.toAnimalIdentificationWithCounts([{ species: chicken, animalCount: CHICKEN_FLOCK_LINE.noOfAnimals }]);
+    const chickenCard = animalIdentification.speciesCard(chicken);
+
+    await expect(chickenCard.getByRole('heading')).toHaveText([speciesLabel(chicken)]);
+    await expect(animalIdentification.cardEntryLabels(chickenCard)).toHaveText([
+      'Flock ID',
+      'Classification',
+      'Description',
+      'Identification details',
+      'Hatching date',
+    ]);
+    await expect(animalIdentification.cardSaveControl(chickenCard)).toHaveCount(0);
+
+    await animalIdentification.cardFlockId(chickenCard).fill(CHICKEN_FLOCK_LINE.flockId);
+    await animalIdentification.saveAndReturnToOverview.click();
+    await animalsPages.overview.task('Identification details').click();
+
+    await expect(animalIdentification.savedAnimalsRows(chicken)).toHaveCount(1);
+    await expect(animalIdentification.savedAnimalRow(chicken, 1)).toContainText(CHICKEN_FLOCK_LINE.flockId);
+    await expect(animalIdentification.cardEntryLabels(chickenCard)).toHaveCount(0);
+  });
+
+  test('continues from the review to the declaration once a flock of many chickens has one flock ID', async ({
+    animalsJourney,
+    animalsPages,
+  }) => {
+    test.slow();
+    await animalsJourney.toReview({ ...MANDATORY_ANSWERS, commodityLines: [CHICKEN_FLOCK_LINE] });
+
+    await animalsPages.notificationView.continueButton.click();
+
+    await expect(animalsPages.declaration.heading).toBeVisible();
   });
 });
