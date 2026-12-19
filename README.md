@@ -600,9 +600,9 @@ The `/.github/workflows/workspace-e2e-tests.yml` workflow triggers after `Publis
 
 A service tag (`config/service-tags.ts`, for example `@ins-backend`) marks a spec in another domain that the service's pull request should also run. `npm run lint` fails if a spec carries the tag of a service whose pull request already runs the spec's domain by path, as `config/service-tags.ts` maps it.
 
-### Scheduled security active scan
+### Scheduled security scans
 
-`.github/workflows/scheduled-security-active-scan.yml` calls the workspace's `security-active-scan.yml` at 01:00 UTC on weekdays, and on manual dispatch. See [`docs/security.md`](docs/security.md).
+`.github/workflows/scheduled-security-scans.yml` calls the workspace's `security-scans.yml` at 01:00 UTC on weekdays, and on manual dispatch. It runs the passive (`security`) and active (`security:active`) scans in parallel. See [`docs/security.md`](docs/security.md).
 
 ## Running Tests via CDP Portal
 

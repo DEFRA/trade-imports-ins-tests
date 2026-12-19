@@ -4,17 +4,17 @@ A DAST scan with [OWASP ZAP](https://www.zaproxy.org/) as a proxy. Playwright dr
 
 ## Profiles
 
-| Profile           | Suite                              | Attacks           | Use                             |
-| ----------------- | ---------------------------------- | ----------------- | ------------------------------- |
-| `security`        | The e2e suite, excluding `@active` | No — passive only | Cheap, run broadly              |
-| `security:active` | The `@active` suite only           | Yes               | Deliberate; docker-compose only |
+| Profile           | Suite                                               | Attacks           | Use                             |
+| ----------------- | --------------------------------------------------- | ----------------- | ------------------------------- |
+| `security`        | The e2e suite, without the opt-in tags or `@visual` | No — passive only | Cheap, run broadly              |
+| `security:active` | The `@active` suite only                            | Yes               | Deliberate; docker-compose only |
 
 `@active` is left out of the passive profile because it walks the same journeys a second time and includes destructive steps. The profile comes from the `PROFILE` environment variable rather than `--grep @active`, because Playwright's config cannot see `--grep`.
 
 ## Where it runs
 
 - **CDP portal.** `PROFILE` (`security` or `<domain>:security`) runs `entrypoint.sh` with `playwright.config.ts` against the deployed environment. It refuses `security:active`, since the `@active` suite deletes notifications, documents and DLQ messages and the scan replays each with fuzzed payloads, and it refuses prod. Both refusals come before ZAP starts.
-- **GitHub Actions.** `.github/workflows/scheduled-security-active-scan.yml` calls the workspace's `security-active-scan.yml` at 01:00 UTC on weekdays and on manual dispatch. It runs the full `security:active` profile against the stack on the runner, publishes the report to GitHub Pages under `security-active/<date>/`, encrypted with the `ZAP_REPORT_PASSWORD` secret, and prunes reports older than 7 days.
+- **GitHub Actions.** `.github/workflows/scheduled-security-scans.yml` calls the workspace's `security-scans.yml` at 01:00 UTC on weekdays and on manual dispatch. It runs the full `security` profile and the full `security:active` profile in parallel, each against its own stack on its own runner. Each report is encrypted with the `ZAP_REPORT_PASSWORD` secret and published to GitHub Pages, under `security-passive/<date>/` and `security-active/<date>/`. Reports older than 7 days are pruned from both.
 - **Locally**, with `playwright.docker-compose.config.ts`, as below.
 
 ## Running locally
