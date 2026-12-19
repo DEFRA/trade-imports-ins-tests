@@ -15,8 +15,5 @@ test.describe('Security scan (ins, auth)', { tag: '@active' }, () => {
     await pages.governmentGatewaySignIn.signIn();
     await expect(pages.page).toHaveURL(new RegExp(`${escapeRegex(insPages.addressBookAddressType.expectedUrl)}$`));
     await expect(insPages.addressBookAddressType.heading).toBeVisible();
-
-    await insPages.addressBookAddressType.linkSignOut.click();
-    await expect(pages.signOut.heading).toBeVisible();
   });
 });

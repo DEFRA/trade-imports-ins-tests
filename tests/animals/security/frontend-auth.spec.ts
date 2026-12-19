@@ -14,8 +14,5 @@ test.describe('Security scan (frontend, auth)', { tag: '@active' }, () => {
     await pages.governmentGatewaySignIn.signIn();
     await expect(pages.page).toHaveURL(animalsPages.dashboard.expectedUrl);
     await expect(animalsPages.dashboard.heading).toBeVisible();
-
-    await animalsPages.dashboard.linkSignOut.click();
-    await expect(pages.signOut.heading).toBeVisible();
   });
 });

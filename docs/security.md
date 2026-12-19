@@ -63,7 +63,7 @@ The active scan cannot attack the animals upload form's body: ZAP 2.17 throws on
 | `cdp-uploader` (7337)                | A platform component. The frontend forwards uploads to it server-side, so it never enters the site tree.                                   |
 | `trade-imports-ins-backend` (8090)   | An SQS consumer with no HTTP routes. Its boundary is the queue, which DAST cannot reach; the API that produces its events is scanned.      |
 
-Every other spec starts signed in, so `tests/ins/security/address-book/address-book-auth.spec.ts` and `tests/animals/security/frontend-auth.spec.ts` are the only specs that drive sign-in through ZAP, from `COLD_START`. The INS one also holds the only check that INS shows a sign-out link: if its sign-out step fails, check that before assuming the route moved.
+Every other spec starts signed in, so the three `@active` `*-auth.spec.ts` specs (admin, animals, ins) are the only ones that drive sign-in through ZAP, from `COLD_START`. They never sign out: that would end the sessions the active scan replays.
 
 ## Gating
 
