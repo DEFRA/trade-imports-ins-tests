@@ -31,7 +31,7 @@ ZAP writes its own log to `zap-report/zap.log`; `docker logs -f trade-imports-za
 
 > **Docker Desktop for Mac:** ZAP needs `network_mode: host` to resolve the stack's `localhost` OIDC redirects. OrbStack supports this out of the box; Docker Desktop needs 4.34+ with host networking turned on in Settings.
 
-Locally ZAP is the `docker/stack/security.compose.yml` container. On CDP it is a background `zap.sh -daemon` in the test container, and `wait_for_zap` waits up to 120 seconds for its API. Both start it with `-silent`, so it makes no update, news or telemetry calls, and both give its heap half the container's memory by writing `-XX:MaxRAMPercentage=50.0` to `~/.ZAP/.ZAP_JVM.properties`, because `zap.sh` passes only `-Xmx` to the JVM.
+Locally ZAP is the `docker/stack/security.compose.yml` container. On CDP it is a background `zap.sh -daemon` in the test container, and `wait_for_zap` waits up to 120 seconds for its API. Both start it with `-silent`, so it makes no update, news or telemetry calls, and both leave its heap at `zap.sh`'s default of a quarter of the memory it can see.
 
 - ZAP listens on port 9095, outside the 3000s range the Node apps use and the 8085-and-up range the Java services use.
 - On CDP `ZAP_PLAN_DIR` is absolute (`/app/zap`), because `zap.sh` changes directory to `/zap` before it starts.
