@@ -153,10 +153,7 @@ run_security_profile() {
     return
   fi
 
-  # zap.sh passes only -Xmx through to the JVM; it reads other JVM options
-  # from the first line of .ZAP_JVM.properties.
   mkdir -p "$HOME/.ZAP"
-  echo '-XX:MaxRAMPercentage=50.0' > "$HOME/.ZAP/.ZAP_JVM.properties"
   ln -sfn "$PWD/$REPORT_DIR/zap.log" "$HOME/.ZAP/zap.log"
 
   # -silent: CDP has no internet route, so ZAP's update, news and telemetry

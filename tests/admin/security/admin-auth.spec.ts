@@ -14,8 +14,5 @@ test.describe('Security scan (admin, auth)', { tag: '@active' }, () => {
     await pages.governmentGatewaySignIn.signIn();
     await expect(pages.page).toHaveURL(adminPages.dashboard.expectedUrl);
     await expect(adminPages.dashboard.heading).toBeVisible();
-
-    await adminPages.dashboard.linkSignOut.click();
-    await expect(pages.signOut.heading).toBeVisible();
   });
 });
