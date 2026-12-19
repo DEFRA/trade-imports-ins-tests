@@ -96,14 +96,16 @@ export function createZapClient({
   port = zapPort,
   requestTimeoutMs = 30_000,
 }: { port?: string; requestTimeoutMs?: number } = {}): ZapClient {
-  const request = <T>(path: string, params?: Record<string, string>) => zapRequest<T>(port, requestTimeoutMs, path, params);
+  const messageCountTimeoutMs = 5 * 60 * 1000;
+  const request = <T>(path: string, params?: Record<string, string>, timeoutMs = requestTimeoutMs) =>
+    zapRequest<T>(port, timeoutMs, path, params);
   return {
     automation: {
       runPlan: ({ filepath }) => request('/automation/action/runPlan/', { filePath: filepath }),
       planProgress: ({ planid }) => request('/automation/view/planProgress/', { planId: planid }),
     },
     core: {
-      numberOfMessages: ({ baseurl } = {}) => request('/core/view/numberOfMessages/', baseurl ? { baseurl } : {}),
+      numberOfMessages: ({ baseurl } = {}) => request('/core/view/numberOfMessages/', baseurl ? { baseurl } : {}, messageCountTimeoutMs),
       newSession: () => request('/core/action/newSession/'),
     },
     context: {

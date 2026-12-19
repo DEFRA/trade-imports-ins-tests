@@ -25,10 +25,22 @@ describe('createZapClient', () => {
     t.after(() => close(unansweringZap));
     const started = Date.now();
 
-    await assert.rejects(createZapClient({ port, requestTimeoutMs: 200 }).core.numberOfMessages({}), { name: 'AbortError' });
+    await assert.rejects(createZapClient({ port, requestTimeoutMs: 200 }).pscan.recordsToScan(), { name: 'AbortError' });
     const elapsedMs = Date.now() - started;
 
     assert.ok(elapsedMs >= 200 && elapsedMs < 5_000, `failed after ${elapsedMs}ms`);
+  });
+
+  test("waits past the request timeout for ZAP to count a site's messages", async (t) => {
+    const slowZap = http.createServer((_request, response) => {
+      void setTimeout(500).then(() => response.end(JSON.stringify({ numberOfMessages: '794' })));
+    });
+    const port = await listen(slowZap, 0);
+    t.after(() => close(slowZap));
+
+    const messages = await createZapClient({ port, requestTimeoutMs: 200 }).core.numberOfMessages({ baseurl: 'http://localhost:3000' });
+
+    assert.deepEqual(messages, { numberOfMessages: '794' });
   });
 
   test('retries a refused connection until ZAP is listening', async () => {
