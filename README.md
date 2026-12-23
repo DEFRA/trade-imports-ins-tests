@@ -492,7 +492,8 @@ workspace's `docker/stack/AGENTS.md`, "Signing in end to end through the auth
 service", says more.
 
 `IDM_STUB_USERS` (`domain/ins/constants/idm-stub-users.ts`) copies users from
-the workspace's `docker/stack/idm/accounts.json`, which the IDM stub seeds.
+the IDM stub's seed file, `data/accounts.json` in `trade-imports-idm-stub`,
+which the stub loads every time it starts.
 `STACK_SESSION_SEALING_KEY_VERSION`
 (`domain/ins/constants/auth-session.ts`) is the `SESSION_SEALING_KEY_VERSION`
 the workspace stack sets on `trade-imports-auth`.
