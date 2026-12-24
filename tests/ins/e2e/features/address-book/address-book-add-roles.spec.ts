@@ -11,17 +11,23 @@ import {
   rolesQuestionLegends,
   rolesQuestionOptions,
 } from '@domain/ins/constants/address-book-types';
+import { addressTypes, type AddressTypeAskingRoles } from '@domain/shared/constants/address-types';
 import { countryByCode } from '@resources/reference-data/reference-data';
 import { expectAbove } from '@page-objects/shared/layout-checks';
 
-const UNITED_KINGDOM = 'United Kingdom';
-const FRANCE = countryByCode('FR');
+const UNITED_KINGDOM = { value: 'GB', display: 'United Kingdom' };
+
+const countrySavedWith: Record<AddressTypeAskingRoles, { value: string; display: string }> = {
+  [addressTypes.originOrConsignor]: countryByCode('FR'),
+  [addressTypes.destinationConsigneeOrImporter]: UNITED_KINGDOM,
+};
 
 for (const tab of roleBackedAddressBookTabs) {
   const { addressType } = tab;
   const addressTypeLabel = addressTypeLabels[addressType];
   const offeredRoles = rolesQuestionOptions[addressType];
   const legend = rolesQuestionLegends[addressType];
+  const savedCountry = countrySavedWith[addressType];
 
   test.describe(`The ${addFormNameOf(addressType)}`, () => {
     test('opens the form with only the address and contact text fields, a section break, and the roles question with its legend, hint and options', async ({
@@ -50,7 +56,7 @@ for (const tab of roleBackedAddressBookTabs) {
     }) => {
       const addPage = insPages.addressBookAdd;
       await insJourney.toAddressForm({ addressType });
-      await addPage.fill(addFormAddressWithLineTwoAndCounty(`No Role ${addressTypeLabel} ${Date.now()}`, UNITED_KINGDOM));
+      await addPage.fill(addFormAddressWithLineTwoAndCounty(`No Role ${addressTypeLabel} ${Date.now()}`, UNITED_KINGDOM.display));
 
       await addPage.saveAndContinue();
 
@@ -67,7 +73,7 @@ for (const tab of roleBackedAddressBookTabs) {
       const addPage = insPages.addressBookAdd;
       await insJourney.toAddressForm({ addressType });
       await addPage.fill({
-        ...addFormAddressWithLineTwoAndCounty(`Invalid Field ${addressTypeLabel} ${Date.now()}`, UNITED_KINGDOM),
+        ...addFormAddressWithLineTwoAndCounty(`Invalid Field ${addressTypeLabel} ${Date.now()}`, UNITED_KINGDOM.display),
         name: '',
       });
 
@@ -85,7 +91,10 @@ for (const tab of roleBackedAddressBookTabs) {
     }) => {
       const name = `All Roles ${addressTypeLabel} ${Date.now()}`;
 
-      await insJourney.addAddressFromList(addFormAddressWithLineTwoAndCounty(name, FRANCE.display), { addressType, roles: offeredRoles });
+      await insJourney.addAddressFromList(addFormAddressWithLineTwoAndCounty(name, savedCountry.display), {
+        addressType,
+        roles: offeredRoles,
+      });
 
       await expect(pages.page).toHaveURL(insPages.addressBookList.tabUrlPattern(tab));
       await expect(insPages.addressBookList.selectedTab).toHaveText(tab.label);
@@ -95,7 +104,7 @@ for (const tab of roleBackedAddressBookTabs) {
       await expect(insPages.addressBookList.rolesCell(name)).toHaveText(rolesLabelOf(stored.roles));
       expect({ roles: [...stored.roles].sort(), countryCode: stored.countryCode }).toEqual({
         roles: [...offeredRoles].sort(),
-        countryCode: FRANCE.value,
+        countryCode: savedCountry.value,
       });
     });
   });

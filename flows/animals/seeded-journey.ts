@@ -163,6 +163,13 @@ export class AnimalsSeededJourney {
     return referenceNumber;
   }
 
+  async createDraftAtPartyEditInUi(animalsPages: AnimalsPages, role: PartyRole): Promise<string> {
+    const referenceNumber = await this.createDraftNotification();
+    await this.resumeInUi(referenceNumber, animalsPages.addresses);
+    await animalsPages.addresses.editPartyDetails(role).click();
+    return referenceNumber;
+  }
+
   async createDraftWithConsignorChosenInUi(animalsPages: AnimalsPages, consignorName: string): Promise<string> {
     const referenceNumber = await this.createDraftNotification();
     await this.resumeInUi(referenceNumber, animalsPages.addresses);

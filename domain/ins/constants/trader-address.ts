@@ -1,4 +1,4 @@
-import { heldAsPlaceOfOrigin } from '@domain/shared/constants/address-types';
+import { heldAsConsignee, heldAsPlaceOfOrigin } from '@domain/shared/constants/address-types';
 import { type AddressDetails } from '@page-objects/ins/address-book/form-page';
 
 export const UNOFFERED_COUNTRY_CODE = 'XX';
@@ -17,6 +17,12 @@ export const traderAddress = (name: string) => ({
 export const traderAddressInUnofferedCountry = (name: string) => ({
   ...traderAddress(name),
   countryCode: UNOFFERED_COUNTRY_CODE,
+});
+
+export const consigneeTraderAddress = (name: string, countryCode: string) => ({
+  ...traderAddress(name),
+  ...heldAsConsignee,
+  countryCode,
 });
 
 export const addressWithLineTwoAndCounty = (name: string, { addressLine2 = 'Unit 9', county = 'Cumbria' } = {}) => ({
