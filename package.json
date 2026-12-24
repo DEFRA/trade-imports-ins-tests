@@ -88,7 +88,7 @@
     "@types/node": "26.6.12",
     "allure-commandline": "2.46.2",
     "allure-playwright": "3.16.0",
-    "audit-ci": "7.1.1",
+    "audit-ci": "8.0.1",
     "browserstack-node-sdk": "1.81.10",
     "dotenv": "18.0.10",
     "eslint": "10.17.0",
