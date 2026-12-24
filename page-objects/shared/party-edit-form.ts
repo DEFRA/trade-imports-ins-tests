@@ -70,6 +70,10 @@ export function withPartyEditForm(Base: NotificationPageClass) {
       return this.page.getByLabel('Country', { exact: true });
     }
 
+    get countryOptions(): Locator {
+      return this.country.getByRole('option');
+    }
+
     get phone(): Locator {
       return this.page.getByLabel('Phone number', { exact: true });
     }

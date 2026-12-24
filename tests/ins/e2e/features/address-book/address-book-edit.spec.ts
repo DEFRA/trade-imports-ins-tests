@@ -11,6 +11,7 @@ import { expectOtherOrganisationAddressReturnsToList } from './expect-other-orga
 import { MALFORMED_ADDRESS_ID, UNKNOWN_ADDRESS_ID } from './unknown-address-id';
 import {
   addressWithLineTwoAndCounty,
+  consigneeTraderAddress,
   traderAddress,
   traderAddressInUnofferedCountry,
   UNOFFERED_COUNTRY_CODE,
@@ -242,22 +243,37 @@ test.describe('Address book edit', () => {
   });
 
   test.describe('an address whose stored country is not offered', () => {
-    test('opens with the Country select on its blank option, and saving without choosing a country shows Select a country and saves nothing', async ({
-      insPages,
-      addressBookApi,
-    }) => {
-      const created = await addressBookApi.createAddress(traderAddressInUnofferedCountry(`Edit Unoffered Farm ${Date.now()}`));
-      await insPages.addressBookEdit.open(created.id);
+    const addressesInUnofferedCountries = [
+      {
+        heldAs: 'a place of origin address in a code no form offers',
+        addressNamed: traderAddressInUnofferedCountry,
+        storedCountryCode: UNOFFERED_COUNTRY_CODE,
+      },
+      {
+        heldAs: 'a consignee address in France',
+        addressNamed: (name: string) => consigneeTraderAddress(name, 'FR'),
+        storedCountryCode: 'FR',
+      },
+    ];
 
-      await expect(insPages.addressBookEdit.selectCountry).toHaveValue('');
-      await insPages.addressBookEdit.save();
+    for (const { heldAs, addressNamed, storedCountryCode } of addressesInUnofferedCountries) {
+      test(`${heldAs} opens with the Country select on its blank option, and saving without choosing a country shows Select a country and saves nothing`, async ({
+        insPages,
+        addressBookApi,
+      }) => {
+        const created = await addressBookApi.createAddress(addressNamed(`Edit Unoffered Farm ${Date.now()}`));
+        await insPages.addressBookEdit.open(created.id);
 
-      await expect(insPages.addressBookEdit.errorSummary).toBeVisible();
-      await expect(insPages.addressBookEdit.errorSummaryLink(ADDRESS_FORM_VALIDATION_MESSAGES.countryRequired)).toBeVisible();
-      await expect(insPages.addressBookEdit.selectCountry).toHaveAccessibleDescription(
-        new RegExp(ADDRESS_FORM_VALIDATION_MESSAGES.countryRequired),
-      );
-      expect((await addressBookApi.getAddress(created.id)).countryCode).toBe(UNOFFERED_COUNTRY_CODE);
-    });
+        await expect(insPages.addressBookEdit.selectCountry).toHaveValue('');
+        await insPages.addressBookEdit.save();
+
+        await expect(insPages.addressBookEdit.errorSummary).toBeVisible();
+        await expect(insPages.addressBookEdit.errorSummaryLink(ADDRESS_FORM_VALIDATION_MESSAGES.countryRequired)).toBeVisible();
+        await expect(insPages.addressBookEdit.selectCountry).toHaveAccessibleDescription(
+          new RegExp(ADDRESS_FORM_VALIDATION_MESSAGES.countryRequired),
+        );
+        expect((await addressBookApi.getAddress(created.id)).countryCode).toBe(storedCountryCode);
+      });
+    }
   });
 });

@@ -1,7 +1,14 @@
 import { CONSIGNMENT_ADDRESSES, CONSIGNMENT_ADDRESSES_CHANGE_LINK } from '@domain/animals/constants/consignment-addresses-page';
 import { test, expect } from '@fixtures';
 import { heldAsConsignor } from '@domain/shared/constants/address-types';
+import { CONSIGNEE_NAME } from '@domain/shared/constants/journey-party-names';
 import { AnimalsAddressesPage } from '@page-objects/animals/addresses-page';
+
+const RECEIVING_PARTY_EDIT_PAGES = [
+  { role: 'Consignee', editPage: 'consigneeEdit' },
+  { role: 'Importer', editPage: 'importerEdit' },
+  { role: 'Place of destination', editPage: 'destinationEdit' },
+] as const;
 
 const OWN_RECORD = {
   ...heldAsConsignor,
@@ -89,9 +96,7 @@ test.describe('Copied addresses are edited on the notification', () => {
     animalsSeededJourney,
     animalsPages,
   }) => {
-    const referenceNumber = await animalsSeededJourney.createDraftNotification();
-    await animalsSeededJourney.resumeInUi(referenceNumber, animalsPages.addresses);
-    await animalsPages.addresses.editPartyDetails('Place of origin').click();
+    const referenceNumber = await animalsSeededJourney.createDraftAtPartyEditInUi(animalsPages, 'Place of origin');
 
     const form = animalsPages.placeOfOriginEdit;
     await expect(form.roleCaption).toBeVisible();
@@ -116,15 +121,48 @@ test.describe('Copied addresses are edited on the notification', () => {
     await expect(originRow).not.toContainText('CA11 9ZZ 1234');
   });
 
+  for (const { role, editPage } of RECEIVING_PARTY_EDIT_PAGES) {
+    test(`the ${role} edit form's Country select lists Select a country then United Kingdom alone, with United Kingdom selected`, async ({
+      animalsSeededJourney,
+      animalsPages,
+    }) => {
+      await animalsSeededJourney.createDraftAtPartyEditInUi(animalsPages, role);
+
+      const form = animalsPages[editPage];
+      await expect(form.roleCaption).toBeVisible();
+      await expect(form.countryOptions).toHaveText(['Select a country', 'United Kingdom']);
+      await expect(form.country).toHaveValue('GB');
+    });
+  }
+
+  test('a consignee edit saving France is refused with Enter a country, at the top and against the field, and the consignee is unchanged', async ({
+    animalsSeededJourney,
+    animalsPages,
+  }) => {
+    const referenceNumber = await animalsSeededJourney.createDraftAtPartyEditInUi(animalsPages, 'Consignee');
+
+    const form = animalsPages.consigneeEdit;
+    await expect(form.roleCaption).toBeVisible();
+    await form.fill({ name: 'Never Saved Holding' });
+    await form.chooseUnlistedCountry('FR');
+    await form.saveChanges.click();
+
+    await expect(form.heading).toBeVisible();
+    await expect(form.errorSummaryLinks).toHaveText(['Enter a country']);
+    await expect(form.country).toHaveAccessibleDescription(/Enter a country/);
+
+    await animalsPages.notificationView.open(referenceNumber);
+    const consigneeRow = animalsPages.notificationView.partyRow(CONSIGNMENT_ADDRESSES, 'Consignee');
+    await expect(consigneeRow).toContainText(CONSIGNEE_NAME);
+    await expect(consigneeRow).not.toContainText('Never Saved Holding');
+  });
+
   test('cancelling a consignor edit returns to the consignment addresses page with the address as it was', async ({
     animalsSeededJourney,
     pages,
     animalsPages,
   }) => {
-    const referenceNumber = await animalsSeededJourney.createDraftNotification();
-
-    await animalsSeededJourney.resumeInUi(referenceNumber, animalsPages.addresses);
-    await animalsPages.addresses.editPartyDetails('Consignor').click();
+    await animalsSeededJourney.createDraftAtPartyEditInUi(animalsPages, 'Consignor');
     await expect(animalsPages.consignorEdit.heading).toBeVisible();
     await expect(pages.page).toHaveURL(/\/consignors\/edit\?return=addresses/);
     await animalsPages.consignorEdit.fill({ name: 'Never Saved Ltd' });
