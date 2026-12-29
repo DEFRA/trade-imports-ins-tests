@@ -15,12 +15,6 @@ export type PartyEditFields = {
 
 type NotificationPageClass = new (page: Page, slug: string) => NotificationPage;
 
-/**
- * Edits the copy of an address held on one notification — never the address
- * book record it was picked from. One page per role, all with the same form.
- * Applied over each journey's notification page so animals and plants share one
- * form and differ only in the set and service they run under.
- */
 export function withPartyEditForm(Base: NotificationPageClass) {
   return class PartyEditPage extends Base {
     readonly caption: string;
