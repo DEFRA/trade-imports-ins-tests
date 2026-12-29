@@ -101,7 +101,7 @@ test.describe('Copied addresses are edited on the notification', () => {
     const form = animalsPages.placeOfOriginEdit;
     await expect(form.roleCaption).toBeVisible();
     await form.fill({ name: '', postcode: 'CA11 9ZZ 1234', email: 'not-an-email' });
-    await form.chooseUnlistedCountry('XX');
+    await form.addAndChooseCountryOption('XX');
     await form.saveChanges.click();
 
     await expect(form.heading).toBeVisible();
@@ -144,7 +144,7 @@ test.describe('Copied addresses are edited on the notification', () => {
     const form = animalsPages.consigneeEdit;
     await expect(form.roleCaption).toBeVisible();
     await form.fill({ name: 'Never Saved Holding' });
-    await form.chooseUnlistedCountry('FR');
+    await form.addAndChooseCountryOption('FR');
     await form.saveChanges.click();
 
     await expect(form.heading).toBeVisible();

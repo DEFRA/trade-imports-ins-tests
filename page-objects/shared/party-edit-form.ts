@@ -96,11 +96,7 @@ export function withPartyEditForm(Base: NotificationPageClass) {
       }
     }
 
-    /**
-     * Picks a country value the list does not offer, as a hand-crafted post would.
-     * The select only offers listed countries, so the option is added first.
-     */
-    async chooseUnlistedCountry(code: string): Promise<void> {
+    async addAndChooseCountryOption(code: string): Promise<void> {
       await this.country.evaluate((select, value) => {
         const option = document.createElement('option');
         option.value = value;
