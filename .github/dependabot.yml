@@ -154,17 +154,6 @@ updates:
     # A set moves these images with the packages they must match, so
     # Dependabot proposes no update for them.
     ignore:
-      # node
-      # CI, the Docker images and local installs must run one Node, and the
-      # DEFRA base image tag carries the image release and the Node version
-      # together. Dependabot moves none of these pins, so the cross-repo-sets
-      # job moves them, with the npm packageManager names, as tim deps node
-      # status gives them.
-      - dependency-name: 'node'
-        update-types:
-          - 'version-update:semver-major'
-          - 'version-update:semver-minor'
-          - 'version-update:semver-patch'
       # playwright
       # The frontends record traces that the tests repo and tim read, and a
       # trace from one Playwright version will not open in another, so every

@@ -10,13 +10,7 @@ FROM zaproxy/zap-stable:2.17.0 AS zap
 # auto-update only updates add-ons that are already installed).
 RUN rm -f /zap/plugin/client-alpha-*.zap
 
-FROM node:26.15.1-bookworm-slim AS node
-
 FROM mcr.microsoft.com/playwright:v1.66.1-jammy
-
-# The Playwright image ships Node 26.15.0, which has the JSON.parse
-# vulnerability. Both images install the official Node build at the same path.
-COPY --from=node /usr/local/bin/node /usr/local/bin/node
 
 ENV TZ="Europe/London"
 ENV CI=true
@@ -42,9 +36,11 @@ ENV PATH="/zap:${PATH}"
 
 WORKDIR /app
 
-# Install Node dependencies from lockfile; skip lifecycle scripts for security
+# Install Node dependencies from lockfile; skip lifecycle scripts for security.
+# --engine-strict fails the build when the Playwright image's Node is older
+# than package.json's engines.
 COPY package*.json ./
-RUN npm ci --ignore-scripts
+RUN npm ci --ignore-scripts --engine-strict
 
 # Copy the rest of the project
 COPY . .
