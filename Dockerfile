@@ -12,7 +12,7 @@ RUN rm -f /zap/plugin/client-alpha-*.zap
 
 FROM node:26.15.1-bookworm-slim AS node
 
-FROM mcr.microsoft.com/playwright:v1.66.0-jammy
+FROM mcr.microsoft.com/playwright:v1.66.1-jammy
 
 # The Playwright image ships Node 26.15.0, which has the JSON.parse
 # vulnerability. Both images install the official Node build at the same path.
