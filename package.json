@@ -92,6 +92,7 @@
     "browserstack-node-sdk": "1.81.11",
     "dotenv": "18.0.10",
     "eslint": "10.17.0",
+    "get-uri": "8.0.2",
     "husky": "9.1.7",
     "lint-staged": "17.7.1",
     "mongodb": "7.10.1",
@@ -102,7 +103,7 @@
     "yaml": "2.9.1"
   },
   "overrides": {
-    "get-uri": "8.0.2"
+    "get-uri": "$get-uri"
   },
   "lint-staged": {
     "*.ts": [
