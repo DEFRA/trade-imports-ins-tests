@@ -44,7 +44,7 @@ WORKDIR /app
 # Install Node dependencies from lockfile; skip lifecycle scripts for security.
 # --engine-strict fails the build when the Playwright image's Node is older
 # than package.json's engines.
-COPY package*.json ./
+COPY package*.json .npmrc ./
 RUN npm ci --ignore-scripts --engine-strict
 
 # Copy the rest of the project
