@@ -34,12 +34,12 @@ export class InsJourney {
     await this.insPages.dashboard.open();
   }
 
-  /** Searches the INS dashboard for this reference once INS lists it, and expects exactly one row for it. */
+  /** Searches the INS dashboard for this reference once INS lists it, and waits for its row. */
   async toDashboardSearchFor(referenceNumber: string): Promise<void> {
     await this.waitUntilNotificationListed(referenceNumber);
     await this.insPages.dashboard.open();
     await this.insPages.dashboard.searchForReference(referenceNumber);
-    await expect(this.insPages.dashboard.row(referenceNumber)).toHaveCount(1);
+    await this.insPages.dashboard.row(referenceNumber).waitFor();
   }
 
   /** Opens the address type page signed out and waits for the Government Gateway sign-in page it sends the browser to. */

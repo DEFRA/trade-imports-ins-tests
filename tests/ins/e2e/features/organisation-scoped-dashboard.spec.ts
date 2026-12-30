@@ -29,6 +29,7 @@ test.describe(
       browser,
       animalsJourney,
       journeyContext,
+      insPages,
       insJourney,
     }) => {
       test.slow();
@@ -37,6 +38,7 @@ test.describe(
       const referenceNumber = journeyContext.referenceNumber;
 
       await insJourney.toDashboardSearchFor(referenceNumber);
+      await expect(insPages.dashboard.row(referenceNumber)).toHaveCount(1);
 
       const otherOrganisationContext = await browser.newContext({ storageState: COLD_START });
       try {

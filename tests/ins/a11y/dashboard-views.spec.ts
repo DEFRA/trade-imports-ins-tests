@@ -46,6 +46,7 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
 
     await test.step('Dashboard (search match)', async () => {
       await insJourney.toDashboardSearchFor(referenceNumber);
+      await expect(insPages.dashboard.row(referenceNumber)).toHaveCount(1);
       await runA11yScan();
     });
 
