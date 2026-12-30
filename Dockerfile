@@ -33,6 +33,10 @@ ENV PATH="${JAVA_HOME}/bin:${PATH}"
 COPY --from=aws-cli /usr/local/aws-cli /usr/local/aws-cli
 RUN ln -s /usr/local/aws-cli/v2/current/bin/aws /usr/local/bin/aws
 
+# Only CDP runs these, so fail the image build if either copy is broken.
+RUN java -version
+RUN aws --version
+
 # ZAP daemon for the security profile (see zap/README.md, entrypoint.sh) —
 # reuses the same image already proven locally, rather than a second install
 # mechanism.
