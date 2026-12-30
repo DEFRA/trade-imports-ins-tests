@@ -21,7 +21,7 @@ End-to-end, accessibility and security tests for the trade imports services — 
 
 ## Prerequisites
 
-- Node.js 26.13.1, the version in `.nvmrc`
+- Node.js 26.15.1, the version in `.nvmrc`
 - npm package manager
 
 ## Installation
@@ -48,13 +48,13 @@ End-to-end, accessibility and security tests for the trade imports services — 
 4. Install Playwright browsers:
 
    ```bash
-   npx playwright install
+   npm run playwright -- install
    ```
 
    Or install only Chromium (for faster setup):
 
    ```bash
-   npx playwright install chromium
+   npm run playwright -- install chromium
    ```
 
    The Chromium-only install skips Firefox and WebKit, which the
@@ -75,21 +75,23 @@ To keep TypeScript checks and editor behaviour consistent with this repository a
 
 This project uses **Playwright Test** as the test runner, with TypeScript for type-safe test development.
 
-| Command                                       | Test scope                                                          | Target                                | Config                                | Generates Report |
-| --------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------- | ------------------------------------- | ---------------- |
-| `npm test`                                    | E2E suite, excluding `@compose`, `@a11y`, `@active` and `@dynamics` | CDP                                   | `playwright.config.ts`                | ✓                |
-| `npm run test:a11y`                           | Accessibility (`@a11y`) test suite                                  | CDP                                   | `playwright.config.ts`                | ✓                |
-| `npm run test:dynamics`                       | Dynamics integration (`@dynamics`) test suite                       | CDP                                   | `playwright.config.ts`                | ✓                |
-| `npm run test:cross-browser`                  | Cross-browser (`@cross-browser`) suite                              | CDP                                   | `playwright.config.ts`                | ✓                |
-| `npm run test:browserstack`                   | `@cross-browser` and `@ios` suites on BrowserStack                  | CDP (from your machine, set `RUN_ID`) | `playwright.config.ts`                | ✓                |
-| `npm run test:docker-compose`                 | E2E + E2E integration (`@compose`) test suites                      | docker-compose stack                  | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:a11y`            | Accessibility (`@a11y`) test suite                                  | docker-compose stack                  | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:visual`          | Visual regression (`@visual`) suite                                 | docker-compose stack                  | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:cross-browser`   | Cross-browser (`@cross-browser`) suite                              | docker-compose stack                  | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:browserstack`    | `@cross-browser` and `@ios` suites on BrowserStack                  | docker-compose stack                  | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:security`        | ZAP passive scan against the e2e suite                              | docker-compose stack                  | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:security:active` | Security (`@active`, ZAP passive + active scan) suite               | docker-compose stack                  | `playwright.docker-compose.config.ts` | ✓                |
-| `npm run test:docker-compose:ci`              | E2E, for the workspace CI stack job                                 | docker-compose stack                  | `playwright.docker-compose.config.ts` | ✓                |
+| Command                                       | Test scope                                                       | Target                                             | Config                                | Generates Report |
+| --------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------- | ---------------- |
+| `npm test`                                    | E2E suite, excluding `@compose` and the opt-in tags              | CDP                                                | `playwright.config.ts`                | ✓                |
+| `npm run test:a11y`                           | Accessibility (`@a11y`) test suite                               | CDP                                                | `playwright.config.ts`                | ✓                |
+| `npm run test:dynamics`                       | Dynamics integration (`@dynamics`) test suite                    | CDP                                                | `playwright.config.ts`                | ✓                |
+| `npm run test:cross-browser`                  | Cross-browser (`@cross-browser`) suite                           | CDP                                                | `playwright.config.ts`                | ✓                |
+| `npm run test:browserstack`                   | `@cross-browser` and `@ios` suites on BrowserStack               | CDP (from your machine, set `RUN_ID`)              | `playwright.config.ts`                | ✓                |
+| `npm run test:docker-compose`                 | E2E + E2E integration (`@compose`) test suites, excluding `@idm` | docker-compose stack                               | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:idm`             | Sign-in through the INS auth service (`@idm`)                    | docker-compose stack plus `--with idm --with auth` | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:idm:ci`          | The same, with the CI reporter, for the e2e workflow             | docker-compose stack plus `--with idm --with auth` | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:a11y`            | Accessibility (`@a11y`) test suite                               | docker-compose stack                               | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:visual`          | Visual regression (`@visual`) suite                              | docker-compose stack                               | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:cross-browser`   | Cross-browser (`@cross-browser`) suite                           | docker-compose stack                               | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:browserstack`    | `@cross-browser` and `@ios` suites on BrowserStack               | docker-compose stack                               | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:security`        | ZAP passive scan against the e2e suite                           | docker-compose stack                               | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:security:active` | Security (`@active`, ZAP passive + active scan) suite            | docker-compose stack                               | `playwright.docker-compose.config.ts` | ✓                |
+| `npm run test:docker-compose:ci`              | E2E, for the workspace CI stack job, excluding `@idm`            | docker-compose stack                               | `playwright.docker-compose.config.ts` | ✓                |
 
 ### Running one domain
 
@@ -127,10 +129,10 @@ Optional: append these Playwright parameters to the command you're running (e.g.
 
 ### Test Reports
 
-| Command                      | Report                 | Generates Report |
-| ---------------------------- | ---------------------- | ---------------- |
-| `npx playwright show-report` | Open HTML report       | n/a              |
-| `npm run report`             | Generate Allure report | ✓                |
+| Command                             | Report                 | Generates Report |
+| ----------------------------------- | ---------------------- | ---------------- |
+| `npm run playwright -- show-report` | Open HTML report       | n/a              |
+| `npm run report`                    | Generate Allure report | ✓                |
 
 After tests run, Playwright results and report are generated automatically, and Allure results are also generated automatically. Run `npm run report` to generate the Allure report.
 
@@ -305,7 +307,30 @@ instead of driving the identity provider every time (`fixtures/auth-state.ts`).
 Saved state lives under `playwright/.auth/` (gitignored, removed by `_clean`),
 holds only the `sid` auth cookie, and is never written unless a fresh context
 has proved it restores to a signed-in landing page. A spec that must start
-unauthenticated opts out with `test.use({ storageState: COLD_START })`.
+unauthenticated opts out with `test.use({ storageState: COLD_START })`: a spec
+that drives the sign-in journey itself starts from `COLD_START`.
+
+How a worker's sessions are minted:
+
+- Each domain's session is minted on first use and reused for the rest of the
+  worker, because a worker runs specs from every domain.
+- The services share the localhost cookie domain but keep separate
+  session-store prefixes, so a session minted against one is a cache miss
+  against the others. Each domain and base URL gets its own state file.
+- Each target asserts its own landing page heading after sign-in, not any
+  level-1 heading, because the sign-in failure page has one too and would
+  otherwise be saved as a signed-in state.
+- `browser.newContext()` does not inherit the project's options, so the mint
+  passes the project's `proxy` and `ignoreHTTPSErrors` on. Without them a
+  security-profile mint bypasses the ZAP proxy and a CDP mint fails TLS.
+- Only the auth cookie is saved. The yar `session` cookie carries per-user
+  journey state that would bleed across a worker's tests.
+- The saved file is restored into a fresh context before it is kept, so a bad
+  strip fails at mint time, not in every test that later restores it.
+
+The Government Gateway sign-in page object sets the password field's value
+from inside the page rather than with `fill()`, because `fill()` records the
+value in Playwright traces. Under `PWDEBUG` it uses `fill()`.
 
 The fixtures that sign in have their own timeout, longer than a test's, because
 signing in takes longer than a test's own budget.
@@ -394,11 +419,26 @@ tests/<domain>/
   security/
 ```
 
-Folders only organise specs: type tags (`@a11y`, `@active`, `@compose`, `@dynamics`, `@visual`)
+Folders only organise specs: type tags (`@a11y`, `@active`, `@compose`, `@dynamics`, `@idm`, `@visual`)
 select the test type, and the directory selects the domain. A service tag, such as
 `@ins-backend`, is a different kind: it names a service whose pull request
 should also run the spec, whatever test type or domain the spec is in (see
 [GitHub Actions workflow](#github-actions-workflow)).
+
+`@idm` marks specs that sign in through the INS auth service, so they need the
+stack's `idm` and `auth` profiles. Locally they run through
+`npm run test:docker-compose:idm`. On a pull request, the workspace's e2e
+workflow runs them through `npm run test:docker-compose:idm:ci`, in a job of
+their own, for the repos whose entry in its `config/e2e-tests-pr-scope.json`
+sets `idm`.
+
+The runs that take the whole suite (`test` and `test:security` on CDP;
+`test:docker-compose`, `test:docker-compose:ci` and the passive security run on
+the stack) set `LEAVE_OUT_OPT_IN_TAGS=true`. Both Playwright configs then leave
+out every spec tagged with an opt-in tag (`@a11y`, `@active`, `@dynamics`,
+`@idm`), and `@visual` too under `PROFILE=security`; the CDP config also leaves
+out `@compose`. The list lives in `utils/playwright/opt-in-tags.ts`, so a new
+opt-in tag goes there alone. A run of one opt-in tag picks it with `--grep`.
 
 `npm run lint` runs `lint:suite-tags` to keep the two in step: a test under `a11y/` must carry
 `@a11y`, one under `security/` must carry `@active`, and one under `e2e/` neither.
@@ -434,6 +474,29 @@ already holds the records of earlier runs.
 
 For the security (OWASP ZAP) profiles against this stack, see
 [Security Testing](#security-testing) below.
+
+The `@idm` specs sign in through the INS auth service, the IDM stub and the
+routing proxy on :3004, so they need the stack's every default profile plus the
+opt-in `idm` and `auth` ones. They reach three services through the proxy: the
+INS front door's `/auth/next`, the proxy's own `/administration/next`
+forwarding, and ins-administration's `/next/session`. To try a change to any of
+them, start the stack on your branch's images, then run the specs:
+
+```bash
+tim docker up --branch <your-branch> --with idm --with auth
+npm run test:docker-compose:idm
+```
+
+Naming one `--profile` starts only the profiles named, so name them all. The
+workspace's `docker/stack/AGENTS.md`, "Signing in end to end through the auth
+service", says more.
+
+`IDM_STUB_USERS` (`domain/ins/constants/idm-stub-users.ts`) copies users from
+the IDM stub's seed file, `data/accounts.json` in `trade-imports-idm-stub`,
+which the stub loads every time it starts.
+`STACK_SESSION_SEALING_KEY_VERSION`
+(`domain/ins/constants/auth-session.ts`) is the `SESSION_SEALING_KEY_VERSION`
+the workspace stack sets on `trade-imports-auth`.
 
 #### Workspace stack commands (run from the workspace root)
 
@@ -538,9 +601,9 @@ The `/.github/workflows/workspace-e2e-tests.yml` workflow triggers after `Publis
 
 A service tag (`config/service-tags.ts`, for example `@ins-backend`) marks a spec in another domain that the service's pull request should also run. `npm run lint` fails if a spec carries the tag of a service whose pull request already runs the spec's domain by path, as `config/service-tags.ts` maps it.
 
-### Scheduled security scan
+### Scheduled security scans
 
-`.github/workflows/scheduled-security-scan.yml` calls the workspace's `security-active-scan.yml` at 01:00 UTC on weekdays, and on manual dispatch. See [`docs/security.md`](docs/security.md).
+`.github/workflows/scheduled-security-scans.yml` calls the workspace's `security-scans.yml` at 01:00 UTC on weekdays, and on manual dispatch. It runs the passive (`security`) and active (`security:active`) scans in parallel. See [`docs/security.md`](docs/security.md).
 
 ## Running Tests via CDP Portal
 
@@ -643,7 +706,7 @@ This project uses **Husky** and **lint-staged** to automatically validate code q
 
 ### Tests fail with browser not found
 
-Run `npx playwright install` to install required browsers.
+Run `npm run playwright -- install` to install required browsers.
 
 ### TypeScript errors
 

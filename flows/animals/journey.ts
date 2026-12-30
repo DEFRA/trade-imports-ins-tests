@@ -780,6 +780,14 @@ export class AnimalsJourney {
     return token;
   }
 
+  /** Adds one commercial transporter whose name holds the returned search token. */
+  async addTransporterWithUniqueName(addressBookApi: AddressBookApiClient): Promise<{ name: string; token: string }> {
+    const token = `Searched${randomUUID().slice(0, 8)}`;
+    const name = `Searched Haulage ${token}`;
+    await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(name));
+    return { name, token };
+  }
+
   async searchForTokenAndWaitForItsRows(token: string): Promise<void> {
     const { transporter } = this.animalsPages;
     await transporter.searchBox.fill(token);
@@ -1045,6 +1053,7 @@ export class AnimalsJourney {
     await pages.consignmentDetails.saveAndContinue.click();
 
     await pages.animalIdentification.heading.waitFor(pageLoadWait);
+    await this.fillAnimalIdentifiers(pages.animalIdentification.speciesCard(commodityLines.chicken), MANDATORY_COMMODITY_LINES.chicken);
     await pages.animalIdentification.saveAndContinue.click();
 
     await pages.additionalDetails.heading.waitFor(pageLoadWait);

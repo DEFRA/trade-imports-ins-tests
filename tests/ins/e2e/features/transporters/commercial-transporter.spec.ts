@@ -70,6 +70,22 @@ test.describe('The commercial transporter form', () => {
     expect(await isolatedOrganisationAddressBookApi.listTransporters(name)).toEqual([]);
   });
 
+  test('saving a 255-character approval number stores it whole and shows it whole in the Transporter tab', async ({
+    insPages,
+    insJourney,
+    addressBookApi,
+  }) => {
+    const name = `Long Approval Number Commercial Transporter ${Date.now()}`;
+    const approvalNumber = `NI/TA/${Date.now()}/`.padEnd(255, '0');
+
+    await insJourney.addCommercialTransporterFromList(commercialTransporterDetails(name, approvalNumber));
+
+    const stored = await addressBookApi.trackTransporterNamed(name);
+    expect(stored.approvalNumber).toBe(approvalNumber);
+    await insPages.addressBookList.search(name, { submitWith: 'button' });
+    await expect(insPages.addressBookList.transporterApprovalNumberCell(name)).toHaveText(approvalNumber);
+  });
+
   test('the Transporter tab search finds a saved commercial transporter by its name, its type word, its address, its approval number and its country', async ({
     insPages,
     insJourney,

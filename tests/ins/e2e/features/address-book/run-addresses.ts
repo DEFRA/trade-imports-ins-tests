@@ -34,11 +34,8 @@ const runAddressesOf = (searchTerm: string) => {
   };
 };
 
-export const createAddressHolding = async (
-  api: AddressBookApiClient,
-  { name, roles }: Pick<RunAddress, 'name' | 'roles'>,
-): Promise<void> => {
-  await api.createAddress({ ...traderAddress(name), roles });
+export const createAddressHolding = async (api: AddressBookApiClient, { name, roles }: Pick<RunAddress, 'name' | 'roles'>) => {
+  return api.createAddress({ ...traderAddress(name), roles });
 };
 
 export const createRunAddresses = async (api: AddressBookApiClient) => {

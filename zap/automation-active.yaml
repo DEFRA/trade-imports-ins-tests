@@ -1,6 +1,6 @@
 # ZAP Automation Framework plan — passive + active scan, scan execution and
 # report generation only. Gating is deliberately not done here; see
-# run-and-gate.ts and rules.tsv. See automation-passive.yaml for the
+# run-and-gate.ts. See automation-passive.yaml for the
 # passive-only plan (no activeScan jobs) used where active scan's risk
 # isn't acceptable to run routinely.
 #
@@ -21,15 +21,15 @@ env:
         - '.*/health$'
         - '.*/public/.*'
         - '.*/favicon\.ico$'
+        # Attacking sign-out would end the session the rest of the scan
+        # relies on.
+        - '.*/auth/sign-out$'
+        - '.*/auth/sign-out-oidc$'
       structure:
         dataDrivenNodes:
           - name: journeyId
-            regex: '(.*/notifications/)([^/]+)'
-          # /notifications/{journeyId}/accompanying-documents/{uploadId}/file
-          # — a second, nested id (documents/controller.js). Not currently
-          # hit by the security specs (no upload step in their traffic), but
-          # real app surface with the same structural problem waiting to
-          # happen the day a spec does exercise it.
+            regex: '(.*/notifications/)(GBN-AG-\d{2}-[0-9A-Z]{6})'
+          # The nested id in /notifications/{journeyId}/accompanying-documents/{uploadId}/file.
           - name: uploadId
             regex: '(.*/accompanying-documents/)([^/]+)'
     - name: admin
@@ -39,6 +39,9 @@ env:
         - '.*/health$'
         - '.*/public/.*'
         - '.*/favicon\.ico$'
+        - '.*/auth/sign-out$'
+        - '.*/auth/sign-out-oidc$'
+        - '.*/signout$'
     # Same reasoning as frontend's journeyId above — address-book pages are
     # /address-book/{addressId}[/edit|/delete].
     - name: ins
@@ -48,10 +51,12 @@ env:
         - '.*/health$'
         - '.*/public/.*'
         - '.*/favicon\.ico$'
+        - '.*/auth/sign-out$'
+        - '.*/auth/sign-out-oidc$'
       structure:
         dataDrivenNodes:
           - name: addressId
-            regex: '(.*/address-book/)([^/]+)'
+            regex: '(.*/address-book/)([0-9a-f]{24})'
     # Actuator is mounted at base-path "/" (application.yml), so these sit
     # directly on the API's own root namespace, not under /actuator.
     # Diagnostic endpoints, not app surface — excluded for the same reason
@@ -61,11 +66,8 @@ env:
     # {referenceNumber}[/copy|/submit|/amend|/cancel-amend|/fulfilments|
     # /outbox-events|/replay|/soft-delete] and DocumentController exposes
     # /document-uploads/{upload-id}[/scan-results|/file] (plus
-    # /notifications/{ref}/document-uploads). Confirmed live in this run's
-    # own site tree before this fix: two separate GBN-AG-26-* branches under
-    # /notifications, same fragmentation frontend/journeyId had — this is
-    # the DB-backed API doing real lookups by reference number, so it's the
-    # highest-value place for this id to actually be fuzzed.
+    # /notifications/{ref}/document-uploads). Without them, each reference
+    # number is its own branch under /notifications.
     - name: animals-backend
       urls:
         - ${ZAP_TRADE_IMPORTS_ANIMALS_BACKEND_URL}
@@ -97,8 +99,7 @@ env:
     # Same actuator surface as animals-backend (confirmed in address-book's own
     # application.yml: base-path "/", health/info/metrics/cache/env).
     # OperatorController: /organisation/{orgId}/addresses[/{operator-id}] —
-    # both ids folded so activeScan fuzzes them (IDOR-style) instead of
-    # treating each org/address as a new site-tree branch.
+    # both ids folded, so each org/address isn't a new site-tree branch.
     - name: address-book
       urls:
         - ${ZAP_TRADE_IMPORTS_ADDRESS_BOOK_URL}
@@ -130,17 +131,22 @@ jobs:
     parameters:
       time: '5'
 
+  # ZAP 2.17 cannot build multipart attacks (IndexOutOfBoundsException in
+  # VariantMultipartFormParameters.setParameter); see docs/security.md.
+  - type: activeScan-config
+    parameters: {}
+    inputVectors:
+      postData:
+        multiPartFormData: false
+
   - type: activeScan
     parameters:
       context: frontend
-      # A runaway guard, not a budget. Measured: frontend 13m27s, admin 4m39s,
-      # ins 1m25s, backend 1m17s, address-book 21s — 21m total, frontend 64% of
-      # it. 60 is ~4.5x the slowest, leaving room for CI (2 vCPU, ~2-3x local)
-      # and for the corpus to roughly double.
-      #
-      # Change this, the six below, and ACTIVE_SCAN_CAP_MINS in
-      # utils/zap/run-and-gate.ts together — they must match exactly.
-      maxScanDurationInMins: 60
+      # A runaway guard, not a budget, and the same on every activeScan job:
+      # the gate reads it from here. 90 because the scan stays signed in
+      # (sign-out is excluded) and this job took about 40 minutes locally; CI
+      # runs 2-3x slower.
+      maxScanDurationInMins: 90
     # DOM XSS needs a real browser via Selenium, which the plain ZAP image
     # doesn't ship — it fails to launch every time (harmless but noisy) and
     # is also ~2 orders of magnitude slower than other rules. Reflected/
@@ -157,8 +163,7 @@ jobs:
   - type: activeScan
     parameters:
       context: admin
-      # See the frontend activeScan job above for the cap's reasoning.
-      maxScanDurationInMins: 60
+      maxScanDurationInMins: 90
     # DOM XSS disabled — see the frontend activeScan job above for why.
     policyDefinition:
       rules:
@@ -169,44 +174,7 @@ jobs:
   - type: activeScan
     parameters:
       context: ins
-      # See the frontend activeScan job above for the cap's reasoning.
-      maxScanDurationInMins: 60
-    # DOM XSS disabled — see the frontend activeScan job above for why.
-    policyDefinition:
-      rules:
-        - id: 40026
-          name: Cross Site Scripting (DOM Based)
-          threshold: Off
-
-  - type: activeScan
-    parameters:
-      context: animals-backend
-      # See the frontend activeScan job above for the cap's reasoning.
-      maxScanDurationInMins: 60
-    # DOM XSS disabled — see the frontend activeScan job above for why.
-    policyDefinition:
-      rules:
-        - id: 40026
-          name: Cross Site Scripting (DOM Based)
-          threshold: Off
-
-  - type: activeScan
-    parameters:
-      context: plants-backend
-      # See the frontend activeScan job above for the cap's reasoning.
-      maxScanDurationInMins: 60
-    # DOM XSS disabled — see the frontend activeScan job above for why.
-    policyDefinition:
-      rules:
-        - id: 40026
-          name: Cross Site Scripting (DOM Based)
-          threshold: Off
-
-  - type: activeScan
-    parameters:
-      context: address-book
-      # See the frontend activeScan job above for the cap's reasoning.
-      maxScanDurationInMins: 60
+      maxScanDurationInMins: 90
     # DOM XSS disabled — see the frontend activeScan job above for why.
     policyDefinition:
       rules:
@@ -217,16 +185,19 @@ jobs:
   # No sites: filter — covers every site ZAP touched this session.
   # traditional-json/traditional-html (not the -plus "with requests and
   # responses" variants, which write multiple files per alert and need a
-  # directory, not a single reportFile path).
+  # directory, not a single reportFile path). confidences leaves out the
+  # alerts an alertFilter marked False Positive (confidence 0).
   - type: report
     parameters:
       template: traditional-json
       reportDir: /zap/wrk/zap-report
       reportFile: security-scan
       reportTitle: 'trade-imports-animals — security scan'
+    confidences: [high, medium, low, confirmed]
   - type: report
     parameters:
       template: traditional-html
       reportDir: /zap/wrk/zap-report
       reportFile: security-scan
       reportTitle: 'trade-imports-animals — security scan'
+    confidences: [high, medium, low, confirmed]

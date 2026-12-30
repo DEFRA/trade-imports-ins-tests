@@ -29,7 +29,7 @@ const viewport = { width: 1280, height: 1000 };
  * Shared Playwright settings without per-environment baseURLs.
  * Each spec's baseURL comes from its domain (tests/<domain>/), applied by the environment-specific
  * config files via applyDomainBaseUrls. A project is browser config only; test suites are selected
- * by path, e.g. `playwright test tests/animals/ tests/ins/`.
+ * by path, e.g. `npm test -- tests/animals/ tests/ins/`.
  * Import-only — not a runnable Playwright config (avoids VS Code extension discovery).
  */
 export default defineConfig({

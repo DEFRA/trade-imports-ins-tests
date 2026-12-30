@@ -1,7 +1,7 @@
 # ZAP Automation Framework plan — passive scan only, no activeScan jobs.
 # Safe to run against a real deployed environment on demand, no destructive
-# risk. Gating is deliberately not done here; see run-and-gate.ts and
-# rules.tsv. See automation-active.yaml for the passive + active plan.
+# risk. Gating is deliberately not done here; see run-and-gate.ts. See
+# automation-active.yaml for the passive + active plan.
 #
 # Job/parameter reference: https://www.zaproxy.org/docs/desktop/addons/automation-framework/
 env:
@@ -17,10 +17,12 @@ env:
         - '.*/health$'
         - '.*/public/.*'
         - '.*/favicon\.ico$'
+        - '.*/auth/sign-out$'
+        - '.*/auth/sign-out-oidc$'
       structure:
         dataDrivenNodes:
           - name: journeyId
-            regex: '(.*/notifications/)([^/]+)'
+            regex: '(.*/notifications/)(GBN-AG-\d{2}-[0-9A-Z]{6})'
           - name: uploadId
             regex: '(.*/accompanying-documents/)([^/]+)'
     - name: admin
@@ -30,6 +32,9 @@ env:
         - '.*/health$'
         - '.*/public/.*'
         - '.*/favicon\.ico$'
+        - '.*/auth/sign-out$'
+        - '.*/auth/sign-out-oidc$'
+        - '.*/signout$'
     - name: ins
       urls:
         - ${ZAP_TRADE_IMPORTS_INS_FRONTEND_URL}
@@ -37,10 +42,12 @@ env:
         - '.*/health$'
         - '.*/public/.*'
         - '.*/favicon\.ico$'
+        - '.*/auth/sign-out$'
+        - '.*/auth/sign-out-oidc$'
       structure:
         dataDrivenNodes:
           - name: addressId
-            regex: '(.*/address-book/)([^/]+)'
+            regex: '(.*/address-book/)([0-9a-f]{24})'
     # Actuator is mounted at base-path "/" (application.yml), so these sit
     # directly on the API's own root namespace, not under /actuator.
     # Diagnostic endpoints, not app surface — excluded for the same reason
@@ -109,16 +116,19 @@ jobs:
   # No sites: filter — covers every site ZAP touched this session.
   # traditional-json/traditional-html (not the -plus "with requests and
   # responses" variants, which write multiple files per alert and need a
-  # directory, not a single reportFile path).
+  # directory, not a single reportFile path). confidences leaves out the
+  # alerts an alertFilter marked False Positive (confidence 0).
   - type: report
     parameters:
       template: traditional-json
       reportDir: /zap/wrk/zap-report
       reportFile: security-scan
       reportTitle: 'trade-imports-animals — security scan'
+    confidences: [high, medium, low, confirmed]
   - type: report
     parameters:
       template: traditional-html
       reportDir: /zap/wrk/zap-report
       reportFile: security-scan
       reportTitle: 'trade-imports-animals — security scan'
+    confidences: [high, medium, low, confirmed]

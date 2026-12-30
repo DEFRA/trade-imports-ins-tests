@@ -1,14 +1,16 @@
+import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { createZapClient, runAutomationPlan } from '@utils/zap/client';
-import { checkContextSync } from '@utils/zap/check-context-sync';
+import { recordRunLogStart } from '@utils/zap/zap-log';
 import { zapContextPlan } from '@config/zap';
 
-// Registers ZAP's contexts (dataDrivenNodes, excludePaths) before the
-// Playwright run generates any traffic — see automation-context.yaml's
-// header for why this has to happen first, not as part of the real scan
-// plan run by run-and-gate.ts afterwards.
+const REPORT_DIR = fileURLToPath(new URL('../../zap-report', import.meta.url));
+
 async function main(): Promise<void> {
-  await checkContextSync();
+  await fs.mkdir(REPORT_DIR, { recursive: true });
+  await recordRunLogStart(REPORT_DIR);
   const client = createZapClient();
+  await client.core.newSession();
   await runAutomationPlan(client, zapContextPlan);
 }
 

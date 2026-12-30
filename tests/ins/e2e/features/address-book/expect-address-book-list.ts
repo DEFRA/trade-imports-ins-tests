@@ -1,7 +1,7 @@
 import { expect } from '@fixtures';
 import type { Page } from '@playwright/test';
 import type { InsAddressBookListPage } from '@page-objects/ins/address-book/list-page';
-import { addressBookTabLabels } from '@domain/ins/constants/address-book-types';
+import { addressBookTabLabels, type AddressBookTab } from '@domain/ins/constants/address-book-types';
 
 export const expectAddressBookList = async ({
   pages: { page },
@@ -26,4 +26,18 @@ export const expectNoMatchesListed = async (addressBookList: InsAddressBookListP
   await expect(addressBookList.columnHeaders).toHaveText(['Name', 'Type', 'Address', 'Country', 'Action']);
   await expect(addressBookList.bodyRows).toHaveCount(0);
   await expectSearchedListLinks(addressBookList);
+};
+
+export const expectAddressBookTab = async (
+  {
+    pages: { page },
+    insPages: { addressBookList },
+  }: {
+    pages: { page: Page };
+    insPages: { addressBookList: Pick<InsAddressBookListPage, 'tabUrlPattern' | 'selectedTab'> };
+  },
+  tab: AddressBookTab,
+): Promise<void> => {
+  await expect(page).toHaveURL(addressBookList.tabUrlPattern(tab));
+  await expect(addressBookList.selectedTab).toHaveText(tab.label);
 };
