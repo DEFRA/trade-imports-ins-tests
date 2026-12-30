@@ -80,7 +80,7 @@
     "security-audit": "audit-ci --config audit-ci.jsonc"
   },
   "devDependencies": {
-    "@aws-sdk/client-sqs": "3.1194.0",
+    "@aws-sdk/client-sqs": "3.1195.0",
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/cli": "0.1.27",
@@ -95,11 +95,11 @@
     "get-uri": "8.0.2",
     "husky": "9.1.7",
     "lint-staged": "17.7.1",
-    "mongodb": "7.10.1",
+    "mongodb": "8.0.0",
     "prettier": "3.10.3",
     "tsx": "4.23.16",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
+    "typescript-eslint": "8.77.0",
     "yaml": "2.9.1"
   },
   "overrides": {
