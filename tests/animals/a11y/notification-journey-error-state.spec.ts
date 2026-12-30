@@ -12,8 +12,6 @@ import { fileUploadPaths } from '@resources/file-upload/paths';
 import { writePaddedPdf } from '@resources/file-upload/padded-pdf';
 import { DOCUMENT_ISSUE_DATE, MAX_FILE_SIZE_BYTES, OVERSIZE_FILE_MESSAGE } from '@domain/animals/constants/file-upload';
 
-const IDENTIFIER_MAX_LENGTH = 58;
-
 test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
   test.beforeEach(async ({ animalsJourney }) => {
     await animalsJourney.createNotificationAtOrigin();
@@ -71,9 +69,10 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
     });
 
     await test.step('Animal identification with validation errors', async () => {
+      const identifierMaxLength = 58;
       await animalsPages.overview.task('Identification details').click();
       await animalsPages.animalIdentification.heading.waitFor();
-      await animalsPages.animalIdentification.earTag.fill('X'.repeat(IDENTIFIER_MAX_LENGTH + 1));
+      await animalsPages.animalIdentification.earTag.fill('X'.repeat(identifierMaxLength + 1));
       await animalsPages.animalIdentification.saveAndContinue.click();
       await expect(errorSummaryHeading).toBeVisible();
       await runA11yScan();
@@ -122,11 +121,11 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
     });
 
     await test.step('Upload documents with an infected file', async () => {
-      const reference = await animalsPages.accompanyingDocuments.uploadInfectedDocumentAndWaitForVirusFound();
+      await animalsPages.accompanyingDocuments.uploadInfectedDocumentAndWaitForVirusFound();
       await expect(errorSummaryHeading).toBeVisible();
       await runA11yScan({ exclude: govukFileUploadButtonOnDocuments });
-      await animalsJourney.removeDocument(reference);
-      await expect(animalsPages.accompanyingDocuments.documentRow(reference)).toHaveCount(0);
+      await animalsPages.accompanyingDocuments.removeButton(1).click();
+      await expect(animalsPages.accompanyingDocuments.addedDocumentRows).toHaveCount(0);
       await runA11yScan({ exclude: govukFileUploadButtonOnDocuments });
       await animalsPages.overview.open(animalsPages.accompanyingDocuments.referenceNumberFromUrl());
       await animalsPages.overview.heading.waitFor();

@@ -40,7 +40,6 @@ test.describe('Private transporter scope', { tag: '@duplicated-in-frontend' }, (
       await animalsPages.overview.open(referenceNumber);
 
       await animalsJourney.openTransporterFromOverview();
-      await animalsJourney.changeTransporter();
       await animalsJourney.chooseTransporterType('Private');
       await expect(animalsPages.privateTransporter.heading).toBeVisible();
       await expect(animalsPages.privateTransporter.name).toHaveValue(transporter.name);
@@ -48,14 +47,12 @@ test.describe('Private transporter scope', { tag: '@duplicated-in-frontend' }, (
       await animalsJourney.saveTransporterDetailsToOverview(animalsPages.privateTransporter);
 
       await animalsJourney.openTransporterFromOverview();
-      await animalsJourney.changeTransporter();
       await animalsJourney.chooseTransporterType('Commercial');
       await expect(animalsPages.commercialTransporter.heading).toBeVisible();
       await animalsPages.commercialTransporter.cancelAndReturnToDashboard.click();
       await animalsPages.overview.open(referenceNumber);
 
       await animalsJourney.openTransporterFromOverview();
-      await animalsJourney.changeTransporter();
       await animalsJourney.chooseTransporterType('Private');
       await expect(animalsPages.privateTransporter.heading).toBeVisible();
       await expect(animalsPages.privateTransporter.name).toHaveValue(transporter.name);

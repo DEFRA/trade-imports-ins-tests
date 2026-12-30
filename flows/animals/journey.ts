@@ -455,11 +455,16 @@ export class AnimalsJourney {
     return this.animalsPages.accompanyingDocuments.documentRow(reference);
   }
 
-  async removeDocument(reference: string): Promise<void> {
-    const deleteDocument = this.animalsPages.deleteDocument(await this.animalsPages.accompanyingDocuments.uploadIdOf(reference));
-    await this.animalsPages.accompanyingDocuments.removeLink(reference).click();
-    await deleteDocument.confirmDelete.click();
-    await this.animalsPages.accompanyingDocuments.heading.waitFor();
+  async expectRemoveWithoutCrumbRefused(documentNumber: number, documentRow: Locator): Promise<void> {
+    const FORBIDDEN = 403;
+    const page = documentRow.page();
+    const action = await this.animalsPages.accompanyingDocuments.removeAction(documentNumber);
+
+    const response = await page.request.post(page.url(), { form: { action } });
+
+    expect(response.status()).toBe(FORBIDDEN);
+    await page.reload();
+    await expect(documentRow).toBeVisible();
   }
 
   async reachTransporterFromHub(): Promise<void> {
@@ -475,11 +480,6 @@ export class AnimalsJourney {
     await this.animalsPages.overview.heading.waitFor(pageLoadWait);
     await this.animalsPages.overview.task('Transport details').click();
     await this.animalsPages.transporter.heading.waitFor(pageLoadWait);
-  }
-
-  async changeTransporter(): Promise<void> {
-    await this.animalsPages.transporter.changeLink.click();
-    await this.animalsPages.transporter.resultsHeading.waitFor(pageLoadWait);
   }
 
   async saveTransporterFoundBySearch(searchTerm: string, name: string, addressText?: string): Promise<void> {
@@ -820,8 +820,6 @@ export class AnimalsJourney {
     await this.animalsPages.privateTransporter.heading.waitFor(pageLoadWait);
   }
 
-  /** Fills and saves the open private transporter add form, landing back on the
-   * transporter page showing the saved transporter in its "Selected transporter" summary. */
   async fillAndSavePrivateTransporterAddForm(details: PrivateTransporterDetails): Promise<void> {
     await this.animalsPages.privateTransporter.fill(details);
     await this.animalsPages.privateTransporter.saveAndContinue.click();

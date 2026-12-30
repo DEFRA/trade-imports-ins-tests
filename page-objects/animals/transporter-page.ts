@@ -62,6 +62,17 @@ export class AnimalsTransporterPage extends NotificationPage {
     return this.page.getByRole('row').filter({ has: this.page.getByRole('radio') });
   }
 
+  get blockUnderSearch(): Locator {
+    return this.page
+      .locator('.govuk-grid-row')
+      .filter({ has: this.searchBox })
+      .locator('xpath=following-sibling::*[not(@role="status") and not(@aria-live)][1]')
+      .and(this.page.locator('[data-transporter-results]'))
+      .locator('> *')
+      .filter({ visible: true })
+      .first();
+  }
+
   /** The name each listed row shows, in the order the rows are shown. */
   get listedTransporterNames(): Locator {
     return this.listedTransporters.locator('td:nth-child(2)');
@@ -84,31 +95,6 @@ export class AnimalsTransporterPage extends NotificationPage {
 
   get addTransporter(): Locator {
     return this.page.getByRole('button', { name: 'Add a transporter' });
-  }
-
-  get checkedTransporters(): Locator {
-    return this.page.getByRole('radio', { checked: true });
-  }
-
-  get selectedTransporterHeading(): Locator {
-    return this.page.getByRole('heading', { level: 2, name: 'Selected transporter' });
-  }
-
-  /** The summary of the transporter the notification holds, shown in place of the list. */
-  get selectedTransporter(): Locator {
-    return this.page.locator('[data-selected-transporter] .govuk-inset-text');
-  }
-
-  selectedInListInset(name: string): Locator {
-    return this.page.locator('[data-transporter-results] .govuk-inset-text').filter({ hasText: `Selected transporter: ${name}` });
-  }
-
-  get changeLink(): Locator {
-    return this.page.getByRole('link', { name: 'Change transporter', exact: true });
-  }
-
-  get removeButton(): Locator {
-    return this.page.getByRole('button', { name: 'Remove transporter', exact: true });
   }
 
   /** The radio of the listed row with this name and an address that includes `addressText`, for names more than one row shares. */

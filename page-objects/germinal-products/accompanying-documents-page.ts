@@ -101,21 +101,20 @@ export class GerminalProductsAccompanyingDocumentsPage extends NotificationPage 
     return this.page.locator('.govuk-table__row', { hasText: reference });
   }
 
-  removeLink(reference: string): Locator {
-    return this.page.getByRole('link', { name: `Remove ${reference}`, exact: true });
+  removeButton(documentNumber: number): Locator {
+    return this.page.getByRole('button', { name: `Remove document ${documentNumber}`, exact: true });
   }
 
-  async uploadIdOf(reference: string): Promise<string> {
-    const removeHref = await this.removeLink(reference).getAttribute('href');
-    const uploadId = removeHref?.match(/accompanying-documents\/([^/]+)\/delete/)?.[1];
-    if (!uploadId) {
-      throw new Error('The Remove link did not name an upload');
+  async removeAction(documentNumber: number): Promise<string> {
+    const action = await this.removeButton(documentNumber).getAttribute('value');
+    if (!action) {
+      throw new Error('The Remove button did not have a value');
     }
-    return uploadId;
+    return action;
   }
 
-  viewFile(index: number): Locator {
-    return this.page.getByRole('link', { name: `View file for document ${index}` });
+  viewFile(documentNumber: number): Locator {
+    return this.page.getByRole('link', { name: `View file for document ${documentNumber}` });
   }
 
   get fileFieldError(): Locator {

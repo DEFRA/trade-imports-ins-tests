@@ -115,7 +115,6 @@ test.describe('Change from check your answers', { tag: '@duplicated-in-frontend'
 
   test('the documents Change link opens the page with a Back link to the review, which stays after a refusal, after Save and add another and after Remove', async ({
     animalsSeededJourney,
-    animalsJourney,
     pages,
     animalsPages,
   }) => {
@@ -140,7 +139,11 @@ test.describe('Change from check your answers', { tag: '@duplicated-in-frontend'
     await expect(animalsPages.accompanyingDocuments.documentRow(reference)).toBeVisible();
     await expect(animalsPages.accompanyingDocuments.linkBack).toHaveAttribute('href', reviewUrl);
 
-    await animalsJourney.removeDocument(reference);
+    const rows = animalsPages.accompanyingDocuments.addedDocumentRows;
+    const countBefore = await rows.count();
+
+    await animalsPages.accompanyingDocuments.removeButton(1).click();
+    await expect(rows).toHaveCount(countBefore - 1);
     await expect(animalsPages.accompanyingDocuments.linkBack).toHaveAttribute('href', reviewUrl);
 
     await animalsPages.accompanyingDocuments.linkBack.click();

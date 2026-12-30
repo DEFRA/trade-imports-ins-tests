@@ -2,7 +2,7 @@ import { test, expect } from '@fixtures';
 import { handTypedPrivateTransporter, uniquelyNamedCommercialTransporter } from '@domain/animals/constants/transporters';
 
 test.describe('Commercial transporter scope', { tag: '@duplicated-in-frontend' }, () => {
-  test('commercial transporter is owed only for the commercial type and is wiped when the type changes', async ({
+  test('commercial transporter details are kept while the type stays commercial and are wiped when the type changes', async ({
     animalsJourney,
     animalsPages,
     addressBookApi,
@@ -21,7 +21,6 @@ test.describe('Commercial transporter scope', { tag: '@duplicated-in-frontend' }
     await animalsJourney.fillAndSaveCommercialTransporterAddFormToOverview(commercialTransporter);
 
     await animalsJourney.openTransporterFromOverview();
-    await animalsJourney.changeTransporter();
     await animalsJourney.chooseTransporterType('Commercial');
     await expect(animalsPages.commercialTransporter.heading).toBeVisible();
     await expect(animalsPages.commercialTransporter.approvalNumber).toHaveValue(commercialTransporter.approvalNumber);
@@ -29,7 +28,6 @@ test.describe('Commercial transporter scope', { tag: '@duplicated-in-frontend' }
     await animalsJourney.saveTransporterDetailsToOverview(animalsPages.commercialTransporter);
 
     await animalsJourney.openTransporterFromOverview();
-    await animalsJourney.changeTransporter();
     await animalsJourney.chooseTransporterType('Private');
     await expect(animalsPages.privateTransporter.heading).toBeVisible();
     const privateTransporterName = `Commercial scope private transporter ${Date.now()}`;
@@ -40,7 +38,6 @@ test.describe('Commercial transporter scope', { tag: '@duplicated-in-frontend' }
     await expect(animalsPages.overview.heading).toBeVisible();
 
     await animalsJourney.openTransporterFromOverview();
-    await animalsJourney.changeTransporter();
     await animalsJourney.chooseTransporterType('Commercial');
     await expect(animalsPages.commercialTransporter.heading).toBeVisible();
     await expect(animalsPages.commercialTransporter.approvalNumber).toHaveValue('');

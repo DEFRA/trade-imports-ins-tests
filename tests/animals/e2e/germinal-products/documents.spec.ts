@@ -1,6 +1,5 @@
 import { test, expect } from '@fixtures';
 import { GERMINAL_DOCUMENTS, germinalItahcDocument } from '@domain/germinal-products/constants/germinal-products-pages';
-import { documentTypeLabelOf } from '@domain/germinal-products/constants/document-types';
 import { expectInVisualOrder } from '@page-objects/shared/layout-checks';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
 import { timestampedReference } from '@utils/timestamped-reference';
@@ -49,7 +48,7 @@ test.describe('Germinal products upload documents', () => {
     await expect(hint.getByRole('listitem')).toHaveText(FILE_HINT_ITEMS);
   });
 
-  test('opens by naming a health certificate, then leads into the other documents and an expander holding the additional documents table', async ({
+  test('opens by naming the ITAHC, then leads into the other documents and an expander holding the additional documents table', async ({
     germinalProductsJourney,
     germinalProductsPages,
   }) => {
@@ -67,32 +66,18 @@ test.describe('Germinal products upload documents', () => {
     await expect(documents.additionalDocumentsTable).toBeVisible();
   });
 
-  test('names each Remove link by the document reference and opens the Delete this document page from it, where No, cancel keeps the document listed', async ({
+  test('ends a document row with a Remove button named by the place of the document in the list', async ({
     germinalProductsJourney,
     germinalProductsPages,
-    pages,
   }) => {
     test.slow();
-    const { reference, row } = await germinalProductsJourney.toScannedDocument();
-    const { accompanyingDocuments } = germinalProductsPages;
+    const { row } = await germinalProductsJourney.toScannedDocument();
 
-    await expect(accompanyingDocuments.removeLink(reference)).toBeVisible();
-    const deleteDocument = await germinalProductsJourney.toDeleteDocument(reference);
-
-    await expect(pages.page).toHaveTitle('Delete this document? - Import notification service - GOV.UK');
-    await deleteDocument.expectShows({
-      reference,
-      typeLabel: documentTypeLabelOf(germinalItahcDocument.type),
-      issueDate: germinalItahcDocument.issueDate,
-      fileName: germinalItahcDocument.filePath.split('/').pop() ?? '',
-    });
-    await deleteDocument.cancelLink.click();
-
-    await expect(accompanyingDocuments.heading).toBeVisible();
-    await expect(row).toBeVisible();
+    const actionsCell = row.getByRole('cell').last();
+    await expect(actionsCell.locator(germinalProductsPages.accompanyingDocuments.removeButton(1))).toBeVisible();
   });
 
-  test('Yes, delete returns to Upload documents without the document, including after a reload', async ({
+  test('takes a removed document off Upload documents at once, still gone after a reload', async ({
     germinalProductsJourney,
     germinalProductsPages,
     pages,
@@ -100,28 +85,18 @@ test.describe('Germinal products upload documents', () => {
     test.slow();
     const { reference, row } = await germinalProductsJourney.toScannedDocument();
 
-    await germinalProductsJourney.removeDocument(reference);
+    await germinalProductsJourney.removeDocument(1);
 
     await expect(row).toHaveCount(0);
+    await expect(germinalProductsPages.accompanyingDocuments.addedDocumentsTable).toHaveCount(0);
     await pages.page.reload();
     await expect(germinalProductsPages.accompanyingDocuments.documentRow(reference)).toHaveCount(0);
   });
 
-  test('refuses a remove posted without the request-forgery token and keeps the document listed', async ({
-    germinalProductsJourney,
-    germinalProductsPages,
-    pages,
-  }) => {
+  test('refuses a remove posted without the request-forgery token and keeps the document listed', async ({ germinalProductsJourney }) => {
     test.slow();
-    const { reference, row } = await germinalProductsJourney.toScannedDocument();
-    const uploadId = await germinalProductsPages.accompanyingDocuments.uploadIdOf(reference);
-    const FORBIDDEN = 403;
-
-    const forged = await pages.page.request.post(pages.page.url(), { form: { action: `remove:${uploadId}` } });
-
-    expect(forged.status()).toBe(FORBIDDEN);
-    await pages.page.reload();
-    await expect(row).toBeVisible();
+    const { row } = await germinalProductsJourney.toScannedDocument();
+    await germinalProductsJourney.expectRemoveWithoutCrumbRefused(1, row);
   });
 
   test('lists an added document as scanning and then checked, keeps it after a reload and downloads the file that was attached', async ({

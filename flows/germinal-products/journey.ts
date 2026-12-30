@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { pageLoadWait } from '@config/timeouts';
 import {
   GERMINAL_OVERVIEW,
@@ -20,7 +20,6 @@ import { GERMINAL_PRODUCTS } from '@domain/ins/constants/notification-types';
 import type { JourneyContext } from '@flows/shared/journey-context';
 import type { GerminalProductsPages } from '@page-objects';
 import type { PartyRole } from '@page-objects/germinal-products/addresses-page';
-import type { GerminalProductsDeleteDocumentPage } from '@page-objects/germinal-products/delete-document-page';
 import type { GerminalProductsPartyPickerPage } from '@page-objects/germinal-products/party-picker-page';
 import type { InsAddressBookAddPage } from '@page-objects/ins/address-book/add-page';
 import type { InsNotificationTypePage } from '@page-objects/ins/notification-type-page';
@@ -322,20 +321,23 @@ export class GerminalProductsJourney {
     return { reference, row };
   }
 
-  /** Opens the document's Delete this document page from its Remove link and waits for the page's heading. */
-  async toDeleteDocument(reference: string): Promise<GerminalProductsDeleteDocumentPage> {
+  /** Removes the document in that place in the list and waits for Upload documents. */
+  async removeDocument(documentNumber: number): Promise<void> {
     const { accompanyingDocuments } = this.germinalProductsPages;
-    const deleteDocument = this.germinalProductsPages.deleteDocument(await accompanyingDocuments.uploadIdOf(reference));
-    await accompanyingDocuments.removeLink(reference).click();
-    await deleteDocument.heading.waitFor(pageLoadWait);
-    return deleteDocument;
+    await accompanyingDocuments.removeButton(documentNumber).click();
+    await accompanyingDocuments.heading.waitFor(pageLoadWait);
   }
 
-  /** Removes the document through its Delete this document page and waits for Upload documents. */
-  async removeDocument(reference: string): Promise<void> {
-    const deleteDocument = await this.toDeleteDocument(reference);
-    await deleteDocument.confirmDelete.click();
-    await this.germinalProductsPages.accompanyingDocuments.heading.waitFor(pageLoadWait);
+  async expectRemoveWithoutCrumbRefused(documentNumber: number, documentRow: Locator): Promise<void> {
+    const FORBIDDEN = 403;
+    const page = documentRow.page();
+    const action = await this.germinalProductsPages.accompanyingDocuments.removeAction(documentNumber);
+
+    const response = await page.request.post(page.url(), { form: { action } });
+
+    expect(response.status()).toBe(FORBIDDEN);
+    await page.reload();
+    await expect(documentRow).toBeVisible();
   }
 
   /** Saves Upload documents as it stands and waits for the consignment addresses page. */

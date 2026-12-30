@@ -23,7 +23,7 @@ test.describe('Security scan (frontend, germinal products)', { tag: '@active' },
     await germinalProductsJourney.answerTransporter();
     const documentReference = timestampedReference('PWSEC');
     await germinalProductsJourney.uploadScannedDocument(documentReference);
-    await germinalProductsJourney.toDeleteDocument(documentReference);
+    await germinalProductsJourney.removeDocument(1);
     await germinalProductsPages.accompanyingDocuments.openScanStatus(journeyContext.referenceNumber ?? '');
     await germinalProductsPages.overview.open(journeyContext.referenceNumber ?? '');
     await germinalProductsPages.overview.heading.waitFor();

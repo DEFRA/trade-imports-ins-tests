@@ -9,11 +9,9 @@ export const DOCUMENT_TYPE_SELECT_TEXT = 'Select one';
 
 export const ITAHC_DOCUMENT_TYPE_LABEL = 'ITAHC (Intra Trade Animal Health Certificate)';
 
-export const VETERINARY_CERTIFICATE_DOCUMENT_TYPE_LABEL = 'Other veterinary certificate / veterinary declaration';
-
 export const OFFERED_DOCUMENT_TYPE_LABELS = [
   ITAHC_DOCUMENT_TYPE_LABEL,
-  VETERINARY_CERTIFICATE_DOCUMENT_TYPE_LABEL,
+  'Other veterinary certificate / veterinary declaration',
   'Self-declaration',
   'Journey log',
   'Import permit / authorisation',

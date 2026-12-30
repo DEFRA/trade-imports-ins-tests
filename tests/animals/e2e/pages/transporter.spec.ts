@@ -80,12 +80,10 @@ test.describe('Transporter list page', { tag: '@duplicated-in-frontend' }, () =>
     await expect(animalsPages.overview.heading).toBeVisible();
 
     await animalsJourney.openTransporterFromOverview();
-    await expect(animalsPages.transporter.selectedTransporter).toContainText(COMMERCIAL_TRANSPORTER);
-    await animalsJourney.changeTransporter();
     await expect(animalsPages.transporter.transporter(COMMERCIAL_TRANSPORTER)).toBeChecked();
   });
 
-  test('shows a saved transporter on its own with its address, approval number and type, in place of the list', async ({
+  test('saves a different transporter ticked over the saved one, and reopens with the new one checked', async ({
     animalsJourney,
     animalsPages,
   }) => {
@@ -93,61 +91,14 @@ test.describe('Transporter list page', { tag: '@duplicated-in-frontend' }, () =>
     await transporter.chooseTransporter(COMMERCIAL_TRANSPORTER);
     await transporter.saveAndReturnToOverview.click();
     await animalsJourney.openTransporterFromOverview();
-
-    await expect(transporter.selectedTransporterHeading).toBeVisible();
-    await expect(transporter.selectedTransporter).toContainText(COMMERCIAL_TRANSPORTER);
-    await expect(transporter.selectedTransporter).toContainText(transporters.garciaLivestockTransport.addressLine1);
-    await expect(transporter.selectedTransporter).toContainText(`Approval number: ${transporters.garciaLivestockTransport.approvalNumber}`);
-    await expect(transporter.selectedTransporter).toContainText('Commercial');
-    await expect(transporter.searchBox).toHaveCount(0);
-    await expect(transporter.addTransporter).toHaveCount(0);
-  });
-
-  test('says the approval number is not applicable for a saved private transporter', async ({ animalsJourney, animalsPages }) => {
-    const { transporter } = animalsPages;
-    await transporter.chooseTransporter(PRIVATE_TRANSPORTER);
-    await transporter.saveAndReturnToOverview.click();
-    await animalsJourney.openTransporterFromOverview();
-
-    await expect(transporter.selectedTransporter).toContainText(`Approval number: ${notApplicableApprovalNumber}`);
-    await expect(transporter.selectedTransporter).toContainText('Private');
-  });
-
-  test('keeps the same transporter when Save and continue is chosen from the summary', async ({ animalsJourney, animalsPages }) => {
-    const { transporter } = animalsPages;
-    await transporter.chooseTransporter(COMMERCIAL_TRANSPORTER);
-    await transporter.saveAndReturnToOverview.click();
-    await animalsJourney.openTransporterFromOverview();
     const referenceNumber = transporter.referenceNumberFromUrl();
 
+    await transporter.chooseTransporter(PRIVATE_TRANSPORTER);
     await transporter.saveAndContinue.click();
     await expect(animalsPages.accompanyingDocuments.heading).toBeVisible();
 
     await transporter.open(referenceNumber);
-    await expect(transporter.selectedTransporter).toContainText(COMMERCIAL_TRANSPORTER);
-  });
-
-  test('removes a saved transporter at once, leaving the list with nothing checked and the transporter task not complete', async ({
-    animalsJourney,
-    animalsPages,
-  }) => {
-    const { transporter } = animalsPages;
-    await transporter.chooseTransporter(COMMERCIAL_TRANSPORTER);
-    await transporter.saveAndReturnToOverview.click();
-    await animalsJourney.openTransporterFromOverview();
-    const referenceNumber = transporter.referenceNumberFromUrl();
-
-    await transporter.removeButton.click();
-
-    await expect(transporter.resultsHeading).toBeVisible();
-    await expect(transporter.selectedTransporterHeading).toHaveCount(0);
-    await expect(transporter.successBanner).toHaveCount(0);
-    await expect(transporter.checkedTransporters).toHaveCount(0);
-
-    await transporter.saveAndContinue.click();
-    await expect(transporter.errorSummaryLinks).toHaveText([SELECT_TRANSPORTER_ERROR]);
-
-    await expect(await animalsPages.overview.taskStatusAfterReopening(referenceNumber, 'Transport details')).toHaveText('To do');
+    await expect(transporter.transporter(PRIVATE_TRANSPORTER)).toBeChecked();
   });
 
   test('Add a transporter opens the transporter type question', async ({ animalsPages }) => {
@@ -222,18 +173,6 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
   });
 
-  test('names the transporter ticked on the first page in an inset on the next page, which does not hold its row', async ({
-    addressBookApi,
-    animalsJourney,
-    animalsPages,
-  }) => {
-    const { transporter } = animalsPages;
-    const tickedName = await animalsJourney.toTransporterListPageTwoWithFirstRowTicked(addressBookApi);
-
-    await expect(transporter.selectedInListInset(tickedName)).toBeVisible();
-    await expect(transporter.transporter(tickedName)).toHaveCount(0);
-  });
-
   test('searches the transporters on every page and shows no paging links when eight or fewer match', async ({
     addressBookApi,
     animalsJourney,
@@ -249,6 +188,29 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     await expect(transporter.listedTransporters).toHaveCount(1);
     await expect(transporter.transporter(searched.name)).toBeVisible();
     await expect(transporter.pagination).toHaveCount(0);
+  });
+
+  test('follows the search box directly with the table on each page of a search, with a transporter saved', async ({
+    addressBookApi,
+    animalsJourney,
+    animalsPages,
+  }) => {
+    const { transporter } = animalsPages;
+    const token = await animalsJourney.addTransportersPastOnePage(addressBookApi);
+    await animalsJourney.toTransporter();
+    await animalsJourney.searchForTokenAndWaitForItsRows(token);
+    const savedName = (await transporter.listedTransporterNames.first().innerText()).trim();
+    await transporter.transporter(savedName).check();
+    await transporter.saveAndReturnToOverview.click();
+    await animalsJourney.openTransporterFromOverview();
+    await expect(transporter.blockUnderSearch.getByRole('table')).toBeVisible();
+
+    await animalsJourney.searchForTokenAndWaitForItsRows(token);
+    await expect(transporter.blockUnderSearch.getByRole('table')).toBeVisible();
+    await transporter.nextPageLink.click();
+
+    await expect(transporter.previousPageLink).toBeVisible();
+    await expect(transporter.blockUnderSearch.getByRole('table')).toBeVisible();
   });
 
   test('starts a search at the first page after the trader has paged on', async ({ addressBookApi, animalsJourney, animalsPages }) => {
@@ -277,7 +239,6 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     await expect(animalsPages.overview.heading).toBeVisible();
 
     await animalsJourney.openTransporterFromOverview();
-    await animalsJourney.changeTransporter();
     await expect(transporter.transporter(tickedName)).toBeChecked();
   });
 
@@ -299,7 +260,6 @@ test.describe('Transporter list paging', { tag: '@duplicated-in-frontend' }, () 
     await expect(animalsPages.overview.heading).toBeVisible();
 
     await animalsJourney.openTransporterFromOverview();
-    await animalsJourney.changeTransporter();
 
     await expect(transporter.previousPageLink).toBeVisible();
     await expect(transporter.transporter(nameOnLaterPage)).toBeChecked();

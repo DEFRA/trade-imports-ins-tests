@@ -16,8 +16,6 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     await animalsJourney.saveTransporterFoundBySearch(name, name);
 
     await animalsJourney.openTransporterFromOverview();
-    await expect(animalsPages.transporter.selectedTransporter).toContainText(name);
-    await animalsJourney.changeTransporter();
     await animalsPages.transporter.searchBox.fill(name);
 
     await expect(animalsPages.transporter.transporter(name)).toBeChecked();
@@ -25,7 +23,7 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     await expect(animalsPages.transporter.rowStatusTag(name)).toHaveText('New');
   });
 
-  test('two transporters of one name: the saved one is checked after Change and the other is not', async ({
+  test('two transporters of one name: the saved one is checked on reopening and the other is not', async ({
     animalsJourney,
     animalsPages,
     addressBookApi,
@@ -40,15 +38,14 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     await animalsJourney.saveTransporterFoundBySearch(name, name, second.addressLine1);
 
     await animalsJourney.openTransporterFromOverview();
-    await expect(transporter.selectedTransporter).toContainText(second.addressLine1);
-    await animalsJourney.changeTransporter();
+    await transporter.searchBox.fill(name);
 
     await expect(transporter.radioOfRowAt(name, second.addressLine1)).toBeChecked();
     await expect(transporter.radioOfRowAt(name, first.addressLine1)).toHaveCount(1);
     await expect(transporter.radioOfRowAt(name, first.addressLine1)).not.toBeChecked();
   });
 
-  test('with a transporter saved, Back from its View details returns to the list reached by Change, with its radio checked', async ({
+  test('with a transporter saved, Back from its View details returns to the list left, with its radio checked', async ({
     pages,
     animalsJourney,
     animalsPages,
@@ -60,15 +57,14 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
 
     await animalsJourney.saveTransporterFoundBySearch(name, name);
     await animalsJourney.openTransporterFromOverview();
-    await animalsJourney.changeTransporter();
-    const listUrl = pages.page.url();
-    await animalsPages.transporter.searchBox.fill(name);
+    const transporterId = await animalsPages.transporter.transporter(name).getAttribute('value');
 
     await animalsPages.transporter.viewDetails(name);
     await expect(insPages.addressBookTransporterView.heading(name)).toBeVisible();
     await insPages.addressBookTransporterView.linkBack.click();
 
-    await expect(pages.page).toHaveURL(listUrl);
+    await expect(pages.page).toHaveURL(new RegExp(`/transporters\\?.*selected=${transporterId}&from=overview$`));
+    await animalsPages.transporter.searchBox.fill(name);
     await expect(animalsPages.transporter.transporter(name)).toBeChecked();
   });
 

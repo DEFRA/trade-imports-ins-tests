@@ -13,14 +13,13 @@ test.describe('Documents scan lifecycle', { tag: '@duplicated-in-frontend' }, ()
   test('infected upload: Virus found with an error summary that blocks Save and continue until the file is removed', async ({
     pages,
     animalsPages,
-    animalsJourney,
   }) => {
     test.slow();
     const infectedFileError = pages.page
       .getByText(`${eicarPdfUpload().name} cannot be used. Remove it and try again with a different file.`)
       .first();
 
-    const reference = await animalsPages.accompanyingDocuments.uploadInfectedDocumentAndWaitForVirusFound(async (row) => {
+    await animalsPages.accompanyingDocuments.uploadInfectedDocumentAndWaitForVirusFound(async (row) => {
       const { pending, text } = await firstScanStatus(row, 'Virus found');
       if (pending) {
         expect(text).not.toContain('View file');
@@ -34,7 +33,7 @@ test.describe('Documents scan lifecycle', { tag: '@duplicated-in-frontend' }, ()
     await animalsPages.accompanyingDocuments.saveAndContinue.click();
     await expect(infectedFileError).toBeVisible();
 
-    await animalsJourney.removeDocument(reference);
+    await animalsPages.accompanyingDocuments.removeButton(1).click();
     await animalsPages.accompanyingDocuments.saveAndContinue.click();
     await expect(animalsPages.addresses.heading).toBeVisible();
   });
@@ -71,7 +70,7 @@ test.describe('Documents scan lifecycle', { tag: '@duplicated-in-frontend' }, ()
     if (pending) {
       expect(text).not.toContain('View file');
     }
-    await expect(animalsPages.accompanyingDocuments.removeLink(reference)).toBeVisible();
+    await expect(animalsPages.accompanyingDocuments.removeButton(1)).toBeVisible();
 
     await animalsPages.accompanyingDocuments.saveAndReturnToOverview.click();
     await expect(animalsPages.overview.heading).toBeVisible();
