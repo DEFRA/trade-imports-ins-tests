@@ -10,29 +10,32 @@ FROM zaproxy/zap-stable:2.17.0 AS zap
 # auto-update only updates add-ons that are already installed).
 RUN rm -f /zap/plugin/client-alpha-*.zap
 
-FROM node:26.15.1-bookworm-slim AS node
+FROM eclipse-temurin:17.0.21.1_2-jre-jammy AS java
+
+FROM amazon/aws-cli:2.44.5 AS aws-cli
 
 FROM mcr.microsoft.com/playwright:v1.66.1-jammy
-
-# The Playwright image ships Node 26.15.0, which has the JSON.parse
-# vulnerability. Both images install the official Node build at the same path.
-COPY --from=node /usr/local/bin/node /usr/local/bin/node
 
 ENV TZ="Europe/London"
 ENV CI=true
 
 USER root
 
-# System dependencies needed by tests and tools (curl/zip/Java)
 RUN apt-get update -qq \
     && apt-get install -qqy \
     curl \
-    zip \
-    openjdk-17-jre-headless
+    zip
 
-RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
-    && unzip awscliv2.zip \
-    && ./aws/install
+ENV JAVA_HOME=/opt/java/openjdk
+COPY --from=java $JAVA_HOME $JAVA_HOME
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+
+COPY --from=aws-cli /usr/local/aws-cli /usr/local/aws-cli
+RUN ln -s /usr/local/aws-cli/v2/current/bin/aws /usr/local/bin/aws
+
+# Only CDP runs these, so fail the image build if either copy is broken.
+RUN java -version
+RUN aws --version
 
 # ZAP daemon for the security profile (see zap/README.md, entrypoint.sh) —
 # reuses the same image already proven locally, rather than a second install
@@ -42,9 +45,11 @@ ENV PATH="/zap:${PATH}"
 
 WORKDIR /app
 
-# Install Node dependencies from lockfile; skip lifecycle scripts for security
-COPY package*.json ./
-RUN npm ci --ignore-scripts
+# Install Node dependencies from lockfile; skip lifecycle scripts for security.
+# --engine-strict fails the build when the Playwright image's Node is older
+# than package.json's engines.
+COPY package*.json .npmrc ./
+RUN npm ci --ignore-scripts --engine-strict
 
 # Copy the rest of the project
 COPY . .
@@ -54,6 +59,3 @@ RUN chown -R pwuser:pwuser /app
 USER pwuser
 
 ENTRYPOINT [ "./entrypoint.sh" ]
-
-# AWS CLI v2 is linux/amd64; on Apple Silicon build with:
-#   docker build --platform=linux/amd64 .
