@@ -13,8 +13,20 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
     pages,
     insPages,
     runA11yScan,
+    animalsSeededJourney,
   }) => {
+    const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
+
     await test.step('Dashboard (populated list)', async () => {
+      await expect
+        .poll(
+          async () => {
+            await insPages.dashboard.open();
+            return insPages.dashboard.row(referenceNumber).count();
+          },
+          { timeout: timeouts.long },
+        )
+        .toBeGreaterThan(0);
       await expect(insPages.dashboard.dropdownSort).toBeVisible();
       await runA11yScan();
     });
