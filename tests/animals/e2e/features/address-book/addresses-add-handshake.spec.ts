@@ -1,4 +1,3 @@
-import { CONSIGNMENT_ADDRESSES } from '@domain/animals/constants/consignment-addresses-page';
 import { randomUUID } from 'node:crypto';
 import { test, expect } from '@fixtures';
 import { addressFormCountryNames } from '@resources/reference-data/reference-data';
@@ -148,9 +147,9 @@ test.describe('Add an address from the journey via INS', () => {
     );
 
     test(
-      `Cancel and return to hub on the INS add page reached from the ${role} picker lands on the Overview and saves no address`,
+      `Cancel and return to hub on the INS add page reached from the ${role} picker lands on the ${role} picker, saves no address and leaves Consignment addresses offering only the add link for that role`,
       { tag: ['@address-book', '@ins-frontend'] },
-      async ({ animalsJourney, animalsPages, insPages }) => {
+      async ({ animalsJourney, animalsPages, insPages, addressBookApi }) => {
         const addPage = insPages.addressBookAdd;
         const picker = animalsJourney.partyPicker(role);
         const details = newHandshakeAddress(role);
@@ -158,17 +157,12 @@ test.describe('Add an address from the journey via INS', () => {
         await arriveOnInsAddPageAndFill(animalsJourney, addPage, role, details);
         await addPage.linkCancelAndReturnToHub.click();
 
-        await expect(animalsPages.overview.heading).toBeVisible();
+        await expect(picker.heading).toBeVisible();
+        expect(await addressBookApi.listAddresses(details.name)).toEqual([]);
 
-        await animalsPages.overview.task(CONSIGNMENT_ADDRESSES).click();
+        await picker.linkBack.click();
         await expect(animalsPages.addresses.heading).toBeVisible();
         await expect(animalsPages.addresses.partyLinks(role)).toHaveText([AnimalsAddressesPage.addLinkName(role)]);
-
-        await animalsPages.addresses.addParty(role).click();
-        await expect(picker.heading).toBeVisible();
-        await picker.searchBox.fill(details.name);
-        await picker.searchButton.click();
-        await expect(picker.noMatchesMessage).toBeVisible();
       },
     );
   }
