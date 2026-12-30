@@ -235,18 +235,20 @@ test.describe('Add an address from the journey via INS', () => {
     },
   );
 
-  test(
-    'the INS add page reached from the Consignee picker opens on United Kingdom and lists Select a country first',
-    { tag: ['@address-book', '@ins-frontend'] },
-    async ({ animalsJourney, insPages }) => {
-      const addPage = insPages.addressBookAdd;
+  for (const role of ['Consignee', 'Importer', 'Place of destination'] as const) {
+    test(
+      `the INS add page reached from the ${role} picker lists Select a country then United Kingdom alone, with United Kingdom selected`,
+      { tag: ['@address-book', '@ins-frontend'] },
+      async ({ animalsJourney, insPages }) => {
+        const addPage = insPages.addressBookAdd;
 
-      await animalsJourney.toInsAddAddressFromPicker(addPage, 'Consignee');
+        await animalsJourney.toInsAddAddressFromPicker(addPage, role);
 
-      await expect(addPage.countryOptions.first()).toHaveText('Select a country');
-      await expect(addPage.selectedCountryOption).toHaveText('United Kingdom');
-    },
-  );
+        await expect(addPage.countryOptions).toHaveText(['Select a country', 'United Kingdom']);
+        await expect(addPage.selectedCountryOption).toHaveText('United Kingdom');
+      },
+    );
+  }
 
   for (const role of ['Place of origin', 'Consignor'] as const) {
     test(
@@ -346,7 +348,7 @@ test.describe('The country list on the INS add page reached from the journey', (
     skipUnlessComposeEnvironment("the list is the stub's MDM fixture, which only the compose stack is sure to serve");
   });
 
-  for (const role of ['Place of origin', 'Consignor', 'Consignee'] as const) {
+  for (const role of ['Place of origin', 'Consignor'] as const) {
     test(
       `the INS add page reached from the ${role} picker lists Select a country first, then every country reference data serves alphabetically, United Kingdom in its place`,
       { tag: ['@address-book', '@ins-frontend'] },

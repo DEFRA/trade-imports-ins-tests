@@ -15,12 +15,6 @@ export type PartyEditFields = {
 
 type NotificationPageClass = new (page: Page, slug: string) => NotificationPage;
 
-/**
- * Edits the copy of an address held on one notification — never the address
- * book record it was picked from. One page per role, all with the same form.
- * Applied over each journey's notification page so animals and plants share one
- * form and differ only in the set and service they run under.
- */
 export function withPartyEditForm(Base: NotificationPageClass) {
   return class PartyEditPage extends Base {
     readonly caption: string;
@@ -70,6 +64,10 @@ export function withPartyEditForm(Base: NotificationPageClass) {
       return this.page.getByLabel('Country', { exact: true });
     }
 
+    get countryOptions(): Locator {
+      return this.country.getByRole('option');
+    }
+
     get phone(): Locator {
       return this.page.getByLabel('Phone number', { exact: true });
     }
@@ -92,11 +90,7 @@ export function withPartyEditForm(Base: NotificationPageClass) {
       }
     }
 
-    /**
-     * Picks a country value the list does not offer, as a hand-crafted post would.
-     * The select only offers listed countries, so the option is added first.
-     */
-    async chooseUnlistedCountry(code: string): Promise<void> {
+    async addAndChooseCountryOption(code: string): Promise<void> {
       await this.country.evaluate((select, value) => {
         const option = document.createElement('option');
         option.value = value;
