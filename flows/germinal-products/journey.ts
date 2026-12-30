@@ -250,7 +250,6 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
-  /** Answers the open arrival page's five questions, from the germinal answers unless `answer` says otherwise, and leaves the page unsaved. */
   async fillArrivalDetails({
     date = germinalAnswers.arrivalDate,
     means = germinalAnswers.meansOfTransport.display,
@@ -276,7 +275,6 @@ export class GerminalProductsJourney {
     await this.germinalProductsPages.arrivalDetails.heading.waitFor({ ...pageLoadWait, state: 'hidden' });
   }
 
-  /** Answers every earlier page, then arrival details by the means given, and waits for the page Save and continue opens. */
   async toTransitCountries(): Promise<string> {
     const referenceNumber = await this.toArrivalDetails();
     await this.answerArrivalDetails(meansOfTransport.roadVehicle);
@@ -292,7 +290,6 @@ export class GerminalProductsJourney {
     return referenceNumber;
   }
 
-  /** Chooses the transporter every walk uses and waits for Upload documents. */
   async answerTransporter(): Promise<void> {
     await this.germinalProductsPages.transporter.chooseTransporter(germinalAnswers.transporter.display);
     await this.germinalProductsPages.transporter.saveAndContinue.click();

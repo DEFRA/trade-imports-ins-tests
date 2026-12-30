@@ -41,11 +41,10 @@ test.describe('Germinal products upload documents', () => {
     ]);
   });
 
-  test('states the attachment rules in the file hint', async ({ germinalProductsJourney, pages }) => {
+  test('states the attachment rules in the file hint', async ({ germinalProductsJourney, germinalProductsPages }) => {
     await germinalProductsJourney.toDocuments();
 
-    const hint = pages.page.locator('.govuk-hint', { hasText: 'Your file must be:' });
-    await expect(hint.getByRole('listitem')).toHaveText(FILE_HINT_ITEMS);
+    await expect(germinalProductsPages.accompanyingDocuments.fileHint.getByRole('listitem')).toHaveText(FILE_HINT_ITEMS);
   });
 
   test('opens by naming the ITAHC, then leads into the other documents and an expander holding the additional documents table', async ({
@@ -124,7 +123,6 @@ test.describe('Germinal products upload documents', () => {
   test('refuses Save and add another with nothing entered, listing the four errors in order and repeating each inline', async ({
     germinalProductsJourney,
     germinalProductsPages,
-    pages,
   }) => {
     await germinalProductsJourney.toDocuments();
     const documents = germinalProductsPages.accompanyingDocuments;
@@ -135,7 +133,7 @@ test.describe('Germinal products upload documents', () => {
     await expect(documents.errorSummary).toContainText('There is a problem');
     await expect(documents.errorSummary.getByRole('link')).toHaveText(messages);
     for (const message of messages) {
-      await expect(pages.page.locator('.govuk-error-message', { hasText: message })).toHaveCount(1);
+      await expect(documents.errorMessages.filter({ hasText: message })).toHaveCount(1);
     }
   });
 

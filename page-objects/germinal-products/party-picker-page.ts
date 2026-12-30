@@ -134,10 +134,4 @@ export class GerminalProductsPartyPickerPage extends NotificationPage {
     await this.search(name);
     await this.party(name).check();
   }
-
-  /** Ticks the named party's radio, then re-searches to commit it. */
-  async selectAndCommit(name: string): Promise<void> {
-    await this.select(name);
-    await this.search(name);
-  }
 }

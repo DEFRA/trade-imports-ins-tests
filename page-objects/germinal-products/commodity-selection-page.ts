@@ -2,7 +2,6 @@ import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 import { speciesLabel, type CommodityLine } from '@domain/germinal-products/constants/commodity-lines';
-import { resultsGroupCommodityNames } from '@domain/germinal-products/constants/commodity-names';
 import {
   GERMINAL_COMMODITY_INSET,
   GERMINAL_COMMODITY_SELECTION,
@@ -20,13 +19,6 @@ export class GerminalProductsCommoditySelectionPage extends NotificationPage {
 
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: GERMINAL_COMMODITY_SELECTION.heading });
-  }
-
-  get itahcInset(): Locator {
-    return this.page.getByText(
-      'You must submit a separate notification for every single ITAHC. You must also submit a notification for goods that do not need an ITAHC.',
-      { exact: true },
-    );
   }
 
   get healthCertificateInset(): Locator {
@@ -70,13 +62,12 @@ export class GerminalProductsCommoditySelectionPage extends NotificationPage {
     await this.searchButton.click();
   }
 
-  commodityGroupName(code: string): string {
-    const name = resultsGroupCommodityNames[code];
-    return name ? `${name} (${code})` : code;
+  commodityGroupLabel(code: string): string {
+    return code;
   }
 
   commodityGroup(code: string): Locator {
-    return this.page.getByRole('group', { name: this.commodityGroupName(code), exact: true });
+    return this.page.getByRole('group', { name: this.commodityGroupLabel(code), exact: true });
   }
 
   get commodityGroups(): Locator {
@@ -106,7 +97,7 @@ export class GerminalProductsCommoditySelectionPage extends NotificationPage {
   }
 
   selectedCommodityHeading(code: string): Locator {
-    return this.selectedSummary.getByText(`${this.commodityGroupName(code)}:`, { exact: true });
+    return this.selectedSummary.getByText(`${this.commodityGroupLabel(code)}:`, { exact: true });
   }
 
   speciesEntry(species: CommodityLine): Locator {
@@ -118,7 +109,7 @@ export class GerminalProductsCommoditySelectionPage extends NotificationPage {
 
   removeButtonFor(species: CommodityLine): Locator {
     return this.selectedSummary.getByRole('button', {
-      name: `Remove ${species.latinName} from ${this.commodityGroupName(species.commodityCode)}`,
+      name: `Remove ${species.latinName} from ${this.commodityGroupLabel(species.commodityCode)}`,
       exact: true,
     });
   }

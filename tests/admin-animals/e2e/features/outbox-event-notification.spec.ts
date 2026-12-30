@@ -6,7 +6,7 @@ import { ALL_COMMODITY_LINES, CHICKEN_FLOCK_LINE } from '@domain/animals/constan
 import { countryCodes } from '@domain/animals/constants/country-codes';
 import { aggregateIdFor, GBN_AG_EXCHANGED_DOCUMENT_KEYS, NOTIFICATION_SUBMITTED } from '@domain/animals/models/db/outbox-event-document';
 import { withOutbox } from '@adapters/db/animals-backend-outbox';
-import { actorWithNullableFields, EXPECTED_ACTOR } from '@flows/animals/outbox-actor';
+import { actorWithNullableFields, EXPECTED_ACTOR } from '@domain/animals/constants/outbox-actor';
 import { yesNoValues } from '@domain/shared/constants/yes-no-values';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 

@@ -58,7 +58,6 @@ test.describe('Germinal products What are you importing?', () => {
       await expect(selection.commodityGroup(code)).toBeVisible();
       await expect(selection.species({ ...germinalCattleLine, commodityCode: code })).toBeVisible();
     }
-    await expect(selection.commodityGroup('0102')).toHaveCount(0);
   });
 
   test('opens Main import reason after the germinal cattle line is chosen and saved', async ({

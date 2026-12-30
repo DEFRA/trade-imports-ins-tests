@@ -3,9 +3,6 @@ import { GERMINAL_REVIEW } from '@domain/germinal-products/constants/germinal-pr
 import { storedNotificationWithOutboxEvents } from '@adapters/db/animals-backend-notification';
 import { skipUnlessComposeEnvironment } from '@utils/playwright/environment';
 
-const GERMINAL_PRODUCTS_LABEL = 'Germinal products';
-const CERTIFIED_FOR_KEY = 'Certified for';
-
 test.describe('Germinal products certified for', () => {
   test('shows an Additional details card holding the one Certified for row, reading Germinal products with no Change link', async ({
     germinalProductsJourney,
@@ -16,9 +13,8 @@ test.describe('Germinal products certified for', () => {
     const view = germinalProductsPages.notificationView;
 
     const card = view.summaryCard(GERMINAL_REVIEW.additionalDetailsCard);
-    await expect(card.locator('.govuk-summary-list__row')).toHaveCount(1);
-    await expect(card.locator('.govuk-summary-list__key')).toHaveText(CERTIFIED_FOR_KEY);
-    await expect(card.locator('.govuk-summary-list__value')).toHaveText(GERMINAL_PRODUCTS_LABEL);
+    await expect(view.summaryKeys(card)).toHaveText([GERMINAL_REVIEW.certifiedForKey]);
+    await expect(view.summaryValue(card, GERMINAL_REVIEW.certifiedForKey)).toHaveText(GERMINAL_REVIEW.certifiedFor);
     await expect(card.getByRole('link')).toHaveCount(0);
   });
 

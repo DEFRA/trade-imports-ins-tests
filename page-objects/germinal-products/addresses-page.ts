@@ -5,9 +5,6 @@ import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
 export type PartyRole = 'Consignor' | 'Place of destination' | 'Place of origin' | 'Consignee' | 'Importer';
 
-const CPH_SECTION_HEADING = 'County parish holding (CPH) number';
-const PERMANENT_ADDRESS_SECTION_HEADING = 'Permanent address';
-
 const ADD_LINK_BY_ROLE: Record<PartyRole, string> = {
   Consignor: 'Add a consignor',
   'Place of destination': 'Add a place of destination',
@@ -102,46 +99,6 @@ export class GerminalProductsAddressesPage extends NotificationPage {
 
   removeParty(role: PartyRole): Locator {
     return this.partySection(role).getByRole('button', { name: `Remove ${role.toLowerCase()}`, exact: true });
-  }
-
-  get cphSection(): Locator {
-    return this.page.getByRole('region', { name: CPH_SECTION_HEADING, exact: true });
-  }
-
-  get cphLinks(): Locator {
-    return this.cphSection.getByRole('link');
-  }
-
-  get cphLinkNames(): { change: string } {
-    return { change: `Change ${CPH_SECTION_HEADING.toLowerCase()}` };
-  }
-
-  get cphNumberText(): Locator {
-    return this.cphSection.locator('.govuk-inset-text');
-  }
-
-  get addCph(): Locator {
-    return this.cphSection.getByRole('link', { name: 'Add a CPH number', exact: true });
-  }
-
-  get changeCph(): Locator {
-    return this.cphSection.getByRole('link', { name: 'Change' });
-  }
-
-  get permanentAddressSection(): Locator {
-    return this.page.getByRole('region', { name: PERMANENT_ADDRESS_SECTION_HEADING, exact: true });
-  }
-
-  get addPermanentAddress(): Locator {
-    return this.permanentAddressSection.getByRole('link', { name: 'Add a permanent address', exact: true });
-  }
-
-  get changePermanentAddress(): Locator {
-    return this.permanentAddressSection.getByRole('link', { name: 'Change' });
-  }
-
-  get permanentAddressText(): Locator {
-    return this.permanentAddressSection.locator('.govuk-inset-text');
   }
 
   get continueButton(): Locator {

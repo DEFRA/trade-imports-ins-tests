@@ -1,9 +1,10 @@
 import type { CommodityLine } from '@domain/germinal-products/constants/commodity-lines';
 import { type CountryCode, countryCodes } from '@domain/germinal-products/constants/country-codes';
 import { documentTypes } from '@domain/germinal-products/constants/document-types';
-import { meansOfTransport } from '@domain/germinal-products/constants/means-of-transport';
+import { DOCUMENT_ISSUE_DATE } from '@domain/germinal-products/constants/file-upload';
+import { MEANS_OF_TRANSPORT_REQUIRED_MESSAGE, meansOfTransport } from '@domain/germinal-products/constants/means-of-transport';
 import { pointOfEntries } from '@domain/germinal-products/constants/point-of-entries';
-import { transporters } from '@domain/germinal-products/constants/transporters';
+import { SELECT_TRANSPORTER_ERROR, transporters } from '@domain/germinal-products/constants/transporters';
 import {
   CONSIGNEE_NAME,
   CONSIGNOR_NAME,
@@ -61,7 +62,7 @@ export const germinalAnswers = {
 
 export const germinalItahcDocument: GerminalDocumentAnswer = {
   reference: 'GBHC1234567890',
-  issueDate: '03/01/2026',
+  issueDate: DOCUMENT_ISSUE_DATE,
   filePath: fileUploadPaths.safeFile1kbPdf,
   type: documentTypes.itahc,
 };
@@ -253,6 +254,9 @@ export const germinalIdentificationAnswers = {
   identificationMark: 'MARK-5521',
 } as const;
 
+const commodityDetailsTask = 'Commodity details';
+const identificationDetailsTask = 'Identification details';
+
 export const GERMINAL_OVERVIEW = {
   quantityRegion: 'Quantity summary',
   browserTitle: 'Overview - Import notification service - GOV.UK',
@@ -266,9 +270,9 @@ export const GERMINAL_OVERVIEW = {
   commodityTask: 'What are you importing?',
   importReasonTask: 'Main import reason',
   consignmentAddressesTask: 'Consignment addresses',
-  commodityDetailsTask: 'Commodity details',
-  identificationDetailsTask: 'Identification details',
-  consignmentTasks: ['Commodity details', 'Identification details'],
+  commodityDetailsTask,
+  identificationDetailsTask,
+  consignmentTasks: [commodityDetailsTask, identificationDetailsTask],
   transportTasks: ['Arrival details', 'Transit countries', 'Transport details'],
   completeStatus: 'Complete',
   toDoStatus: 'To do',
@@ -282,6 +286,7 @@ export const GERMINAL_REVIEW = {
   consignmentAddressesCard: 'Consignment addresses',
   commodityDetailsCard: 'Commodity details',
   temperatureKey: 'Temperature',
+  certifiedForKey: 'Certified for',
   certifiedFor: 'Germinal products',
   weightKey: 'Total gross weight',
   quantityKey: 'Quantity (unit/pieces)',
@@ -316,12 +321,12 @@ export const germinalBovineSemenWalk = {
 } as const;
 
 export const GERMINAL_SAVE_AND_RETURN_ERRORS = {
-  noCommoditySelected: 'Select a commodity',
-  noPurposeInInternalMarket: 'Select a purpose in the internal market',
-  quantityRequired: 'Enter the quantity',
+  noCommoditySelected: GERMINAL_COMMODITY_SELECTION.noCommoditySelectedError,
+  noPurposeInInternalMarket: GERMINAL_PURPOSE_ERROR,
+  quantityRequired: GERMINAL_COMMODITY_DETAILS.errors.quantityRequired,
   arrivalDateNotReal: 'Enter a real arrival date',
-  meansOfTransportRequired: 'Select a means of transport to the port of entry',
-  transporterRequired: 'Select a transporter from the list',
+  meansOfTransportRequired: MEANS_OF_TRANSPORT_REQUIRED_MESSAGE,
+  transporterRequired: SELECT_TRANSPORTER_ERROR,
   documentTypeRequired: 'Select a document type',
   dateOfIssueRequired: 'Enter a date of issue',
   documentFileRequired: 'Upload a document',

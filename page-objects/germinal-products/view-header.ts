@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 import { valueOfTerm } from '@page-objects/shared/summary-list';
 
 export const NOTIFICATION_REFERENCE_PATTERN = 'GBN-[A-Z]+-\\d{2}-[0-9A-Z]{6}';
@@ -54,29 +54,4 @@ export class ViewHeader {
   importReferenceValue(key: string): Locator {
     return valueOfTerm(this.importReferences, key);
   }
-
-  async expectDraftReview(referenceNumber?: string): Promise<void> {
-    if (referenceNumber) {
-      await expect(this.reference).toHaveText(referenceNumber);
-    } else {
-      await expect(this.reference).toBeVisible();
-    }
-    await expect(this.statusTag).toHaveText('Draft');
-  }
-}
-
-export async function expectNothingAboveReference(viewHeader: ViewHeader): Promise<void> {
-  await expect(viewHeader.reference.locator('xpath=preceding-sibling::*')).toHaveCount(0);
-}
-
-export async function expectImportReferencesAsText(
-  viewHeader: ViewHeader,
-  { referenceNumber, customsDocumentCode }: { referenceNumber: string; customsDocumentCode: string },
-): Promise<void> {
-  const importReferencesWarning =
-    'You must use the correct reference and code on the customs declaration or your consignment will be delayed.';
-  await expect(viewHeader.importReferencesWarning).toContainText(importReferencesWarning);
-  await expect(viewHeader.notificationReferenceValue).toHaveText(referenceNumber);
-  await expect(viewHeader.importReferenceValue('Customs document code')).toHaveText(customsDocumentCode);
-  await expect(viewHeader.importReferences.getByRole('button')).toHaveCount(0);
 }

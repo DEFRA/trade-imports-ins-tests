@@ -123,7 +123,7 @@ test.describe('Germinal products Identification details', () => {
     ]);
   });
 
-  test('stores every answer the journey captures, the commodity code and temperature on the commodity and the rest on its species line, and writes no outbox event', async ({
+  test('stores the commodity code and temperature on the commodity and the quantities and identification answers on its species line, and writes no outbox event', async ({
     germinalProductsJourney,
   }) => {
     test.slow();

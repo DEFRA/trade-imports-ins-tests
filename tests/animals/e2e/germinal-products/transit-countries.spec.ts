@@ -61,7 +61,7 @@ test.describe('Germinal products transit countries', () => {
     await expect(transit.country.field).toHaveCount(0);
   });
 
-  test('offers each country and territory the live-animals search offers, each territory named with its country', async ({
+  test('offers every reference data country and territory, each territory named with its country', async ({
     germinalProductsJourney,
     germinalProductsPages,
   }) => {

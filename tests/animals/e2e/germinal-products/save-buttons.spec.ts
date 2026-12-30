@@ -32,11 +32,11 @@ type PageCase = {
   pageObject: (pages: GerminalProductsPages) => NotificationPage;
   reach: (fixtures: Fixtures) => Promise<string>;
   reopen: (pages: GerminalProductsPages, referenceNumber: string) => Promise<void>;
-  refusal?: Refusal;
   enterValidAnswer: (fixtures: Fixtures) => Promise<void>;
   expectValidAnswerSaved: (fixtures: Fixtures) => Promise<void>;
-  slow?: boolean;
 };
+
+type RefusingPageCase = PageCase & { refusal: Refusal };
 
 const errors = GERMINAL_SAVE_AND_RETURN_ERRORS;
 const checks = germinalIdentificationChecks;
@@ -45,7 +45,21 @@ const unrealArrivalDate = '31/02/2026';
 const documentReference = 'ITAHC-0001';
 const transitCountry = countryCodes.eu.belgium.display;
 
-const pageCases: PageCase[] = [
+async function saveValidAnswerToOverviewAndExpectItKept(
+  { pageObject, reach, reopen, enterValidAnswer, expectValidAnswerSaved }: PageCase,
+  fixtures: Fixtures,
+): Promise<void> {
+  const referenceNumber = await reach(fixtures);
+  await enterValidAnswer(fixtures);
+
+  await pageObject(fixtures.pages).saveAndReturnToOverview.click();
+
+  await expect(fixtures.pages.overview.heading).toBeVisible();
+  await reopen(fixtures.pages, referenceNumber);
+  await expectValidAnswerSaved(fixtures);
+}
+
+const refusingPageCases: RefusingPageCase[] = [
   {
     page: 'What are you importing?',
     pageObject: (pages) => pages.commoditySelection,
@@ -166,16 +180,6 @@ const pageCases: PageCase[] = [
     },
   },
   {
-    page: 'Transit countries',
-    pageObject: (pages) => pages.transitedCountries,
-    reach: ({ journey }) => journey.toTransitCountries(),
-    reopen: (pages, referenceNumber) => pages.transitedCountries.open(referenceNumber),
-    enterValidAnswer: ({ pages }) => pages.transitedCountries.addCountry(transitCountry),
-    expectValidAnswerSaved: async ({ pages }) => {
-      await expect(pages.transitedCountries.addedCountryNames).toHaveText([transitCountry]);
-    },
-  },
-  {
     page: 'Transport details',
     pageObject: (pages) => pages.transporter,
     reach: ({ journey }) => journey.toTransporters(),
@@ -198,30 +202,41 @@ const pageCases: PageCase[] = [
       await expect(pages.transporter.transporter(germinalAnswers.transporter.display)).toBeChecked();
     },
   },
-  {
-    page: 'Upload documents',
-    pageObject: (pages) => pages.accompanyingDocuments,
-    reach: ({ journey }) => journey.toDocuments(),
-    reopen: (pages, referenceNumber) => pages.accompanyingDocuments.open(referenceNumber),
-    refusal: {
-      enterAnswer: async ({ pages }) => {
-        await pages.accompanyingDocuments.documentReference.fill(documentReference);
-      },
-      messages: [errors.documentTypeRequired, errors.dateOfIssueRequired, errors.documentFileRequired],
-      expectAnswerKept: async ({ pages }) => {
-        await expect(pages.accompanyingDocuments.documentReference).toHaveValue(documentReference);
-      },
-      expectNothingSaved: async ({ pages }) => {
-        await expect(pages.accompanyingDocuments.addedDocumentRows).toHaveCount(0);
-      },
-    },
-    enterValidAnswer: ({ pages }) => pages.accompanyingDocuments.uploadDocumentAndWaitForScan(germinalItahcDocument),
-    expectValidAnswerSaved: async ({ pages }) => {
-      await expect(pages.accompanyingDocuments.documentRow(germinalItahcDocument.reference)).toBeVisible();
-    },
-    slow: true,
-  },
 ];
+
+const transitCountriesCase: PageCase = {
+  page: 'Transit countries',
+  pageObject: (pages) => pages.transitedCountries,
+  reach: ({ journey }) => journey.toTransitCountries(),
+  reopen: (pages, referenceNumber) => pages.transitedCountries.open(referenceNumber),
+  enterValidAnswer: ({ pages }) => pages.transitedCountries.addCountry(transitCountry),
+  expectValidAnswerSaved: async ({ pages }) => {
+    await expect(pages.transitedCountries.addedCountryNames).toHaveText([transitCountry]);
+  },
+};
+
+const uploadDocumentsCase: RefusingPageCase = {
+  page: 'Upload documents',
+  pageObject: (pages) => pages.accompanyingDocuments,
+  reach: ({ journey }) => journey.toDocuments(),
+  reopen: (pages, referenceNumber) => pages.accompanyingDocuments.open(referenceNumber),
+  refusal: {
+    enterAnswer: async ({ pages }) => {
+      await pages.accompanyingDocuments.documentReference.fill(documentReference);
+    },
+    messages: [errors.documentTypeRequired, errors.dateOfIssueRequired, errors.documentFileRequired],
+    expectAnswerKept: async ({ pages }) => {
+      await expect(pages.accompanyingDocuments.documentReference).toHaveValue(documentReference);
+    },
+    expectNothingSaved: async ({ pages }) => {
+      await expect(pages.accompanyingDocuments.addedDocumentRows).toHaveCount(0);
+    },
+  },
+  enterValidAnswer: ({ pages }) => pages.accompanyingDocuments.uploadDocumentAndWaitForScan(germinalItahcDocument),
+  expectValidAnswerSaved: async ({ pages }) => {
+    await expect(pages.accompanyingDocuments.documentRow(germinalItahcDocument.reference)).toBeVisible();
+  },
+};
 
 test.describe('Germinal products Save and return to overview checks what Save and continue checks', () => {
   test('on Commodity details shows the same errors in the same order for a blank quantity, a weight of 0 and a weight over 1,000', async ({
@@ -259,44 +274,42 @@ test.describe('Germinal products Save and return to overview checks what Save an
     await expect(identification.errorSummaryLinks).toHaveText(expected);
   });
 
-  for (const { page, pageObject, reach, reopen, refusal, enterValidAnswer, expectValidAnswerSaved, slow } of pageCases) {
-    if (refusal) {
-      test(`on ${page} stays on the page with its refused answer's messages in the summary and inline, keeps what was entered and saves nothing`, async ({
-        germinalProductsJourney,
-        germinalProductsPages,
-      }) => {
-        const fixtures = { journey: germinalProductsJourney, pages: germinalProductsPages };
-        const pageUnderTest = pageObject(germinalProductsPages);
-        const referenceNumber = await reach(fixtures);
-        await refusal.enterAnswer(fixtures);
-
-        await pageUnderTest.saveAndReturnToOverview.click();
-
-        await expect(pageUnderTest.errorSummaryLinks).toHaveText(refusal.messages);
-        for (const message of refusal.messages) {
-          await expect(pageUnderTest.errorMessages.filter({ hasText: message })).toHaveCount(1);
-        }
-        await expect(germinalProductsPages.overview.heading).toHaveCount(0);
-        await refusal.expectAnswerKept(fixtures);
-
-        await reopen(germinalProductsPages, referenceNumber);
-        await refusal.expectNothingSaved(fixtures);
-      });
-    }
-
-    test(`on ${page} saves a valid answer and shows the overview`, async ({ germinalProductsJourney, germinalProductsPages }) => {
-      if (slow) {
-        test.slow();
-      }
+  for (const { page, pageObject, reach, reopen, refusal } of [...refusingPageCases, uploadDocumentsCase]) {
+    test(`on ${page} stays on the page with its refused answer's messages in the summary and inline, keeps what was entered and saves nothing`, async ({
+      germinalProductsJourney,
+      germinalProductsPages,
+    }) => {
       const fixtures = { journey: germinalProductsJourney, pages: germinalProductsPages };
+      const pageUnderTest = pageObject(germinalProductsPages);
       const referenceNumber = await reach(fixtures);
-      await enterValidAnswer(fixtures);
+      await refusal.enterAnswer(fixtures);
 
-      await pageObject(germinalProductsPages).saveAndReturnToOverview.click();
+      await pageUnderTest.saveAndReturnToOverview.click();
 
-      await expect(germinalProductsPages.overview.heading).toBeVisible();
+      await expect(pageUnderTest.errorSummaryLinks).toHaveText(refusal.messages);
+      for (const message of refusal.messages) {
+        await expect(pageUnderTest.errorMessages.filter({ hasText: message })).toHaveCount(1);
+      }
+      await expect(germinalProductsPages.overview.heading).toHaveCount(0);
+      await refusal.expectAnswerKept(fixtures);
+
       await reopen(germinalProductsPages, referenceNumber);
-      await expectValidAnswerSaved(fixtures);
+      await refusal.expectNothingSaved(fixtures);
     });
   }
+
+  for (const pageCase of [...refusingPageCases, transitCountriesCase]) {
+    test(`on ${pageCase.page} saves a valid answer and shows the overview`, async ({ germinalProductsJourney, germinalProductsPages }) => {
+      await saveValidAnswerToOverviewAndExpectItKept(pageCase, { journey: germinalProductsJourney, pages: germinalProductsPages });
+    });
+  }
+
+  test(`on ${uploadDocumentsCase.page} saves a valid answer and shows the overview`, async ({
+    germinalProductsJourney,
+    germinalProductsPages,
+  }) => {
+    test.slow();
+
+    await saveValidAnswerToOverviewAndExpectItKept(uploadDocumentsCase, { journey: germinalProductsJourney, pages: germinalProductsPages });
+  });
 });

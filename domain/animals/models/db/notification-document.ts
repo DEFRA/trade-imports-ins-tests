@@ -118,8 +118,7 @@ export type NotificationDocument = {
   fulfilments?: unknown[];
   /** Pre-amend snapshot of notification content. Present only during an in-flight amendment. */
   preAmendNotification?: NotificationContent;
-  /** The enum constant name the frontend's set id maps to, such as `GERMINAL_PRODUCTS`. Absent on a record stored with none. */
-  category?: string;
+  category?: 'GERMINAL_PRODUCTS' | 'LIVE_ANIMALS';
   status: string;
   created: Date;
   updated: Date;

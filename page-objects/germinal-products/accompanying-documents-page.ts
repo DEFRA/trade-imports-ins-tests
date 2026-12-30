@@ -1,12 +1,9 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 import { fileUploadTimeouts } from '@config/file-upload-timeouts';
 import { GERMINAL_DOCUMENTS, type GerminalDocumentAnswer } from '@domain/germinal-products/constants/germinal-products-pages';
+import { documentTypes } from '@domain/germinal-products/constants/document-types';
 import { NotificationPage } from '@page-objects/shared/base-page';
-import { DatePicker } from '@page-objects/shared/date-picker';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
-import { DOCUMENT_ISSUE_DATE } from '@domain/germinal-products/constants/file-upload';
-import { eicarPdfUpload } from '@utils/eicar-upload';
-import { timestampedReference } from '@utils/timestamped-reference';
 
 export class GerminalProductsAccompanyingDocumentsPage extends NotificationPage {
   constructor(page: Page) {
@@ -65,12 +62,12 @@ export class GerminalProductsAccompanyingDocumentsPage extends NotificationPage 
     return this.page.locator('input[type="file"]');
   }
 
-  get fileUploadButton(): Locator {
-    return this.page.locator('.govuk-file-upload-button');
+  get fileHint(): Locator {
+    return this.page.locator('.govuk-hint', { hasText: 'Your file must be:' });
   }
 
-  get dateOfIssuePicker(): DatePicker {
-    return new DatePicker(this.page, 'accompanyingDocumentDateOfIssue');
+  get fileUploadButton(): Locator {
+    return this.page.locator('.govuk-file-upload-button');
   }
 
   get dateOfIssue(): Locator {
@@ -79,10 +76,6 @@ export class GerminalProductsAccompanyingDocumentsPage extends NotificationPage 
 
   get saveAndAddAnother(): Locator {
     return this.page.getByRole('button', { name: 'Save and add another' });
-  }
-
-  get continueButton(): Locator {
-    return this.page.getByRole('button', { name: 'Continue' });
   }
 
   get fileUploadCard(): Locator {
@@ -117,32 +110,10 @@ export class GerminalProductsAccompanyingDocumentsPage extends NotificationPage 
     return this.page.getByRole('link', { name: `View file for document ${documentNumber}` });
   }
 
-  get fileFieldError(): Locator {
-    return this.page.locator('.govuk-form-group', { has: this.fileUpload }).locator('.govuk-error-message');
-  }
-
-  get addDocumentRefusedReason(): Locator {
-    return this.page.locator('#add-document-error');
-  }
-
-  get refreshStatus(): Locator {
-    return this.page.getByRole('link', { name: /Refresh/ });
-  }
-
   async uploadDocumentAndWaitForScan(document: GerminalDocumentAnswer): Promise<void> {
     await this.fillDocument(document.reference, document.issueDate, document.filePath, document.type);
     await this.saveAndAddAnother.click();
     await this.waitForScanComplete(document.reference);
-  }
-
-  async uploadInfectedDocumentAndWaitForVirusFound(checkWhileScanning: (row: Locator) => Promise<void> = async () => {}): Promise<string> {
-    const reference = timestampedReference('PWVIRUS');
-    await this.fillDocument(reference, DOCUMENT_ISSUE_DATE, eicarPdfUpload());
-    await this.saveAndAddAnother.click();
-    const row = this.documentRow(reference);
-    await checkWhileScanning(row);
-    await expect(row).toContainText('Virus found', { timeout: fileUploadTimeouts.virusScanComplete });
-    return reference;
   }
 
   async waitForScanComplete(reference: string): Promise<void> {
@@ -155,7 +126,7 @@ export class GerminalProductsAccompanyingDocumentsPage extends NotificationPage 
     reference: string,
     issueDate: string,
     file: Parameters<Locator['setInputFiles']>[0],
-    documentType: string = 'ITAHC',
+    documentType: string = documentTypes.itahc,
   ): Promise<void> {
     await this.documentReference.fill(reference);
     await this.documentType.selectOption(documentType);

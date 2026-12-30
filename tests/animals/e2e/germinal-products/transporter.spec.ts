@@ -63,7 +63,7 @@ test.describe('Germinal products transporter list page', () => {
 
     await expect(transporter.heading).toBeVisible();
     await expect(transporter.errorSummaryLinks).toHaveText([SELECT_TRANSPORTER_ERROR]);
-    await expect(transporter.listError).toContainText(SELECT_TRANSPORTER_ERROR);
+    await expect(transporter.radiosError('Select a transporter')).toContainText(SELECT_TRANSPORTER_ERROR);
   });
 
   test('saves a transporter ticked before a search left it off the list, and reopens with it checked', async ({

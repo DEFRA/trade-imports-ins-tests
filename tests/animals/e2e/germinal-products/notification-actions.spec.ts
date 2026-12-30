@@ -64,7 +64,7 @@ test.describe('Germinal products notification actions', () => {
     await germinalProductsPages.notificationView.viewHeader.btnAmend.click();
     await amend.confirmAmend.click();
     await expect(germinalProductsPages.notificationView.statusTag).toHaveText(GERMINAL_STATUS.amend);
-    expect(referenceNumber).toBe(germinalProductsPages.notificationView.referenceNumberFromUrl());
+    expect(germinalProductsPages.notificationView.referenceNumberFromUrl()).toBe(referenceNumber);
   });
 
   test('Cancel amend on the overview strip asks first and confirming returns to the view, submitted, with the submitted answers', async ({
@@ -99,9 +99,8 @@ test.describe('Germinal products notification actions', () => {
     await expect(pages.page).toHaveURL(germinalProductsPages.overview.expectedUrlPattern(copyReference));
 
     await germinalProductsJourney.openReviewFromOverview(copyReference);
-    await expect(
-      germinalProductsPages.notificationView.summaryCard(GERMINAL_REVIEW.additionalDetailsCard).locator('.govuk-summary-list__value'),
-    ).toHaveText(GERMINAL_REVIEW.certifiedFor);
+    const view = germinalProductsPages.notificationView;
+    await expect(view.summaryValue(view.additionalDetailsCard, GERMINAL_REVIEW.certifiedForKey)).toHaveText(GERMINAL_REVIEW.certifiedFor);
 
     await germinalProductsPages.consignmentDetails.open(copyReference);
     await expect(germinalProductsPages.consignmentDetails.temperature(germinalCommodityAnswers.temperature)).toBeChecked();

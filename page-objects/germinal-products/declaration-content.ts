@@ -16,8 +16,4 @@ export class DeclarationContent {
   get dateValue(): Locator {
     return this.page.getByRole('paragraph').filter({ hasText: 'Date of declaration:' }).getByRole('strong');
   }
-
-  get firstContentElement(): Locator {
-    return this.page.locator('main .govuk-grid-column-two-thirds > :first-child');
-  }
 }

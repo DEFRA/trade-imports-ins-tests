@@ -1,5 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
-import { NotificationPage, originOf } from '@page-objects/shared/base-page';
+import { NotificationPage } from '@page-objects/shared/base-page';
 import { pickerSearchBox, pickerSearchButton } from '@page-objects/germinal-products/address-picker-results';
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
@@ -40,17 +40,8 @@ export class GerminalProductsTransporterPage extends NotificationPage {
     return this.rowFor(name).getByRole('cell').nth(3);
   }
 
-  rowStatusTag(name: string): Locator {
-    return this.rowFor(name).locator('.govuk-tag');
-  }
-
   viewDetailsLink(name: string): Locator {
     return this.rowFor(name).getByRole('link', { name: `View details ${name}`, exact: true });
-  }
-
-  /** Follows View details out of the animals service, then completes any sign-in the receiving service asks for. */
-  async viewDetails(name: string): Promise<void> {
-    await this.leaveOriginThenSignIn(originOf('TRADE_IMPORTS_ANIMALS_FRONTEND_BASE_URL'), () => this.viewDetailsLink(name).click());
   }
 
   get searchBox(): Locator {
@@ -68,10 +59,6 @@ export class GerminalProductsTransporterPage extends NotificationPage {
   /** The name each listed row shows, in the order the rows are shown. */
   get listedTransporterNames(): Locator {
     return this.listedTransporters.locator('td:nth-child(2)');
-  }
-
-  get listError(): Locator {
-    return this.resultsGroup.locator('.govuk-error-message');
   }
 
   async chooseTransporter(name: string): Promise<void> {

@@ -105,8 +105,8 @@ export class GerminalProductsDashboardPage extends BasePage {
       try {
         await this.heading.waitFor({ state: 'visible', timeout: 5000 });
         await this.waitForNotificationList();
-      } catch {
-        console.warn('Auth retry triggered — initial sign-in did not land on dashboard within 5s');
+      } catch (err: unknown) {
+        console.warn('Auth retry triggered — initial sign-in did not land on dashboard within 5s', { err });
         await this.navigateToFrontend(this.expectedUrl);
         await this.signInWhenRequested(true);
         await this.heading.waitFor({ state: 'visible', timeout: 5000 });

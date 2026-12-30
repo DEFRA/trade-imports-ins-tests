@@ -67,7 +67,7 @@ test.describe('Germinal products bovine semen journey', () => {
     await germinalProductsJourney.openReviewFromOverview(referenceNumber);
     const view = pages.notificationView;
     await expect(view.summaryValue(view.originOfImportCard, 'Country of origin')).toHaveText(countryCodes.eu.netherlands.display);
-    await expect(view.summaryValue(view.additionalDetailsCard, 'Certified for')).toHaveText(GERMINAL_REVIEW.certifiedFor);
+    await expect(view.summaryValue(view.additionalDetailsCard, GERMINAL_REVIEW.certifiedForKey)).toHaveText(GERMINAL_REVIEW.certifiedFor);
     const block = view.speciesBlock(germinalCattleLine);
     await expect(view.summaryValue(block, GERMINAL_REVIEW.quantityKey)).toHaveText(walk.quantity);
     await expect(view.summaryValue(block, GERMINAL_REVIEW.packagesKey)).toHaveText(walk.packages);

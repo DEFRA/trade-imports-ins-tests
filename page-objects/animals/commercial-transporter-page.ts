@@ -11,11 +11,6 @@ export type CommercialTransporterDetails = {
   telephoneNumber: string;
 };
 
-/**
- * The commercial arm of the add route — the form a trader fills in for a
- * commercial transporter that is not on the list, giving its authorisation
- * number, name, address and contact details.
- */
 export class AnimalsCommercialTransporterPage extends NotificationPage {
   constructor(page: Page) {
     super(page, 'transporters/add/commercial');

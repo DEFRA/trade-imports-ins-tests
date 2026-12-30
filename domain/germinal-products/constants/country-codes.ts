@@ -1,9 +1,6 @@
-import { countryByCode, subdivisionByCode } from '@resources/reference-data/reference-data';
+import { countryByCode } from '@resources/reference-data/reference-data';
 
 export const countryCodes = {
-  subdivisions: {
-    canaryIslands: subdivisionByCode('ES-CN'),
-  },
   eu: {
     austria: countryByCode('AT'),
     belgium: countryByCode('BE'),
