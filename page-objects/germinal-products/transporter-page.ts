@@ -4,6 +4,10 @@ import { pickerSearchBox, pickerSearchButton } from '@page-objects/germinal-prod
 import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
 export class GerminalProductsTransporterPage extends NotificationPage {
+  protected override nextPageLinkName = 'Next';
+
+  protected override previousPageLinkName = 'Previous';
+
   constructor(page: Page) {
     super(page, 'transporters');
   }
@@ -64,6 +68,15 @@ export class GerminalProductsTransporterPage extends NotificationPage {
   /** The name each listed row shows, in the order the rows are shown. */
   get listedTransporterNames(): Locator {
     return this.listedTransporters.locator('td:nth-child(2)');
+  }
+
+  get listError(): Locator {
+    return this.resultsGroup.locator('.govuk-error-message');
+  }
+
+  async chooseTransporter(name: string): Promise<void> {
+    await this.searchBox.fill(name);
+    await this.transporter(name).check();
   }
 
   get addTransporter(): Locator {

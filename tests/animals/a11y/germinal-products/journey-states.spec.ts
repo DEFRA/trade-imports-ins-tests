@@ -128,10 +128,13 @@ test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@
     });
   });
 
-  test('arrival details, transit countries, the transporter list and Upload documents have no accessibility violations', async ({
+  test('arrival details, transit countries, the transporter list with nothing chosen, paginated and with a refused pick, the transporter type question, both add-transporter forms and Upload documents have no accessibility violations', async ({
+    addressBookApi,
     germinalProductsJourney,
+    germinalProductsPages,
     runA11yScan,
   }) => {
+    const { transporter, transporterAdd, privateTransporter, commercialTransporter } = germinalProductsPages;
     test.slow();
     await test.step('Arrival details', async () => {
       await germinalProductsJourney.toArrivalDetails();
@@ -143,9 +146,41 @@ test.describe(`Germinal products accessibility ${WCAG_STANDARD.name}`, { tag: '@
       await runA11yScan();
     });
 
-    await test.step('Transporter list', async () => {
+    await test.step('Transporter list with pagination', async () => {
+      await germinalProductsJourney.addTransportersPastOnePage(addressBookApi);
       await germinalProductsJourney.toTransporters();
+      await transporter.pagination.waitFor();
       await runA11yScan();
+    });
+
+    await test.step('Transporter list with a refused pick', async () => {
+      await transporter.saveAndContinue.click();
+      await transporter.errorSummary.waitFor();
+      await runA11yScan();
+    });
+
+    await test.step('Transporter type question', async () => {
+      await transporter.addTransporter.click();
+      await transporterAdd.heading.waitFor();
+      await runA11yScan();
+    });
+
+    await test.step('Add a private transporter', async () => {
+      await transporterAdd.transporterType('Private').check();
+      await transporterAdd.continueButton.click();
+      await privateTransporter.heading.waitFor();
+      await runA11yScan();
+    });
+
+    await test.step('Add a commercial transporter', async () => {
+      await privateTransporter.linkBack.click();
+      await transporterAdd.transporterType('Commercial').check();
+      await transporterAdd.continueButton.click();
+      await commercialTransporter.heading.waitFor();
+      await runA11yScan();
+      await commercialTransporter.linkBack.click();
+      await transporterAdd.linkBack.click();
+      await transporter.heading.waitFor();
     });
 
     await test.step('Upload documents', async () => {

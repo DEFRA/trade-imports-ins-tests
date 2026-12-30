@@ -48,6 +48,8 @@ export type SignInIdentity = { userId?: string; organisationSbi?: string };
 export type OpenOptions = SignInIdentity & { attemptSignIn?: boolean };
 export type OpenViewOptions = OpenOptions & { waitForReview?: boolean };
 
+type MarkedWindow = Window & { __noReloadMarker?: boolean };
+
 export class BasePage {
   constructor(protected readonly page: Page) {}
 
@@ -153,6 +155,16 @@ export class BasePage {
 
   get currentPaginationPageLink(): Locator {
     return this.pagination.locator('[aria-current="page"]');
+  }
+
+  async markDocument(): Promise<void> {
+    await this.page.evaluate(() => {
+      (window as MarkedWindow).__noReloadMarker = true;
+    });
+  }
+
+  async documentIsUnchanged(): Promise<boolean> {
+    return this.page.evaluate(() => (window as MarkedWindow).__noReloadMarker === true);
   }
 
   /** From page 1, follows Next until the target shows, waiting for each page to load; false once the last page passes without it. */

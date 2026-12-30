@@ -2,8 +2,6 @@ import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage, originOf } from '@page-objects/shared/base-page';
 import { pickerSearchBox, pickerSearchButton } from '@page-objects/animals/address-picker-results';
 
-type MarkedWindow = Window & { __noReloadMarker?: boolean };
-
 export class AnimalsTransporterPage extends NotificationPage {
   protected override nextPageLinkName = 'Next';
 
@@ -76,16 +74,6 @@ export class AnimalsTransporterPage extends NotificationPage {
   /** The name each listed row shows, in the order the rows are shown. */
   get listedTransporterNames(): Locator {
     return this.listedTransporters.locator('td:nth-child(2)');
-  }
-
-  async markDocument(): Promise<void> {
-    await this.page.evaluate(() => {
-      (window as MarkedWindow).__noReloadMarker = true;
-    });
-  }
-
-  async documentIsUnchanged(): Promise<boolean> {
-    return this.page.evaluate(() => (window as MarkedWindow).__noReloadMarker === true);
   }
 
   async chooseTransporter(name: string): Promise<void> {

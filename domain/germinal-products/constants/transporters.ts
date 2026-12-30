@@ -8,9 +8,17 @@ export const transporters = {
     addressLine1: '43 East Hague Extension',
     country: 'Switzerland',
   },
+  aberdeenLivestock: {
+    value: 'aberdeen-livestock',
+    display: 'Aberdeen Livestock Ltd',
+    addressLine1: '12 Harbour Road',
+    country: 'United Kingdom',
+  },
 } as const;
 
 export const SELECT_TRANSPORTER_ERROR = 'Select a transporter from the list';
+
+export const TRANSPORTERS_A_PAGE = 8;
 
 export type Transporter = (typeof transporters)[keyof typeof transporters];
 

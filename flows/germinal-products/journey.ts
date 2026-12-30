@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { expect, type Locator } from '@playwright/test';
+import type { AddressBookApiClient } from '@adapters/http/address-book-api-client';
 import { pageLoadWait } from '@config/timeouts';
 import {
   GERMINAL_OVERVIEW,
@@ -16,11 +18,14 @@ import { internalMarketPurposes } from '@domain/germinal-products/constants/inte
 import { type CommodityLine } from '@domain/germinal-products/constants/commodity-lines';
 import { type MeansOfTransport, meansOfTransport } from '@domain/germinal-products/constants/means-of-transport';
 import { type PointOfEntry } from '@domain/germinal-products/constants/point-of-entries';
+import { TRANSPORTERS_A_PAGE } from '@domain/germinal-products/constants/transporters';
 import { GERMINAL_PRODUCTS } from '@domain/ins/constants/notification-types';
 import type { JourneyContext } from '@flows/shared/journey-context';
+import { addressBookCommercialTransporterRequest } from '@domain/ins/constants/address-book-transporters';
 import type { GerminalProductsPages } from '@page-objects';
 import type { PartyRole } from '@page-objects/germinal-products/addresses-page';
 import type { GerminalProductsPartyPickerPage } from '@page-objects/germinal-products/party-picker-page';
+import type { PrivateTransporterDetails } from '@page-objects/germinal-products/private-transporter-page';
 import type { InsAddressBookAddPage } from '@page-objects/ins/address-book/add-page';
 import type { InsNotificationTypePage } from '@page-objects/ins/notification-type-page';
 import { timestampedReference } from '@utils/timestamped-reference';
@@ -289,9 +294,65 @@ export class GerminalProductsJourney {
 
   /** Chooses the transporter every walk uses and waits for Upload documents. */
   async answerTransporter(): Promise<void> {
-    await this.germinalProductsPages.transporter.transporter(germinalAnswers.transporter.display).check();
+    await this.germinalProductsPages.transporter.chooseTransporter(germinalAnswers.transporter.display);
     await this.germinalProductsPages.transporter.saveAndContinue.click();
     await this.germinalProductsPages.accompanyingDocuments.heading.waitFor(pageLoadWait);
+  }
+
+  /** Opens the transporter list from the open overview. */
+  async openTransporterFromOverview(): Promise<void> {
+    await this.germinalProductsPages.overview.task('Transport details').click();
+    await this.germinalProductsPages.transporter.heading.waitFor(pageLoadWait);
+  }
+
+  /** From the open transporter list, adds a private transporter and waits for the list again. */
+  async addPrivateTransporterFromList(details: PrivateTransporterDetails): Promise<void> {
+    const { transporter, transporterAdd, privateTransporter } = this.germinalProductsPages;
+    await transporter.addTransporter.click();
+    await transporterAdd.heading.waitFor(pageLoadWait);
+    await transporterAdd.transporterType('Private').check();
+    await transporterAdd.continueButton.click();
+    await privateTransporter.heading.waitFor(pageLoadWait);
+    await privateTransporter.fill(details);
+    await privateTransporter.saveAndContinue.click();
+    await transporter.heading.waitFor(pageLoadWait);
+  }
+
+  /** Adds one more commercial transporter than fit on a page, all carrying the returned search token. */
+  async addTransportersPastOnePage(addressBookApi: AddressBookApiClient): Promise<string> {
+    const token = `Paged${randomUUID().slice(0, 8)}`;
+    for (let position = 1; position <= TRANSPORTERS_A_PAGE + 1; position += 1) {
+      await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(`Paged Haulage ${position} ${token}`));
+    }
+    return token;
+  }
+
+  /** Adds one commercial transporter whose name holds the returned search token. */
+  async addTransporterWithUniqueName(addressBookApi: AddressBookApiClient): Promise<{ name: string; token: string }> {
+    const token = `Searched${randomUUID().slice(0, 8)}`;
+    const name = `Searched Haulage ${token}`;
+    await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(name));
+    return { name, token };
+  }
+
+  async searchForTokenAndWaitForItsRows(token: string): Promise<void> {
+    const { transporter } = this.germinalProductsPages;
+    await transporter.searchBox.fill(token);
+    await expect(transporter.listedTransporterNames.first().locator('strong')).toHaveText(token);
+  }
+
+  /** Returns the name of the transporter ticked on the first page of a search, now showing the next page. */
+  async toTransporterListPageTwoWithFirstRowTicked(addressBookApi: AddressBookApiClient): Promise<string> {
+    const { transporter } = this.germinalProductsPages;
+    const token = await this.addTransportersPastOnePage(addressBookApi);
+    await this.toTransporters();
+    await this.searchForTokenAndWaitForItsRows(token);
+    await expect(transporter.listedTransporters).toHaveCount(TRANSPORTERS_A_PAGE);
+    const tickedName = (await transporter.listedTransporterNames.first().innerText()).trim();
+    await transporter.transporter(tickedName).check();
+    await transporter.nextPageLink.click();
+    await expect(transporter.previousPageLink).toBeVisible();
+    return tickedName;
   }
 
   /** Saves the transit countries page as it stands and waits for the transporter list. */

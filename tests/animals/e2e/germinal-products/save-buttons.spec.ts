@@ -184,14 +184,16 @@ const pageCases: PageCase[] = [
       enterAnswer: async () => {},
       messages: [errors.transporterRequired],
       expectAnswerKept: async ({ pages }) => {
+        await pages.transporter.searchBox.fill(germinalAnswers.transporter.display);
         await expect(pages.transporter.rowFor(germinalAnswers.transporter.display)).toBeVisible();
         await expect(pages.transporter.transporter(germinalAnswers.transporter.display)).not.toBeChecked();
       },
       expectNothingSaved: async ({ pages }) => {
+        await pages.transporter.searchBox.fill(germinalAnswers.transporter.display);
         await expect(pages.transporter.transporter(germinalAnswers.transporter.display)).not.toBeChecked();
       },
     },
-    enterValidAnswer: ({ pages }) => pages.transporter.transporter(germinalAnswers.transporter.display).check(),
+    enterValidAnswer: ({ pages }) => pages.transporter.chooseTransporter(germinalAnswers.transporter.display),
     expectValidAnswerSaved: async ({ pages }) => {
       await expect(pages.transporter.transporter(germinalAnswers.transporter.display)).toBeChecked();
     },
