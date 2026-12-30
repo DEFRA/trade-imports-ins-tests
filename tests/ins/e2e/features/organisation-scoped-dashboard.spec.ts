@@ -1,7 +1,6 @@
 import { test, expect } from '@fixtures';
 import { COLD_START } from '@fixtures/auth-state';
 import { createInsPages } from '@page-objects';
-import { timeouts } from '@config/timeouts';
 import { users } from '@config/users';
 
 test.describe(
@@ -13,7 +12,7 @@ test.describe(
     test('the INS notification list returns none of this notification to another organisation searching by its reference', async ({
       animalsJourney,
       journeyContext,
-      insNotificationApi,
+      insJourney,
       otherOrganisationInsNotificationApi,
     }) => {
       test.slow();
@@ -21,11 +20,7 @@ test.describe(
       await animalsJourney.submitNotification();
       const referenceNumber = journeyContext.referenceNumber;
 
-      await expect
-        .poll(() => insNotificationApi.countByReference(referenceNumber), {
-          timeout: timeouts.long,
-        })
-        .toBe(1);
+      await insJourney.waitUntilNotificationListed(referenceNumber);
 
       expect(await otherOrganisationInsNotificationApi.countByReference(referenceNumber)).toBe(0);
     });
@@ -34,23 +29,14 @@ test.describe(
       browser,
       animalsJourney,
       journeyContext,
-      insPages,
-      insNotificationApi,
+      insJourney,
     }) => {
       test.slow();
 
       await animalsJourney.submitNotification();
       const referenceNumber = journeyContext.referenceNumber;
 
-      await expect
-        .poll(() => insNotificationApi.countByReference(referenceNumber), {
-          timeout: timeouts.long,
-        })
-        .toBe(1);
-
-      await insPages.dashboard.open();
-      await insPages.dashboard.searchForReference(referenceNumber);
-      await expect(insPages.dashboard.row(referenceNumber)).toHaveCount(1);
+      await insJourney.toDashboardSearchFor(referenceNumber);
 
       const otherOrganisationContext = await browser.newContext({ storageState: COLD_START });
       try {

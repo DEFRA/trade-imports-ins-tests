@@ -1,4 +1,7 @@
+import { expect } from '@playwright/test';
 import type { InsPages, SharedPages } from '@page-objects';
+import type { InsNotificationApiClient } from '@adapters/http/ins-notification-api-client';
+import { timeouts } from '@config/timeouts';
 import type { OpenOptions } from '@page-objects/shared/base-page';
 import type { AddressDetails } from '@page-objects/ins/address-book/form-page';
 import type { PrivateTransporterDetails } from '@page-objects/ins/address-book/private-transporter-page';
@@ -17,7 +20,27 @@ export class InsJourney {
   constructor(
     private readonly insPages: InsPages,
     private readonly pages: SharedPages,
+    private readonly insNotificationApi: InsNotificationApiClient,
   ) {}
+
+  /** Waits until the end-to-end organisation's INS notification list holds exactly one notification with this reference. */
+  async waitUntilNotificationListed(referenceNumber: string): Promise<void> {
+    await expect.poll(() => this.insNotificationApi.countByReference(referenceNumber), { timeout: timeouts.long }).toBe(1);
+  }
+
+  /** Opens the INS dashboard once INS lists the notification with this reference, so the list it opens on is not empty. */
+  async toPopulatedDashboard(referenceNumber: string): Promise<void> {
+    await this.waitUntilNotificationListed(referenceNumber);
+    await this.insPages.dashboard.open();
+  }
+
+  /** Searches the INS dashboard for this reference once INS lists it, and expects exactly one row for it. */
+  async toDashboardSearchFor(referenceNumber: string): Promise<void> {
+    await this.waitUntilNotificationListed(referenceNumber);
+    await this.insPages.dashboard.open();
+    await this.insPages.dashboard.searchForReference(referenceNumber);
+    await expect(this.insPages.dashboard.row(referenceNumber)).toHaveCount(1);
+  }
 
   /** Opens the address type page signed out and waits for the Government Gateway sign-in page it sends the browser to. */
   async toSignInFromAddressType(): Promise<void> {

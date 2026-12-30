@@ -1,6 +1,5 @@
 import { test, expect, WCAG_STANDARD } from '@fixtures/a11y';
 import { dashboardSortValues } from '@domain/ins/constants/dashboard-sort-values';
-import { timeouts } from '@config/timeouts';
 
 const noMatchReferenceNumber = 'GBN-AG-26-ZZZZZZ';
 
@@ -12,21 +11,14 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
   test('the dashboard has no accessibility violations in its default and sorted views, and the not found page has none', async ({
     pages,
     insPages,
+    insJourney,
     runA11yScan,
     animalsSeededJourney,
   }) => {
     const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
     await test.step('Dashboard (populated list)', async () => {
-      await expect
-        .poll(
-          async () => {
-            await insPages.dashboard.open();
-            return insPages.dashboard.row(referenceNumber).count();
-          },
-          { timeout: timeouts.long },
-        )
-        .toBeGreaterThan(0);
+      await insJourney.toPopulatedDashboard(referenceNumber);
       await expect(insPages.dashboard.dropdownSort).toBeVisible();
       await runA11yScan();
     });
@@ -44,19 +36,16 @@ test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
     });
   });
 
-  test('the dashboard has no accessibility violations when searched', async ({ insPages, runA11yScan, animalsSeededJourney }) => {
+  test('the dashboard has no accessibility violations when searched', async ({
+    insPages,
+    insJourney,
+    runA11yScan,
+    animalsSeededJourney,
+  }) => {
     const referenceNumber = await animalsSeededJourney.createSubmittedNotification();
 
     await test.step('Dashboard (search match)', async () => {
-      await expect
-        .poll(
-          async () => {
-            await insPages.dashboard.searchForReference(referenceNumber);
-            return insPages.dashboard.row(referenceNumber).count();
-          },
-          { timeout: timeouts.long },
-        )
-        .toBeGreaterThan(0);
+      await insJourney.toDashboardSearchFor(referenceNumber);
       await runA11yScan();
     });
 
