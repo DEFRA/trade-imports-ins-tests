@@ -28,14 +28,6 @@ updates:
           - 'typescript-eslint'
           - '@typescript-eslint/*'
 
-      # @vitest/coverage-v8 and the other @vitest packages pin the exact
-      # vitest version they were released with.
-      vitest:
-        applies-to: version-updates
-        patterns:
-          - 'vitest'
-          - '@vitest/*'
-
       # One rolling PR for every other patch and minor bump. Majors match no
       # group, so Dependabot raises each one on its own: they are the
       # likeliest to break, and the nightly job reads their changelogs before
@@ -131,5 +123,34 @@ updates:
     # Check for updates on this schedule, local time
     schedule:
       interval: daily
+      time: '10:30'
+      timezone: 'Europe/London'
+
+  # Update the images Dockerfiles are built from
+  - package-ecosystem: docker
+    directory: /
+    open-pull-requests-limit: 10
+
+    # A set moves these images with the packages they must match, so
+    # Dependabot proposes no update for them.
+    ignore:
+      # playwright
+      # The frontends record traces that the tests repo and tim read, and a
+      # trace from one Playwright version will not open in another, so every
+      # repo moves to the same version on one branch name.
+      - dependency-name: 'playwright'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+
+    # Wait 7 days after a release before proposing it, so a broken release is
+    # usually withdrawn first.
+    cooldown:
+      default-days: 7
+
+    # Check for updates on this schedule, local time
+    schedule:
+      interval: weekly
       time: '10:30'
       timezone: 'Europe/London'

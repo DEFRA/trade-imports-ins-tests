@@ -716,14 +716,6 @@ Ensure TypeScript is properly installed and `tsconfig.json` is configured correc
 
 Raise the run-wide timeout in `playwright.config.ts`. Raise a single test's timeout with `setTestTimeout` from `@utils/playwright/test-timeout`, which leaves a test with no timeout, as in debug mode, with none.
 
-### Apple Silicon Docker build fails
-
-Build with `--platform=linux/amd64` due to the AWS CLI v2 dependency:
-
-```bash
-docker build --platform=linux/amd64 .
-```
-
 ## Resources
 
 - [Playwright Documentation](https://playwright.dev/)
