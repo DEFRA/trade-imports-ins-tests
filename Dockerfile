@@ -10,7 +10,7 @@ FROM zaproxy/zap-stable:2.17.0 AS zap
 # auto-update only updates add-ons that are already installed).
 RUN rm -f /zap/plugin/client-alpha-*.zap
 
-FROM eclipse-temurin:17.0.21.1_2-jre-jammy AS java
+FROM eclipse-temurin:22.0.2_9-jre-jammy AS java
 
 FROM amazon/aws-cli:2.44.8 AS aws-cli
 
