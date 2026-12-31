@@ -8,19 +8,32 @@ import { INS_SESSION_COOKIE, INS_SIGNIN_BINDING_COOKIE, STACK_SESSION_SEALING_KE
 
 test.use({ storageState: COLD_START });
 
+const callbackPath = '/auth/next/callback';
+
+const nextCallbackResponse = (page: Page): Promise<Response> =>
+  page.waitForResponse((response) => response.url().startsWith(`${getRoutingProxyBaseUrl()}${callbackPath}`));
+
+const expectRedirectedToTheProxyRoot = async (callback: Response) => {
+  expect({ status: callback.status(), location: await callback.headerValue('location') }).toEqual({
+    status: 302,
+    location: `${getRoutingProxyBaseUrl()}/`,
+  });
+};
+
 test.describe('Signing in through the INS auth service', { tag: ['@compose', '@idm'] }, () => {
-  test('Luke signs in through the routing proxy and returns to it holding the session cookie and no binding cookie', async ({
+  test('Luke signs in through the routing proxy, is sent back to its root, and holds the session cookie and no binding cookie', async ({
     pages,
     insPages,
   }) => {
     const signInStart = insPages.authNextSignInStart;
     const base64Url = '[\\w-]+';
     const sealingKeyVersionThenSealedSession = new RegExp(`^${STACK_SESSION_SEALING_KEY_VERSION}\\.${base64Url}$`);
+    const callback = nextCallbackResponse(pages.page);
 
     await signInStart.open();
     await pages.idmStubSignIn.signInAs(IDM_STUB_USERS.lukeSkywalker.email);
 
-    await expect(pages.page).toHaveURL(`${getRoutingProxyBaseUrl()}/`);
+    await expectRedirectedToTheProxyRoot(await callback);
     const session = await routingProxyCookie(pages.page.context(), INS_SESSION_COOKIE);
     expect(await routingProxyCookie(pages.page.context(), INS_SIGNIN_BINDING_COOKIE)).toBeUndefined();
     expect(session).toMatchObject({ path: '/', secure: true, httpOnly: true, sameSite: 'Lax' });
@@ -80,10 +93,6 @@ test.describe('Loading a page on a live INS session', { tag: ['@compose', '@idm'
 
 test.describe('Refused callbacks', { tag: ['@compose', '@idm'] }, () => {
   const luke = IDM_STUB_USERS.lukeSkywalker;
-  const callbackPath = '/auth/next/callback';
-
-  const nextCallbackResponse = (page: Page): Promise<Response> =>
-    page.waitForResponse((response) => response.url().startsWith(`${getRoutingProxyBaseUrl()}${callbackPath}`));
 
   const cookiesSetBy = async (response: Response) =>
     (await response.headersArray())
@@ -107,11 +116,12 @@ test.describe('Refused callbacks', { tag: ['@compose', '@idm'] }, () => {
     insPages,
   }) => {
     const signInStart = insPages.authNextSignInStart;
-    const firstCallback = pages.page.waitForRequest(`${getRoutingProxyBaseUrl()}${callbackPath}?*`);
+    const firstCallback = nextCallbackResponse(pages.page);
     await signInStart.open();
     await pages.idmStubSignIn.signInAs(luke.email);
-    const completedCallbackUrl = (await firstCallback).url();
-    await expect(pages.page).toHaveURL(`${getRoutingProxyBaseUrl()}/`);
+    const completedCallback = await firstCallback;
+    const completedCallbackUrl = completedCallback.url();
+    await expectRedirectedToTheProxyRoot(completedCallback);
 
     const repeatedCallback = nextCallbackResponse(pages.page);
     await pages.page.goto(completedCallbackUrl);
