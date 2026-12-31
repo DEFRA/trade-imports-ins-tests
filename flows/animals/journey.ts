@@ -482,17 +482,19 @@ export class AnimalsJourney {
     await this.animalsPages.transporter.heading.waitFor(pageLoadWait);
   }
 
-  async saveTransporterFoundBySearch(searchTerm: string, name: string, addressText?: string): Promise<void> {
+  async toTransporterListWithSavedTransporter(name: string): Promise<void> {
     const { transporter, overview } = this.animalsPages;
     await this.startNotification();
     await this.answerCommodity();
     await this.reachTransporterFromHub();
-    await transporter.searchBox.fill(searchTerm);
-    const radio = addressText ? transporter.radioOfRowAt(name, addressText) : transporter.transporter(name);
+    await transporter.searchBox.fill(name);
+    const radio = transporter.transporter(name);
     await expect(radio).toHaveCount(1);
     await radio.check();
     await transporter.saveAndReturnToOverview.click();
     await overview.heading.waitFor(pageLoadWait);
+    await this.openTransporterFromOverview();
+    await transporter.searchBox.fill(name);
   }
 
   async saveTransporterDetailsToOverview(form: { saveAndContinue: Locator }): Promise<void> {

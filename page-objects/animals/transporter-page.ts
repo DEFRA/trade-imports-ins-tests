@@ -84,9 +84,4 @@ export class AnimalsTransporterPage extends NotificationPage {
   get addTransporter(): Locator {
     return this.page.getByRole('button', { name: 'Add a transporter' });
   }
-
-  /** The radio of the listed row with this name and an address that includes `addressText`, for names more than one row shares. */
-  radioOfRowAt(name: string, addressText: string): Locator {
-    return this.rowFor(name).filter({ hasText: addressText }).getByRole('radio');
-  }
 }

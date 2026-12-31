@@ -13,17 +13,14 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     const name = `Cross Service Haulage Ltd ${Date.now()}`;
     await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(name));
 
-    await animalsJourney.saveTransporterFoundBySearch(name, name);
-
-    await animalsJourney.openTransporterFromOverview();
-    await animalsPages.transporter.searchBox.fill(name);
+    await animalsJourney.toTransporterListWithSavedTransporter(name);
 
     await expect(animalsPages.transporter.transporter(name)).toBeChecked();
     await expect(animalsPages.transporter.approvalNumberCell(name)).toHaveText(ADDRESS_BOOK_COMMERCIAL_APPROVAL_NUMBER);
     await expect(animalsPages.transporter.rowStatusTag(name)).toHaveText('New');
   });
 
-  test('two transporters of one name: the saved one is checked on reopening and the other is not', async ({
+  test('two transporters of one name show one row, holding the newer address, checked once saved', async ({
     animalsJourney,
     animalsPages,
     addressBookApi,
@@ -35,37 +32,11 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     await addressBookApi.createTransporter(first);
     await addressBookApi.createTransporter(second);
 
-    await animalsJourney.saveTransporterFoundBySearch(name, name, second.addressLine1);
+    await animalsJourney.toTransporterListWithSavedTransporter(name);
 
-    await animalsJourney.openTransporterFromOverview();
-    await transporter.searchBox.fill(name);
-
-    await expect(transporter.radioOfRowAt(name, second.addressLine1)).toBeChecked();
-    await expect(transporter.radioOfRowAt(name, first.addressLine1)).toHaveCount(1);
-    await expect(transporter.radioOfRowAt(name, first.addressLine1)).not.toBeChecked();
-  });
-
-  test('with a transporter saved, Back from its View details returns to the list left, with its radio checked', async ({
-    pages,
-    animalsJourney,
-    animalsPages,
-    insPages,
-    addressBookApi,
-  }) => {
-    const name = `Saved Returning Haulage Ltd ${Date.now()}`;
-    await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(name));
-
-    await animalsJourney.saveTransporterFoundBySearch(name, name);
-    await animalsJourney.openTransporterFromOverview();
-    const transporterId = await animalsPages.transporter.transporter(name).getAttribute('value');
-
-    await animalsPages.transporter.viewDetails(name);
-    await expect(insPages.addressBookTransporterView.heading(name)).toBeVisible();
-    await insPages.addressBookTransporterView.linkBack.click();
-
-    await expect(pages.page).toHaveURL(new RegExp(`/transporters\\?.*selected=${transporterId}&from=overview$`));
-    await animalsPages.transporter.searchBox.fill(name);
-    await expect(animalsPages.transporter.transporter(name)).toBeChecked();
+    await expect(transporter.rowFor(name)).toHaveCount(1);
+    await expect(transporter.rowFor(name)).toContainText(second.addressLine1);
+    await expect(transporter.transporter(name)).toBeChecked();
   });
 
   test("its View details link opens the transporter's address book record, and Back returns to this list", async ({

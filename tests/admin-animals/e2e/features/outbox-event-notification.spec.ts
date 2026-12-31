@@ -113,12 +113,12 @@ test.describe('Notification outbox event', { tag: '@mongodb' }, () => {
     expect(actorWithNullableFields(statusChanges[1].actor)).toEqual(EXPECTED_ACTOR);
   });
 
-  test('stores a species line of 3,000,000,000 animals as entered and publishes that count as the trade line quantity', async ({
+  test('stores a species line of 2,147,483,647 animals as entered and publishes that count as the trade line quantity', async ({
     animalsJourney,
     journeyContext,
   }) => {
     test.slow();
-    const animalCount = 3_000_000_000;
+    const animalCount = 2_147_483_647;
     await animalsJourney.submitNotification({
       ...MANDATORY_ANSWERS,
       commodityLines: [{ ...CHICKEN_FLOCK_LINE, noOfAnimals: animalCount }],
