@@ -45,10 +45,6 @@ export class InsNotificationTypePage extends BasePage {
     return this.page.locator('.govuk-hint');
   }
 
-  get phaseBanner(): Locator {
-    return this.page.locator('.govuk-phase-banner').filter({ hasText: 'Alpha' });
-  }
-
   async open({ attemptSignIn = true, ...identity }: OpenOptions = {}): Promise<void> {
     await this.navigateToInsFrontend(this.expectedUrl);
     await this.signInWhenRequested(attemptSignIn, identity);

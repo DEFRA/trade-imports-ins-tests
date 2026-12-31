@@ -7,7 +7,7 @@ import {
   govukConditionalRevealRadioOnOrigin,
   govukConditionalRevealRadiosOnReason,
   govukFileUploadButtonOnDocuments,
-} from '@utils/a11y-exclusions';
+} from '@page-objects/animals/a11y-exclusions';
 
 test.describe(`Accessibility ${WCAG_STANDARD.name}`, { tag: '@a11y' }, () => {
   test.beforeEach(async ({ animalsJourney }) => {

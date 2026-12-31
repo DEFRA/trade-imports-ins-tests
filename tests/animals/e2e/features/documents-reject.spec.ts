@@ -1,7 +1,7 @@
 import { test, expect } from '@fixtures';
 import { EMPTY_DOCUMENT_LIST_CARD_TEXT } from '@page-objects/animals/accompanying-documents-page';
 import { writeSyntheticFile } from '@utils/synthetic-file-writer';
-import { ABOVE_MAX_FILE_SIZE_BYTES, DOCUMENT_ISSUE_DATE, OVERSIZE_FILE_MESSAGE } from '@resources/file-upload/constants';
+import { ABOVE_MAX_FILE_SIZE_BYTES, DOCUMENT_ISSUE_DATE, OVERSIZE_FILE_MESSAGE } from '@domain/animals/constants/file-upload';
 
 test.describe('Documents reject flows', { tag: '@duplicated-in-frontend' }, () => {
   test('refuses an oversize file pick without adding a document', async ({ animalsJourney, pages, animalsPages }, testInfo) => {

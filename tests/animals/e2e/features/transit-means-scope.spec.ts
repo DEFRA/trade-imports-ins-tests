@@ -2,7 +2,7 @@ import { test, expect } from '@fixtures';
 import { createAnimalsPages, createSharedPages, type AnimalsPages, type SharedPages } from '@page-objects';
 import { AnimalsJourney } from '@flows/animals/journey';
 import { meansOfTransport } from '@domain/animals/constants/means-of-transport';
-import { expectEmptyTransitList } from '@utils/transit-countries-assertions';
+import { expectEmptyTransitList } from '@flows/animals/transit-countries-assertions';
 
 const TRANSPORT_AND_ARRIVAL_HEADING = '3. Transport and arrival';
 const TASKS_WITHOUT_TRANSIT_COUNTRIES = ['Arrival details', 'Transport details'];

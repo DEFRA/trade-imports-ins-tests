@@ -1,4 +1,5 @@
-import { test, expect, pinDraftViewHeader } from '@fixtures/visual';
+import { test, expect } from '@fixtures/visual';
+import { pinDraftViewHeader } from './view-header-pins';
 
 test.use({ headless: true });
 

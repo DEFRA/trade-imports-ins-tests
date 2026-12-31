@@ -1,9 +1,9 @@
 import { test, expect } from '@fixtures';
-import { DOCUMENT_ISSUE_DATE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE } from '@domain/animals/constants/file-upload';
 import { fileUploadPaths } from '@resources/file-upload/paths';
 import { fileUploadTimeouts } from '@config/file-upload-timeouts';
 import { eicarPdfUpload } from '@utils/eicar-upload';
-import { firstScanStatus } from '@utils/scan-status';
+import { firstScanStatus } from '@flows/animals/scan-status';
 
 test.describe('Documents scan lifecycle', { tag: '@duplicated-in-frontend' }, () => {
   test.beforeEach(async ({ animalsJourney }) => {
@@ -33,7 +33,7 @@ test.describe('Documents scan lifecycle', { tag: '@duplicated-in-frontend' }, ()
     await animalsPages.accompanyingDocuments.saveAndContinue.click();
     await expect(infectedFileError).toBeVisible();
 
-    await animalsPages.accompanyingDocuments.removeDocument(1).click();
+    await animalsPages.accompanyingDocuments.removeButton(1).click();
     await animalsPages.accompanyingDocuments.saveAndContinue.click();
     await expect(animalsPages.addresses.heading).toBeVisible();
   });
@@ -70,7 +70,7 @@ test.describe('Documents scan lifecycle', { tag: '@duplicated-in-frontend' }, ()
     if (pending) {
       expect(text).not.toContain('View file');
     }
-    await expect(animalsPages.accompanyingDocuments.removeDocument(1)).toBeVisible();
+    await expect(animalsPages.accompanyingDocuments.removeButton(1)).toBeVisible();
 
     await animalsPages.accompanyingDocuments.saveAndReturnToOverview.click();
     await expect(animalsPages.overview.heading).toBeVisible();

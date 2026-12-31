@@ -3,7 +3,7 @@ import { fileUploadTimeouts } from '@config/file-upload-timeouts';
 import type { AccompanyingDocumentAnswer } from '@domain/animals/constants/journey-options';
 import { NotificationPage } from '@page-objects/shared/base-page';
 import { DatePicker } from '@page-objects/shared/date-picker';
-import { DOCUMENT_ISSUE_DATE } from '@resources/file-upload/constants';
+import { DOCUMENT_ISSUE_DATE } from '@domain/animals/constants/file-upload';
 import { eicarPdfUpload } from '@utils/eicar-upload';
 import { timestampedReference } from '@utils/timestamped-reference';
 
@@ -16,6 +16,14 @@ export class AnimalsAccompanyingDocumentsPage extends NotificationPage {
 
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'Upload documents' });
+  }
+
+  get caption(): Locator {
+    return this.page.getByRole('main').locator('.govuk-caption-l');
+  }
+
+  async openScanStatus(referenceNumber: string): Promise<void> {
+    await this.navigateToService(`${this.expectedUrl(referenceNumber)}/status`);
   }
 
   get documentReference(): Locator {
@@ -32,6 +40,10 @@ export class AnimalsAccompanyingDocumentsPage extends NotificationPage {
 
   get fileUpload(): Locator {
     return this.page.locator('input[type="file"]');
+  }
+
+  get fileUploadButton(): Locator {
+    return this.page.locator('.govuk-file-upload-button');
   }
 
   get dateOfIssuePicker(): DatePicker {
@@ -66,12 +78,28 @@ export class AnimalsAccompanyingDocumentsPage extends NotificationPage {
     return this.page.locator('.govuk-table__row', { hasText: reference });
   }
 
-  removeDocument(index: number): Locator {
-    return this.page.getByRole('button', { name: `Remove document ${index}`, exact: true });
+  removeButton(documentNumber: number): Locator {
+    return this.page.getByRole('button', { name: `Remove document ${documentNumber}`, exact: true });
   }
 
-  viewFile(index: number): Locator {
-    return this.page.getByRole('link', { name: `View file for document ${index}` });
+  async removeAction(documentNumber: number): Promise<string> {
+    const action = await this.removeButton(documentNumber).getAttribute('value');
+    if (!action) {
+      throw new Error('The Remove button did not have a value');
+    }
+    return action;
+  }
+
+  viewFile(documentNumber: number): Locator {
+    return this.page.getByRole('link', { name: `View file for document ${documentNumber}` });
+  }
+
+  async viewFileUrl(documentNumber: number): Promise<string> {
+    const href = await this.viewFile(documentNumber).getAttribute('href');
+    if (!href) {
+      throw new Error('The uploaded document did not have a view URL');
+    }
+    return new URL(href, this.page.url()).toString();
   }
 
   get fileFieldError(): Locator {

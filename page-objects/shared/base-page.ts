@@ -48,6 +48,8 @@ export type SignInIdentity = { userId?: string; organisationSbi?: string };
 export type OpenOptions = SignInIdentity & { attemptSignIn?: boolean };
 export type OpenViewOptions = OpenOptions & { waitForReview?: boolean };
 
+type MarkedWindow = Window & { __noReloadMarker?: boolean };
+
 export class BasePage {
   constructor(protected readonly page: Page) {}
 
@@ -75,6 +77,26 @@ export class BasePage {
     return this.page.getByRole('link', { name: 'Dashboard', exact: true });
   }
 
+  get serviceNameLink(): Locator {
+    return this.page.locator('.govuk-service-navigation__service-name a');
+  }
+
+  get navigationLinks(): Locator {
+    return this.page.locator('.govuk-service-navigation__list .govuk-service-navigation__link');
+  }
+
+  get currentNavigationLink(): Locator {
+    return this.page.locator('.govuk-service-navigation__item--active .govuk-service-navigation__link');
+  }
+
+  get alphaPhaseBanner(): Locator {
+    return this.page.locator('.govuk-phase-banner').filter({ hasText: 'Alpha' });
+  }
+
+  get footer(): Locator {
+    return this.page.getByRole('contentinfo');
+  }
+
   get successBanner(): Locator {
     return notificationBannerTitled(this.page, 'Success');
   }
@@ -97,6 +119,10 @@ export class BasePage {
 
   radiosError(legend: string | RegExp): Locator {
     return this.page.getByRole('group', { name: legend }).locator('.govuk-error-message');
+  }
+
+  get errorMessages(): Locator {
+    return this.page.locator('.govuk-error-message');
   }
 
   get errorSummaryLinks(): Locator {
@@ -129,6 +155,16 @@ export class BasePage {
 
   get currentPaginationPageLink(): Locator {
     return this.pagination.locator('[aria-current="page"]');
+  }
+
+  async markDocument(): Promise<void> {
+    await this.page.evaluate(() => {
+      (window as MarkedWindow).__noReloadMarker = true;
+    });
+  }
+
+  async documentIsUnchanged(): Promise<boolean> {
+    return this.page.evaluate(() => (window as MarkedWindow).__noReloadMarker === true);
   }
 
   /** From page 1, follows Next until the target shows, waiting for each page to load; false once the last page passes without it. */

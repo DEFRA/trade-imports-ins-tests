@@ -1,6 +1,6 @@
 import { type Locator, type Page } from '@playwright/test';
 import { NotificationPage } from '@page-objects/shared/base-page';
-import { amendNotificationConfirm, amendNotificationHeading } from '@page-objects/shared/amend-notification';
+import { amendNotificationConfirm, amendNotificationHeading } from '@page-objects/animals/amend-notification';
 
 export class AnimalsNotificationAmendPage extends NotificationPage {
   constructor(page: Page) {

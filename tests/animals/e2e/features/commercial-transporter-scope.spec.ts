@@ -2,7 +2,7 @@ import { test, expect } from '@fixtures';
 import { handTypedPrivateTransporter, uniquelyNamedCommercialTransporter } from '@domain/animals/constants/transporters';
 
 test.describe('Commercial transporter scope', { tag: '@duplicated-in-frontend' }, () => {
-  test('commercial transporter is owed only for the commercial type and is wiped when the type changes', async ({
+  test('commercial transporter details are kept while the type stays commercial and are wiped when the type changes', async ({
     animalsJourney,
     animalsPages,
     addressBookApi,

@@ -6,7 +6,7 @@ import { test, expect } from '@fixtures';
 import type { AnimalsSeededJourney } from '@flows/animals/seeded-journey';
 import type { AnimalsPages } from '@page-objects';
 import { expectPageNotFound } from '@page-objects/shared/page-not-found';
-import { expectImportReferencesAsText } from '@page-objects/shared/view-header';
+import { expectImportReferencesAsText } from '@page-objects/animals/view-header';
 import { todayOrYesterdayServiceDisplayDatePattern } from '@utils/date-utils';
 
 const expectDeleteOpensConfirmation = async (animalsPages: AnimalsPages): Promise<void> => {

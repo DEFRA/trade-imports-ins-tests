@@ -1,0 +1,136 @@
+import { type Locator, type Page } from '@playwright/test';
+import { fileUploadTimeouts } from '@config/file-upload-timeouts';
+import { GERMINAL_DOCUMENTS, type GerminalDocumentAnswer } from '@domain/germinal-products/constants/germinal-products-pages';
+import { documentTypes } from '@domain/germinal-products/constants/document-types';
+import { NotificationPage } from '@page-objects/shared/base-page';
+import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
+
+export class GerminalProductsAccompanyingDocumentsPage extends NotificationPage {
+  constructor(page: Page) {
+    super(page, 'accompanying-documents');
+  }
+
+  protected override get setBase(): SetBase {
+    return SET_BASES.germinalProducts;
+  }
+
+  get heading(): Locator {
+    return this.page.getByRole('heading', { level: 1, name: 'Upload documents' });
+  }
+
+  get caption(): Locator {
+    return this.page.getByRole('main').locator('.govuk-caption-l');
+  }
+
+  async openScanStatus(referenceNumber: string): Promise<void> {
+    await this.navigateToService(`${this.expectedUrl(referenceNumber)}/status`);
+  }
+
+  get openingParagraph(): Locator {
+    return this.page.getByRole('main').locator('p.govuk-body', { hasText: GERMINAL_DOCUMENTS.guidance.opening });
+  }
+
+  get otherDocumentsLead(): Locator {
+    return this.page.getByRole('main').locator('p.govuk-body', { hasText: GERMINAL_DOCUMENTS.guidance.otherDocumentsLead });
+  }
+
+  get otherDocumentsList(): Locator {
+    return this.otherDocumentsLead.locator('xpath=following-sibling::ul[1]').getByRole('listitem');
+  }
+
+  get additionalDocumentsExpander(): Locator {
+    return this.page.getByRole('group').filter({ hasText: GERMINAL_DOCUMENTS.guidance.additionalDocumentsSummary });
+  }
+
+  get additionalDocumentsTable(): Locator {
+    return this.additionalDocumentsExpander.getByRole('table');
+  }
+
+  get documentReference(): Locator {
+    return this.page.getByLabel('Document reference');
+  }
+
+  get documentType(): Locator {
+    return this.page.getByLabel('Document type');
+  }
+
+  get documentTypeOptions(): Locator {
+    return this.documentType.locator('option');
+  }
+
+  get fileUpload(): Locator {
+    return this.page.locator('input[type="file"]');
+  }
+
+  get fileHint(): Locator {
+    return this.page.locator('.govuk-hint', { hasText: 'Your file must be:' });
+  }
+
+  get fileUploadButton(): Locator {
+    return this.page.locator('.govuk-file-upload-button');
+  }
+
+  get dateOfIssue(): Locator {
+    return this.page.locator('input[name="accompanyingDocumentDateOfIssue"]');
+  }
+
+  get saveAndAddAnother(): Locator {
+    return this.page.getByRole('button', { name: 'Save and add another' });
+  }
+
+  get fileUploadCard(): Locator {
+    return this.page.getByRole('region', { name: 'File upload' });
+  }
+
+  get addedDocumentsTable(): Locator {
+    return this.fileUploadCard.getByRole('table', { name: 'Documents you have added' });
+  }
+
+  get addedDocumentRows(): Locator {
+    return this.addedDocumentsTable.locator('tbody tr');
+  }
+
+  documentRow(reference: string): Locator {
+    return this.page.locator('.govuk-table__row', { hasText: reference });
+  }
+
+  removeButton(documentNumber: number): Locator {
+    return this.page.getByRole('button', { name: `Remove document ${documentNumber}`, exact: true });
+  }
+
+  async removeAction(documentNumber: number): Promise<string> {
+    const action = await this.removeButton(documentNumber).getAttribute('value');
+    if (!action) {
+      throw new Error('The Remove button did not have a value');
+    }
+    return action;
+  }
+
+  viewFile(documentNumber: number): Locator {
+    return this.page.getByRole('link', { name: `View file for document ${documentNumber}` });
+  }
+
+  async uploadDocumentAndWaitForScan(document: GerminalDocumentAnswer): Promise<void> {
+    await this.fillDocument(document.reference, document.issueDate, document.filePath, document.type);
+    await this.saveAndAddAnother.click();
+    await this.waitForScanComplete(document.reference);
+  }
+
+  async waitForScanComplete(reference: string): Promise<void> {
+    await this.documentRow(reference)
+      .filter({ hasText: 'Check completed' })
+      .waitFor({ state: 'visible', timeout: fileUploadTimeouts.virusScanComplete });
+  }
+
+  async fillDocument(
+    reference: string,
+    issueDate: string,
+    file: Parameters<Locator['setInputFiles']>[0],
+    documentType: string = documentTypes.itahc,
+  ): Promise<void> {
+    await this.documentReference.fill(reference);
+    await this.documentType.selectOption(documentType);
+    await this.dateOfIssue.fill(issueDate);
+    await this.fileUpload.setInputFiles(file);
+  }
+}

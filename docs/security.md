@@ -75,6 +75,8 @@ Every other spec starts signed in, so the three `@active` `*-auth.spec.ts` specs
 - **A context with no traffic, or an unfinished passive scan** (passive profile): every context in scope, the APIs included.
 - **An error**: a failed ZAP plan, a ZAP API error or a missing JSON report.
 
+The germinal products routes are driven in `tests/animals/security/germinal-products/journey.spec.ts`: every page from the start address through the declaration and confirmation, the private transporter add pages, Upload documents and its scan status route, the overview and the list.
+
 `_zap_prime_context` starts a new ZAP session, so a run holds nothing from the one before. The gate writes `index.html` before it exits. Its Failures box lists scan problems, and an error shows its stack; a failing High shows in the sites table and ZAP's own report. The gate's error gives only counts, by risk and by kind of failure, and those counts are all a failing nightly run writes to the public Actions log.
 
 On CDP, `entrypoint.sh` runs the gate even when the passive specs fail: `PLAYWRIGHT_OUTCOME=failure` makes `index.html` say the run was partial, and the run stays red. Its fallback `index.html` appears only when the gate stopped before writing one.

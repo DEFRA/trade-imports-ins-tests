@@ -11,6 +11,10 @@ export class AnimalsOriginOfImportPage extends NotificationPage {
     this.country = new TypeAhead(page, 'countryOfOrigin');
   }
 
+  get caption(): Locator {
+    return this.page.locator('main .govuk-caption-l');
+  }
+
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'Origin of the import' });
   }

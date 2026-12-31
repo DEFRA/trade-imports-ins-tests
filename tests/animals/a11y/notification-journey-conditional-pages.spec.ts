@@ -1,7 +1,7 @@
 import { commodityLines } from '@domain/animals/constants/commodity-lines';
 import { test, expect, WCAG_STANDARD } from '@fixtures/a11y';
 import { IMPORT_REASON_TASK } from '@domain/animals/constants/import-reason-page';
-import { govukConditionalRevealRadiosOnReason } from '@utils/a11y-exclusions';
+import { govukConditionalRevealRadiosOnReason } from '@page-objects/animals/a11y-exclusions';
 import { getRelativeAppDateText } from '@utils/date-utils';
 
 const PRIVATE_TRANSPORTER = {

@@ -1,7 +1,7 @@
 import { type Locator } from '@playwright/test';
 import type { SortByValue } from '@domain/animals/constants/sort-by-values';
 import { BasePage, type OpenOptions } from '@page-objects/shared/base-page';
-import { SET_BASES } from '@page-objects/shared/sets';
+import { SET_BASES, type SetBase } from '@page-objects/shared/sets';
 
 export type ResultsRange = {
   start: number;
@@ -14,7 +14,7 @@ export class AnimalsDashboardPage extends BasePage {
 
   protected override previousPageLinkName = 'Previous';
 
-  readonly expectedUrl = SET_BASES.liveAnimals;
+  readonly expectedUrl: SetBase = SET_BASES.liveAnimals;
 
   get heading(): Locator {
     return this.page.getByRole('heading', { level: 1, name: 'Import notification service' });
@@ -200,8 +200,8 @@ export class AnimalsDashboardPage extends BasePage {
       try {
         await this.heading.waitFor({ state: 'visible', timeout: 5000 });
         await this.waitForNotificationList();
-      } catch {
-        console.warn('Auth retry triggered — initial sign-in did not land on dashboard within 5s');
+      } catch (err: unknown) {
+        console.warn('Auth retry triggered — initial sign-in did not land on dashboard within 5s', { err });
         await this.navigateToFrontend(this.expectedUrl);
         await this.signInWhenRequested(true);
         await this.heading.waitFor({ state: 'visible', timeout: 5000 });

@@ -13,22 +13,30 @@ test.describe('A transporter added through the INS address book', { tag: ['@addr
     const name = `Cross Service Haulage Ltd ${Date.now()}`;
     await addressBookApi.createTransporter(addressBookCommercialTransporterRequest(name));
 
-    await animalsJourney.startNotification();
-    await animalsJourney.answerCommodity();
-    await animalsJourney.reachTransporterFromHub();
-    await animalsPages.transporter.searchBox.fill(name);
+    await animalsJourney.toTransporterListWithSavedTransporter(name);
 
-    await expect(animalsPages.transporter.transporter(name)).toBeVisible();
+    await expect(animalsPages.transporter.transporter(name)).toBeChecked();
     await expect(animalsPages.transporter.approvalNumberCell(name)).toHaveText(ADDRESS_BOOK_COMMERCIAL_APPROVAL_NUMBER);
     await expect(animalsPages.transporter.rowStatusTag(name)).toHaveText('New');
+  });
 
-    await animalsPages.transporter.transporter(name).check();
-    await animalsPages.transporter.saveAndReturnToOverview.click();
+  test('two transporters of one name show one row, holding the newer address, checked once saved', async ({
+    animalsJourney,
+    animalsPages,
+    addressBookApi,
+  }) => {
+    const { transporter } = animalsPages;
+    const name = `Twin Haulage Ltd ${Date.now()}`;
+    const first = addressBookCommercialTransporterRequest(name);
+    const second = { ...first, addressLine1: '99 Harbour Lane' };
+    await addressBookApi.createTransporter(first);
+    await addressBookApi.createTransporter(second);
 
-    await expect(animalsPages.overview.heading).toBeVisible();
+    await animalsJourney.toTransporterListWithSavedTransporter(name);
 
-    await animalsJourney.openTransporterFromOverview();
-    await expect(animalsPages.transporter.transporter(name)).toBeChecked();
+    await expect(transporter.rowFor(name)).toHaveCount(1);
+    await expect(transporter.rowFor(name)).toContainText(second.addressLine1);
+    await expect(transporter.transporter(name)).toBeChecked();
   });
 
   test("its View details link opens the transporter's address book record, and Back returns to this list", async ({
