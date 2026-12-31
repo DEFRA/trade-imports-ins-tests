@@ -12,7 +12,7 @@ RUN rm -f /zap/plugin/client-alpha-*.zap
 
 FROM eclipse-temurin:17.0.21.1_2-jre-jammy AS java
 
-FROM amazon/aws-cli:2.44.7 AS aws-cli
+FROM amazon/aws-cli:2.44.8 AS aws-cli
 
 FROM mcr.microsoft.com/playwright:v1.66.1-jammy
 
